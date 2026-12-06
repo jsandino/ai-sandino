@@ -16,7 +16,12 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `node_modules/.bin/astro preview --port ${PORT}`,
+    // Problem: when an AI agent runs the tests, astro preview starts its
+    // server in the background and exits, so Playwright fails with
+    // "webServer exited early" and the server is left running.
+    // Fix: --ignore-lock keeps the server in the foreground, so Playwright
+    // starts it, waits for it and stops it after the tests.
+    command: `node_modules/.bin/astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !CI,
     timeout: 60_000,
