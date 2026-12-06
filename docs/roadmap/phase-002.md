@@ -30,8 +30,9 @@ so the next guides can be imported from their PDFs.
 | 10 | Guide content conventions: the `::: spread` block, diagram colour names and their print palette, the check against raw LaTeX and hard-coded colours; migrate the harness guide's heuristics page and diagrams | — | gated | Done |
 | 11 | Import the first guide from its PDF: moved to its own phase on `feat/transformers-guide` ([ADR 0017](../decisions/0017-parallel-phases.md)) | — | — | Moved |
 | 12 | Stage 1: `<<loop>> harness-engineering.md` | [harness-engineering](../briefs/harness-engineering.md) | loop | Done |
-| 13 | Stage 2 tools: prompt template, plan-file convention, iteration logs, `scripts/loop.sh` + `make loop`, worktree handling, permission profile (including deny rules for gate files) | — | gated | Next |
-| 14 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Planned |
+| 13 | Enforce the Never list: deny rules in `.claude/settings.json` for gate files, pushes to `main` and `--no-verify`; `CLAUDE.md` points to them instead of restating them | — | gated | Next |
+| 14 | The Stage 2 loop: a loop-iteration subsection in `CLAUDE.md`, run state (`checklist.md` and the run log, gitignored), `scripts/loop.sh` + `make loop` with worktree handling and iteration and spend caps, documented in `development.md` | — | gated | Planned |
+| 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Planned |
 
 ## Exit criterion
 
