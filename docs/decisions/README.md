@@ -54,3 +54,4 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0019](0019-pdf-typography.md) | Set every guide's PDF in bundled, readable type | Accepted |
 | [0020](0020-tikz-figures-in-guides.md) | Draw plots in guides as TikZ files, coloured from the diagram palette | Accepted |
 | [0021](0021-optional-loose-contents-spacing.md) | Let a guide opt in to looser contents spacing | Accepted |
+| [0022](0022-guard-rails-and-isolation-by-mode.md) | Enforce the agent's Never list with guard rails, and isolate by mode | Proposed |
