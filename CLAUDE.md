@@ -26,6 +26,13 @@ each kind of task.
 - Never touch DNS, Cloudflare or GitHub settings. Propose the change and
   Javier applies it.
 
+`.claude/settings.json` enforces part of this list and of the autonomous
+*Never* list below: it denies pushing to `main`, force-pushing, merging and
+`--no-verify`, and asks before any gate-file edit
+([ADR 0022](docs/decisions/0022-guard-rails-and-isolation-by-mode.md)).
+Its rules are guard rails that match text, so a command they don't catch
+is still forbidden.
+
 ## Researcher sub-agent
 
 Delegate to `researcher` (read-only, Sonnet) before acting on:

@@ -1,5 +1,6 @@
 {
   "permissions": {
+    "disableBypassPermissionsMode": "disable",
     "deny": [
       "Bash(npm *)",
       "Bash(npx *)",
@@ -8,7 +9,28 @@
       "Bash(node_modules/.bin/*)",
       "Bash(./node_modules/.bin/*)",
       "Bash(git reset --hard*)",
-      "Bash(git clean -f*)"
+      "Bash(git clean -f*)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push origin main*)",
+      "Bash(git push * HEAD:main*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)",
+      "Bash(* --dangerously-skip-permissions*)"
+    ],
+    "ask": [
+      "Edit(/.github/**)",
+      "Edit(/.claude/**)",
+      "Edit(/lefthook.yml)",
+      "Edit(/lighthouserc.json)",
+      "Edit(/tools/**)",
+      "Edit(/vitest.config.ts)",
+      "Edit(/playwright.config.ts)"
     ]
   }
 }
