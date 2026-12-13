@@ -50,3 +50,5 @@ kept so the project never re-investigates a question it has already answered.
 | [0017](0017-output-processing-fact-check.md) | Output processing fact-check | 2026-11-19 | Current |
 | [0018](0018-encoder-decoder-fact-check.md) | Encoder–decoder fact-check | 2026-11-20 | Current |
 | [0019](0019-beyond-language-examples-check.md) | Beyond language: examples check | 2026-11-25 | Current |
+| [0020](0020-claude-code-permission-rules.md) | Enforcing the Never list: Claude Code permissions, hooks, sandbox, GitHub | 2026-12-07 | Current |
+| [0021](0021-docker-sandboxes.md) | Docker Sandboxes (`sbx`) as isolation for Claude Code | 2026-12-08 | Current |
