@@ -187,3 +187,18 @@ One-time setup for the headless loop, applied by hand by Javier
 
 To check the bot still has no access: `gh api repos/jsandino/ai-sandino/collaborators --jq '.[].login'`
 should list only `jsandino`.
+
+### Merge block
+
+The bot can't merge because it has no access to `jsandino/ai-sandino`
+([research 0022](../research/0022-bot-account-merge-block.md)); no ruleset
+change is involved, and [`protect-main`](#branch-protection) stays as it is.
+
+| Setting | Value |
+|---|---|
+| Settings → Actions → General → Approval for running fork pull request workflows from contributors | **Require approval for all external contributors**, so no bot PR runs CI until Javier clicks **Approve and run** |
+
+To check: `gh api repos/jsandino/ai-sandino/actions/permissions/fork-pr-contributor-approval`
+should return `"approval_policy":"all_external_contributors"`. The spike
+(phase 002, step 14.8) confirms in practice that the bot's token can open a
+PR from the fork but not merge it.
