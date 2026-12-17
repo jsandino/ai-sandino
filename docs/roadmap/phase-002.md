@@ -34,6 +34,25 @@ so the next guides can be imported from their PDFs.
 | 14 | The Stage 2 loop: a Docker Sandbox and a GitHub bot account that opens PRs but can't merge ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)), a loop-iteration subsection in `CLAUDE.md`, run state (`checklist.md` and the run log, gitignored), `scripts/loop.sh` + `make loop` with iteration and spend caps, documented in `development.md` | — | gated | Next |
 | 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Planned |
 
+### Step 14 substeps
+
+Each substep ends in a commit. **Javier** marks the ones Javier performs by
+hand (GitHub settings, accounts, secrets), guided one action at a time.
+
+| # | Substep | Who | Status |
+|---|---|---|---|
+| 14.1 | Branch `feat/stage-2-loop`; this substep list | agent | Done |
+| 14.2 | Research: bot token type for a personal repo; blocking bot merges on a personal repo; `sbx` headless `-p`, permission-mode override and project settings; unattended Claude auth; `sbx` versus Podman and Colima; who maintains `sbx`, its licence and support terms | agent (`researcher`) | Next |
+| 14.3 | ADR 0023, the Stage 2 loop design: bot identity and token, merge block, clone mode, coexistence with `.claude/settings.json`, Claude auth, caps, run state; Podman or Colima as the fallback | agent, Javier reviews | Planned |
+| 14.4 | Bot account: create it, invite it as a collaborator, accept, create its token; documented in `development.md` | **Javier** | Planned |
+| 14.5 | Merge block: the ruleset change ADR 0023 decides; confirm the bot can't merge; documented | **Javier** | Planned |
+| 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Planned |
+| 14.7 | Sandbox toolchain (Node, pandoc, LaTeX, Chromium) as a template; `make ci` and every check pass inside | agent, Javier runs `sbx` | Planned |
+| 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a draft PR as the bot; results recorded; branch and PR removed | Javier runs it, agent records | Planned |
+| 14.9 | Loop contract: loop-iteration subsection in `CLAUDE.md`, the prompt file, `checklist.md` and run-log formats (gitignored) | agent | Planned |
+| 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps; documented in `development.md` | agent | Planned |
+| 14.11 | Close: a one-iteration smoke run; step 14 Done; Current status moves to step 15 | agent | Planned |
+
 ## Exit criterion
 
 Every step is Done, apart from step 11, which moved to its own phase: the
