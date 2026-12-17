@@ -46,9 +46,9 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | 14.3 | ADR 0023, the Stage 2 loop design: bot identity and token, merge block, clone mode, coexistence with `.claude/settings.json`, Claude auth, caps, run state; Podman or Colima as the fallback | agent, Javier reviews | Done |
 | 14.4 | Bot account ([ADR 0023](../decisions/0023-stage-2-loop-design.md)): create it, fork the repo, create a classic `public_repo` PAT; not a collaborator anywhere; documented in `development.md` | **Javier** | Done |
 | 14.5 | Merge block: Actions set to require approval for all external contributors; `protect-main` unchanged; confirm the bot can't merge; documented | **Javier** | Done |
-| 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Next |
-| 14.7 | Sandbox toolchain (Node, pandoc, LaTeX, Chromium) as a template; `make ci` and every check pass inside | agent, Javier runs `sbx` | Planned |
-| 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a draft PR as the bot, and fails to merge it; results recorded; branch and PR removed | Javier runs it, agent records | Planned |
+| 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Done |
+| 14.7 | Sandbox toolchain (Node, pandoc, LaTeX, Chromium) as a template; `make ci` and every check pass inside | agent, Javier runs `sbx` | Next |
+| 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a draft PR as the bot, and fails to merge it; the sandbox cannot write to the host repo; results recorded; branch and PR removed | Javier runs it, agent records | Planned |
 | 14.9 | Loop contract: loop-iteration subsection in `CLAUDE.md`, the prompt file, `checklist.md` and run-log formats (gitignored) | agent | Planned |
 | 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps; documented in `development.md` | agent | Planned |
 | 14.11 | Close: a one-iteration smoke run; step 14 Done; Current status moves to step 15 | agent | Planned |
