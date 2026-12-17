@@ -1,6 +1,7 @@
 # 0012 — Adopt agent autonomy in stages
 
-- **Status:** Accepted
+- **Status:** Accepted; Stage 2's worktree and `/pr` superseded by
+  [0023](0023-stage-2-loop-design.md)
 - **Date:** 2026-10-14
 
 ---

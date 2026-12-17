@@ -44,7 +44,7 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0009](0009-visual-language.md) | Base the visual language on the AI Dev reference | Accepted; theme clause superseded by 0015 |
 | [0010](0010-ci-checks-and-gates.md) | CI checks and their gates | Accepted |
 | [0011](0011-pin-typescript-6.md) | Pin TypeScript to 6.x while `astro check` needs it | Accepted |
-| [0012](0012-staged-agent-autonomy.md) | Adopt agent autonomy in stages | Accepted |
+| [0012](0012-staged-agent-autonomy.md) | Adopt agent autonomy in stages | Accepted; Stage 2's worktree and `/pr` superseded by 0023 |
 | [0013](0013-test-layers.md) | Test layers: Vitest for units, Playwright with axe end to end | Accepted |
 | [0014](0014-file-format-no-trailing-slash.md) | Build pages as files, with no trailing slash | Accepted |
 | [0015](0015-dark-default-theme-toggle.md) | Default to dark, with a remembered theme toggle | Accepted |
@@ -55,3 +55,4 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0020](0020-tikz-figures-in-guides.md) | Draw plots in guides as TikZ files, coloured from the diagram palette | Accepted |
 | [0021](0021-optional-loose-contents-spacing.md) | Let a guide opt in to looser contents spacing | Accepted |
 | [0022](0022-guard-rails-and-isolation-by-mode.md) | Enforce the agent's Never list with guard rails, and isolate by mode | Accepted |
+| [0023](0023-stage-2-loop-design.md) | Run the Stage 2 loop in a Docker Sandbox, as a bot that works from a fork | Accepted |
