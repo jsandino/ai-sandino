@@ -42,8 +42,8 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | # | Substep | Who | Status |
 |---|---|---|---|
 | 14.1 | Branch `feat/stage-2-loop`; this substep list | agent | Done |
-| 14.2 | Research: bot token type for a personal repo; blocking bot merges on a personal repo; `sbx` headless `-p`, permission-mode override and project settings; unattended Claude auth; `sbx` versus Podman and Colima; who maintains `sbx`, its licence and support terms | agent (`researcher`) | Next |
-| 14.3 | ADR 0023, the Stage 2 loop design: bot identity and token, merge block, clone mode, coexistence with `.claude/settings.json`, Claude auth, caps, run state; Podman or Colima as the fallback | agent, Javier reviews | Planned |
+| 14.2 | Research: bot token type for a personal repo; blocking bot merges on a personal repo; `sbx` headless `-p`, permission-mode override and project settings; unattended Claude auth; `sbx` versus Podman and Colima; who maintains `sbx`, its licence and support terms | agent (`researcher`) | Done |
+| 14.3 | ADR 0023, the Stage 2 loop design: bot identity and token, merge block, clone mode, coexistence with `.claude/settings.json`, Claude auth, caps, run state; Podman or Colima as the fallback | agent, Javier reviews | Next |
 | 14.4 | Bot account: create it, invite it as a collaborator, accept, create its token; documented in `development.md` | **Javier** | Planned |
 | 14.5 | Merge block: the ruleset change ADR 0023 decides; confirm the bot can't merge; documented | **Javier** | Planned |
 | 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Planned |

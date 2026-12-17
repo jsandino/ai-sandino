@@ -52,3 +52,5 @@ kept so the project never re-investigates a question it has already answered.
 | [0019](0019-beyond-language-examples-check.md) | Beyond language: examples check | 2026-11-25 | Current |
 | [0020](0020-claude-code-permission-rules.md) | Enforcing the Never list: Claude Code permissions, hooks, sandbox, GitHub | 2026-12-07 | Current |
 | [0021](0021-docker-sandboxes.md) | Docker Sandboxes (`sbx`) as isolation for Claude Code | 2026-12-08 | Current |
+| [0022](0022-bot-account-merge-block.md) | A bot account that opens PRs but can't merge, on a personal repo | 2026-12-16 | Current |
+| [0023](0023-sbx-headless-loop.md) | Docker Sandboxes (`sbx`) for an unattended loop, and the alternatives | 2026-12-16 | Current |
