@@ -167,3 +167,23 @@ Playwright is upgraded), then `make build && make test-e2e`. Locally,
 Playwright reuses a preview server already running on port 4321. The axe
 check fails on any WCAG 2.2 AA violation and lists each rule id, node and
 help URL.
+
+---
+
+## Stage 2 loop setup
+
+One-time setup for the headless loop, applied by hand by Javier
+([ADR 0023](decisions/0023-stage-2-loop-design.md)). Agents never change it.
+
+### Bot account
+
+| Item | Value |
+|---|---|
+| Account | `jsandinobot`, a machine account with two-factor authentication on |
+| Fork | `jsandinobot/ai-sandino`, created with `main` only and never synced; run branches start from `upstream/main` |
+| Access to `jsandino/ai-sandino` | None: not a collaborator, here or on any other repo, so it can't merge |
+| Token | Classic PAT "ai-sandino Stage 2 loop", scope **`public_repo` only** (no `repo`, `workflow` or `admin:*`). Kept in Javier's password manager and in `sbx`, never in the repo |
+| Token expiry | 2027-03-16. Rotate before then: generate a new token with the same scope, replace it in `sbx`, update this date, delete the old one |
+
+To check the bot still has no access: `gh api repos/jsandino/ai-sandino/collaborators --jq '.[].login'`
+should list only `jsandino`.

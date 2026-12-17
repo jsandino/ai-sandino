@@ -44,8 +44,8 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | 14.1 | Branch `feat/stage-2-loop`; this substep list | agent | Done |
 | 14.2 | Research: bot token type for a personal repo; blocking bot merges on a personal repo; `sbx` headless `-p`, permission-mode override and project settings; unattended Claude auth; `sbx` versus Podman and Colima; who maintains `sbx`, its licence and support terms | agent (`researcher`) | Done |
 | 14.3 | ADR 0023, the Stage 2 loop design: bot identity and token, merge block, clone mode, coexistence with `.claude/settings.json`, Claude auth, caps, run state; Podman or Colima as the fallback | agent, Javier reviews | Done |
-| 14.4 | Bot account ([ADR 0023](../decisions/0023-stage-2-loop-design.md)): create it, fork the repo, create a classic `public_repo` PAT; not a collaborator anywhere; documented in `development.md` | **Javier** | Next |
-| 14.5 | Merge block: Actions set to require approval for all external contributors; `protect-main` unchanged; confirm the bot can't merge; documented | **Javier** | Planned |
+| 14.4 | Bot account ([ADR 0023](../decisions/0023-stage-2-loop-design.md)): create it, fork the repo, create a classic `public_repo` PAT; not a collaborator anywhere; documented in `development.md` | **Javier** | Done |
+| 14.5 | Merge block: Actions set to require approval for all external contributors; `protect-main` unchanged; confirm the bot can't merge; documented | **Javier** | Next |
 | 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Planned |
 | 14.7 | Sandbox toolchain (Node, pandoc, LaTeX, Chromium) as a template; `make ci` and every check pass inside | agent, Javier runs `sbx` | Planned |
 | 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a draft PR as the bot; results recorded; branch and PR removed | Javier runs it, agent records | Planned |
