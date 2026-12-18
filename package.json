@@ -28,7 +28,6 @@
   "allowScripts": {
     "esbuild": true,
     "lefthook": true,
-    "@untitaker/hyperlink": true,
     "fsevents": false
   },
   "devDependencies": {
@@ -43,11 +42,11 @@
     "@types/d3-selection": "^3.0.12",
     "@types/d3-timer": "^3.0.2",
     "@types/d3-transition": "^3.0.9",
-    "@untitaker/hyperlink": "^0.3.2",
     "eslint": "^10.12.0",
     "eslint-plugin-astro": "^3.2.1",
     "globals": "^17.13.0",
     "lefthook": "^2.1.16",
+    "linkinator": "^8.1.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
