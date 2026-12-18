@@ -54,3 +54,4 @@ kept so the project never re-investigates a question it has already answered.
 | [0021](0021-docker-sandboxes.md) | Docker Sandboxes (`sbx`) as isolation for Claude Code | 2026-12-08 | Current |
 | [0022](0022-bot-account-merge-block.md) | A bot account that opens PRs but can't merge, on a personal repo | 2026-12-16 | Current |
 | [0023](0023-sbx-headless-loop.md) | Docker Sandboxes (`sbx`) for an unattended loop, and the alternatives | 2026-12-16 | Current |
+| [0024](0024-link-checker-arm64.md) | A link checker for `dist/` that runs on Arm Linux | 2026-12-18 | Current |

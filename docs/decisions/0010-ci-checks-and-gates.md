@@ -1,6 +1,7 @@
 # 0010 — CI checks and their gates
 
-- **Status:** Accepted
+- **Status:** Accepted; `dist/` link checker superseded by
+  [0024](0024-linkinator-for-dist-links.md)
 - **Date:** 2026-10-08
 
 ---

@@ -106,8 +106,8 @@ Hooks are defined in `lefthook.yml` and installed automatically when the
 project's dependencies are installed (`make ci`). That relies on
 `allowScripts` in `package.json`: the npm that ships with Node 24 runs a
 package's install script only if it is listed there with `true`, and
-warns about any it doesn't list. Lefthook's script installs the hooks,
-and hyperlink's downloads its link-checker binary. `fsevents` is `false`
+warns about any it doesn't list. Lefthook's script installs the hooks.
+`fsevents` is `false`
 because it ships prebuilt and its script would only recompile it. When a
 check fails, its message says
 what rule broke, where, why, and how to fix it. Fix the cause; never
@@ -152,7 +152,8 @@ target, so any failure can be reproduced locally with the same command.
 | `site` | `make ci` → `make format-check` → `make lint` → `make typecheck` → `make test-unit` → `make build` → `make linkcheck` → `make lighthouse` → `make browsers` → `make test-e2e` | Lighthouse reports are uploaded as the `lighthouse-reports` artifact, even on failure; the Playwright report as `playwright-report` when the job fails. Browsers are installed on every run, with no cache |
 | `pdf` | `make pdf-check` | Checks out full history (`fetch-depth: 0`) to compare commit order |
 
-**Link check:** internal links and anchors only, in `dist/` (hyperlink) and
+**Link check:** internal links and anchors only, in `dist/` (linkinator,
+[ADR 0024](decisions/0024-linkinator-for-dist-links.md)) and
 in `README.md`, `CLAUDE.md`, `docs/` and `research/` (remark-validate-links,
 configured in `.remarkrc.mjs`). The guide source is excluded because it's
 print-only.

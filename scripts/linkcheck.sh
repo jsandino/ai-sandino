@@ -2,12 +2,13 @@
 #
 # linkcheck.sh — check INTERNAL links and #anchors. Called by `make linkcheck`.
 #
-#   1. Built site:  hyperlink checks every link and anchor in dist/.
+#   1. Built site:  linkinator checks every link and anchor in dist/.
 #   2. Markdown:    remark-validate-links checks the repo's docs.
 #
 # External links are never checked: they fail for reasons unrelated to the
 # change under review (outages, rate limits), which would make this check
-# noisy. Rationale: docs/decisions/0010-ci-checks-and-gates.md.
+# noisy. Rationale: docs/decisions/0010-ci-checks-and-gates.md; the dist/
+# checker: docs/decisions/0024-linkinator-for-dist-links.md.
 
 set -euo pipefail
 
@@ -30,21 +31,41 @@ fi
 
 status=0
 
-# The site is built as <slug>.html and served at /<slug> (docs/decisions/0014),
-# but hyperlink resolves /<slug> only to <slug>/index.html. Check a copy where
-# each page is also present at <slug>/index.html, so slash-less links resolve
-# as they do in production.
-SERVED="$(mktemp -d)"
-trap 'rm -rf "$SERVED"' EXIT
-cp -R dist/. "$SERVED"
-while IFS= read -r page; do
-  slug="${page%.html}"
-  mkdir -p "$SERVED/$slug"
-  cp "$SERVED/$page" "$SERVED/$slug/index.html"
-done < <(cd dist && find . -name '*.html' ! -name 'index.html' | sed 's|^\./||')
+# linkinator serves dist/ on a temporary local server and checks every page in
+# it (the glob), not only those reachable from the home page:
+#   --clean-urls       /<slug> resolves to <slug>.html, as in production
+#                      (docs/decisions/0014-file-format-no-trailing-slash.md)
+#   --check-fragments  same-page and cross-page #id links must exist
+#   --skip             anything not on the local server (external links) is
+#                      skipped without a network call. The server listens
+#                      on 127.0.0.1, not localhost: a localhost pattern skips
+#                      every page and passes on 0 links.
+pages="$(find dist -name '*.html' | wc -l | tr -d ' ')"
+echo "Checking links and anchors in dist/ ($pages pages) ..."
+if out="$("$BIN/linkinator" "**/*.html" --server-root dist \
+  --clean-urls --check-fragments --skip '^(?!http://127\.0\.0\.1)' \
+  --verbosity error 2>&1)"; then
+  linkinator_ok=1
+else
+  linkinator_ok=0
+fi
+echo "$out"
 
-echo "Checking links and anchors in dist/ ..."
-if ! "$BIN/hyperlink" "$SERVED" --check-anchors; then
+# A pass that checked nothing proves nothing: fail unless linkinator reports
+# scanning at least one link.
+scanned="$(grep -oE '[Ss]canned [0-9]+ links' <<<"$out" | grep -oE '[0-9]+' | tail -1 || true)"
+if [[ "$linkinator_ok" == 1 && "${scanned:-0}" -eq 0 ]]; then
+  status=1
+  cat >&2 <<'MSG'
+
+NO LINKS CHECKED IN THE BUILT SITE
+  Rule: the link check must scan at least one link, or a pass means nothing
+        (a skip pattern or glob that matches no page passes vacuously).
+  Fix:  check the glob, --server-root and --skip pattern in
+        scripts/linkcheck.sh against docs/decisions/0024-linkinator-for-dist-links.md,
+        then re-run: make linkcheck
+MSG
+elif [[ "$linkinator_ok" == 0 ]]; then
   status=1
   cat >&2 <<'MSG'
 
