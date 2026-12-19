@@ -30,3 +30,25 @@ Check everything is on `PATH`:
 ```bash
 pandoc --version && xelatex --version && mmdc --version
 ```
+
+## Stage 2 loop only
+
+Needed to build the loop's sandbox (`make sandbox`) and, later, to run the
+loop. If you don't run the loop, you can skip this.
+
+| Tool | Version | Install (macOS) |
+|---|---|---|
+| Docker Sandboxes (`sbx`) | v0.57.0 (pinned; see [`development.md`](development.md#sandbox-host-sbx)) | `brew install docker/tap/sbx`, then `sbx login` |
+
+Requirements: macOS 14 (Sonoma) or later on Apple silicon, Homebrew, and a
+Docker account (free for local sandboxes; Docker Desktop is not needed).
+`make sandbox` also uses Node on the host (listed under **Everyone**) to
+read `sbx diagnose`'s report.
+Everything after installing (settings, secrets, network policy, the bot
+account) is in [`development.md`](development.md#stage-2-loop-setup).
+
+Check it's installed and signed in:
+
+```bash
+sbx version && sbx diagnose | grep Authentication
+```
