@@ -226,3 +226,67 @@ it to the list above with the reason. To check the current state:
 `sbx policy inspect local-policy`. `sbx` also has built-in filesystem rules
 (read and write on `**`) that the CLI can't change. The spike checks that a
 clone-mode sandbox still can't write to the host repo.
+
+### Sandbox template
+
+`make sandbox` (`scripts/sandbox.sh`) builds **`ai-sandino-loop:latest`**,
+the image every loop sandbox starts from, so runs don't install the
+toolchain each time. Run it once, then again only when the toolchain
+changes: `.nvmrc`, the Playwright version, the pinned Claude kit, or an
+`sbx` upgrade. `make loop` stops if the template is missing.
+
+- **Contents:** the pinned Claude kit (`docker.io/sbx/claude@sha256:ce4e85d0…`,
+  never `latest`), Node at the `.nvmrc` major version, Chromium's system
+  libraries, Playwright's headless shell (end-to-end tests) and full
+  Chromium (Lighthouse, through `CHROME_PATH`). No pandoc or LaTeX: agents
+  don't edit guide source, so the loop never rebuilds a PDF.
+- **Where it lives:** in `sbx`'s local image store on this Mac (under
+  `~/Library/Application Support/com.docker.sandboxes/`), never in the repo
+  or a registry. `sbx template ls` lists it (as
+  `docker.io/library/ai-sandino-loop:latest`; the prefix is a naming
+  convention, nothing is uploaded), `sbx df` shows its size, and
+  `make sandbox` replaces it in place. Avoid `sbx template prune`: `sbx df`
+  counts the template as reclaimable whenever no sandbox is running, so
+  prune would likely delete it. Remove a specific image with
+  `sbx template rm <tag>`. `sbx reset` or another machine means rebuilding
+  it.
+- **The clone's path:** in clone mode, `sbx` always puts the VM's clone at
+  the **same path as on the Mac** (`/Users/javier/Workspace/ai-sandino`).
+  It's a separate copy on the VM's own disk; your working tree is never
+  written to. `sbx` refuses another target for the main workspace.
+- **No secrets:** a template captures the filesystem only, and the
+  secrets never enter the VM.
+- **Network:** the build sandbox gets its own allow rules, each seen in
+  use: `nodejs.org`, `deb.debian.org:80` (apt verifies package signatures),
+  `cdn.playwright.dev`, and `GET`/`HEAD` on
+  `storage.googleapis.com/chrome-for-testing-public/**` only (where
+  Playwright's CDN redirects; any other path on that host is refused). The
+  global deny-all policy is never widened.
+- **The kit's own network rules:** the Claude kit adds allow rules to every
+  sandbox created from it, which the CLI can't edit (`sbx policy ls` shows
+  them with source `kit`): `api.anthropic.com`, `claude.com`,
+  `platform.claude.com`, `downloads.claude.ai`, `mcp-proxy.anthropic.com`,
+  `bridge.claudeusercontent.com`, `deb.debian.org:80` and `dhi.io:80`.
+  Narrowing them for loop runs (`sbx create --deny-network`) is part of
+  `make loop`.
+- **No root for the agent.** `sbx`'s Claude image lets `agent` become root
+  inside the VM in two ways: a passwordless `sudo` rule
+  (`/etc/sudoers.d/agent`), and the `docker` group, which reaches the VM's
+  Docker daemon. The build deletes the rule and removes both groups. `sbx`'s
+  default user still adds the groups at every `sbx exec`, whatever
+  `/etc/group` says, so **every agent command runs with
+  `sbx exec -u 1000:1000`**, `make loop` included.
+- **Root steps:** only at build time, inside the VM: linking `node`,
+  `npm` and `npx` into `/usr/local/bin`; `playwright install-deps chromium`
+  (`apt-get`); deleting the `sudo` rule and the two group memberships.
+- **Checks before saving:** `make build`, `make test-e2e` and
+  `make lighthouse` pass; as `1000:1000`, `id` shows only `agent`, `sudo`
+  is refused and Docker is denied.
+- **Checks after saving:** a new clone-mode sandbox from the template
+  starts as `agent` with no route to root, `HOME` is `/home/agent`, the
+  clone is fresh and clean, and `make ci` reaches the npm registry through
+  the proxy. If any check fails, the template is removed.
+
+On failure the sandboxes are kept for inspection, and the message names
+the commands to look at them (`sbx policy log` shows blocked hosts) and to
+remove them.

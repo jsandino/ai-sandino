@@ -1,4 +1,4 @@
-.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean merged
+.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox merged
 
 help: ## List all targets
 	@bash scripts/make-help.sh Makefile
@@ -71,6 +71,11 @@ pdf: ## Rebuild every guide's public/<guide>.pdf [GUIDE=<guide>]
 
 clean: ## Remove build/ intermediates (keeps the committed PDF)
 	rm -rf build
+
+# --- Stage 2 loop -----------------------------------------------------------
+
+sandbox: ## Build the sbx template the Stage 2 loop runs in (needs sbx)
+	@bash scripts/sandbox.sh
 
 # --- Git --------------------------------------------------------------------
 
