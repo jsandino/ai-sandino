@@ -214,14 +214,24 @@ Mac, not only the loop's.
 | Item | Value |
 |---|---|
 | Install | `brew install docker/tap/sbx`, **v0.57.0** (build `9d19048`). Releases are about weekly: upgrade on purpose, then re-run the spike's checks |
-| Docker sign-in | `sbx login` (interactive). Check with `sbx diagnose`: **Authentication — authenticated** |
+| Docker sign-in | `sbx login` (interactive, in the browser). Docker Desktop is **not** needed, and may be quit. The sign-in **expires**: `sbx diagnose` still reports "authenticated", but sandboxes then fail to start with `mount policy denied … fs:mount:read`, and the daemon log (`~/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/daemon.log`) shows `authentication_required`. Fix: `sbx logout`, then `sbx login` |
 | Settings | `telemetry.disabled true`, `ssh.agentForwardingEnabled false` (the bot pushes over HTTPS), `browser.enabled false` (sandboxes can't open URLs in the host's browser), then `sbx daemon restart` |
 | Secret `github` | The `jsandinobot` token (see [Bot account](#bot-account)), stored with `sbx secret set github` at the prompt. Never `--command 'gh auth token'`, which stores Javier's token |
 | Secret `anthropic` | API key `sbx-stage-2-loop` in the Claude Console workspace `ai-sandino-loop`, which has a **monthly spend limit of US$20**. Separate from Javier's subscription |
 | Network policy | `sbx policy init deny-all`, then allow only `api.anthropic.com:443`, `github.com:443`, `api.github.com:443` and `registry.npmjs.org:443` |
 
 Add a host only when `sbx policy log` shows the loop blocked on it, and add
-it to the list above with the reason. To check the current state:
+it to the list above with the reason.
+
+Two `sbx` behaviours to expect ([ADR 0025](decisions/0025-stage-2-spike-results.md)):
+
+- **Idle sandboxes stop on their own.** The next `sbx exec` starts them
+  again, and their clone is kept.
+- **Removed sandboxes leave refs behind.** When a sandbox is removed, `sbx`
+  keeps a copy of its branches under `refs/sandboxes/<name>/` in this repo,
+  so commits made inside aren't lost. List them with
+  `git for-each-ref refs/sandboxes`, and delete one, once nothing in it is
+  needed, with `git update-ref -d <ref>`. To check the current state:
 `sbx settings ls`, `sbx secret ls` (values are never shown) and
 `sbx policy inspect local-policy`. `sbx` also has built-in filesystem rules
 (read and write on `**`) that the CLI can't change. The spike checks that a
