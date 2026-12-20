@@ -48,10 +48,12 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | 14.5 | Merge block: Actions set to require approval for all external contributors; `protect-main` unchanged; confirm the bot can't merge; documented | **Javier** | Done |
 | 14.6 | `sbx` on the host: install, store the bot token and Claude credential with `sbx secret`, prune the network allowlist; documented | **Javier** | Done |
 | 14.7 | Sandbox toolchain (Node, Chromium; no pandoc or LaTeX) as a template built by `make sandbox`; the agent has no route to root; `make ci` and the browser checks pass inside | agent, Javier runs `sbx` | Done |
-| 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a draft PR as the bot, and fails to merge it; the sandbox cannot write to the host repo; results recorded; branch and PR removed | Javier runs it, agent records | Next |
-| 14.9 | Loop contract: loop-iteration subsection in `CLAUDE.md`, the prompt file, `checklist.md` and run-log formats (gitignored) | agent | Planned |
-| 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps; documented in `development.md` | agent | Planned |
-| 14.11 | Close: a one-iteration smoke run; step 14 Done; Current status moves to step 15 | agent | Planned |
+| 14.8 | Spike: a headless clone-mode run pushes a throwaway branch and opens a PR as the bot, which can't merge; the sandbox cannot write to the host repo; results in [ADR 0025](../decisions/0025-stage-2-spike-results.md); branch and PR removed | Javier runs it, agent records | Done |
+| 14.9 | Loop contract: loop-iteration subsection in `CLAUDE.md`, the prompt file, `checklist.md` and run-log formats (gitignored) | agent | Next |
+| 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps, per [ADR 0025](../decisions/0025-stage-2-spike-results.md); documented in `development.md` | agent | Planned |
+| 14.11 | `make sandbox-check`: the boundary self-test, run by `make sandbox` and at the start of `make loop`, with a version stamp that makes `make loop` refuse after an unchecked upgrade | agent | Planned |
+| 14.12 | `make review PR=<n>`: check out a bot PR, build it and serve `dist/` locally (bot PRs get no Cloudflare preview) | agent | Planned |
+| 14.13 | Close: a one-iteration smoke run; step 14 Done; Current status moves to step 15 | agent | Planned |
 
 ## Exit criterion
 

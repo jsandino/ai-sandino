@@ -1,6 +1,7 @@
 # 0023 — Run the Stage 2 loop in a Docker Sandbox, as a bot that works from a fork
 
-- **Status:** Accepted
+- **Status:** Accepted; the points the spike changed superseded by
+  [0025](0025-stage-2-spike-results.md)
 - **Date:** 2026-12-16
 - **Supersedes:** 0012-staged-agent-autonomy (Stage 2's worktree and `/pr`
   only)
