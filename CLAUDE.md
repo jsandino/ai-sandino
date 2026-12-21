@@ -144,6 +144,14 @@ state is in `.loop/checklist.md` and the git log.
    the brief doesn't supply, set it to `blocked` and say why in its notes.
 7. Stop. One item per iteration.
 
+Bash runs **one plain command per call**, and only these: `make` with one
+of `format`, `format-check`, `lint`, `lint-fix`, `typecheck`, `test-unit`,
+`build`, `linkcheck`, `test-e2e`, `lighthouse`, `pdf-check`; and `git add`,
+`git commit`, `git status`, `git diff`, `git log`. No `&&`, `;`, pipes,
+redirection, `$(…)` or `cd`: any of them gets the whole command denied.
+Commit with `git commit -m "<title>" -m "<why>"`. Use Read, Glob and Grep to
+look at files, and Write or Edit to change them.
+
 Never: anything in the autonomous *Never* list above; push, open PRs or
 call `gh` (the driver does that); edit the brief; add, remove or reword
 checklist items; write user-facing text the brief doesn't supply.

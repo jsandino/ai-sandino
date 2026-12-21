@@ -48,7 +48,13 @@ DENY_HOSTS=(downloads.claude.ai mcp-proxy.anthropic.com bridge.claudeusercontent
 # The iteration's tools. No push, no gh, no network tools: the driver pushes.
 # Rules match text, so this is one layer; the VM and the settings are the
 # boundary (docs/decisions/0022-guard-rails-and-isolation-by-mode.md).
-ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,Bash(make *),Bash(git add *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
+# Exact make targets only: `make *` would also allow `make test-loop` (a loop
+# inside the loop), `make merged`, `make install` and `make sandbox`. Keep
+# this list and CLAUDE.md's "Loop iteration (Stage 2)" in step.
+MAKE_TARGETS=(format format-check lint lint-fix typecheck test-unit build linkcheck test-e2e lighthouse pdf-check)
+ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep"
+for t in "${MAKE_TARGETS[@]}"; do ALLOWED_TOOLS+=",Bash(make $t)"; done
+ALLOWED_TOOLS+=",Bash(git add *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
 BOT="jsandinobot"
 UPSTREAM="jsandino/ai-sandino"
 MAX_ATTEMPTS=3
