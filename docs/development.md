@@ -300,3 +300,51 @@ changes: `.nvmrc`, the Playwright version, the pinned Claude kit, or an
 On failure the sandboxes are kept for inspection, and the message names
 the commands to look at them (`sbx policy log` shows blocked hosts) and to
 remove them.
+
+### Loop run state
+
+Defined in phase 002, step 14.9; `make loop` creates and reads it (the
+per-iteration rules are in `CLAUDE.md`, under **Loop iteration (Stage 2)**).
+`.loop/` is gitignored, both in the VM's clone and on the Mac.
+
+**`.loop/checklist.md`**, inside the run's sandbox. `make loop` builds it at
+the start of the run by copying the brief's **Acceptance criteria** word for
+word, one item each. Iterations change only an item's box, `status`,
+`attempts` and `notes`; they never add, remove or reword items.
+
+```markdown
+# Loop checklist: harness-engineering
+
+- Run: harness-engineering-20261220-1430
+- Brief: docs/briefs/harness-engineering.md
+- Branch: loop/harness-engineering (from main at 26b576f)
+
+- [ ] 1. The page exists at `/harness-engineering`, using the shared shell. (verified by …)
+  - status: todo
+  - attempts: 0
+  - notes:
+```
+
+- `status` is `todo`, `done` or `blocked`; the box is ticked only when it
+  is `done`.
+- `attempts` goes up by one each time an iteration works on the item.
+- `notes` tells the next iteration what was tried and what's left.
+
+`make loop` decides what happens next from the status lines, not from the
+agent's reply: every item `done` means finish (full checks, push, PR); any
+item `blocked`, or one reaching 3 attempts, means stop and report;
+otherwise it runs the next iteration.
+
+**`.loop/runs/<run>/`**, on the Mac, one folder per run:
+
+- `log.jsonl`: one line per iteration, written as each one ends, from
+  Claude's JSON output: iteration number, start time, the item worked on,
+  `total_cost_usd`, `num_turns`, `is_error`, `subtype`, the number of
+  permission denials, the new commit, and the first 500 characters of
+  `result`.
+- `summary.json`: totals and why the run stopped, written at the end.
+- `checklist.md`: the final checklist, copied out of the VM with `sbx cp`
+  at the end, whether the run succeeded or not.
+
+The prompt each iteration receives is `scripts/loop-prompt.md`; `make loop`
+fills in `{{BRIEF}}` and `{{CHECKLIST}}`.
