@@ -335,6 +335,15 @@ remove them.
 - **On any stop** it keeps the sandbox, stopped, and prints how to look
   inside, copy its commits to your Mac and remove it.
 
+**Reviewing a loop PR.** The bot's PRs come from its fork, so Cloudflare
+builds them no preview. `make review PR=<n>` (`scripts/review.sh`) checks
+the PR out with `gh pr checkout`, runs `make ci` and `make build`, and
+serves `dist/` at `http://localhost:4321` with `astro preview`, as the
+end-to-end tests do. Ctrl-C stops it and switches you back to the branch
+you started on (running `make ci` there). It needs a clean working tree,
+and it keeps the local PR branch, so a re-review only updates it; remove
+it with `git branch -D <name>` when you're done. It works for any PR.
+
 `make test-loop BRIEF=<path>` tests the loop itself, for changes to
 `loop.sh`, the prompt or the iteration rules. It runs `loop.sh --test`:
 the brief can be any path (e.g. a scratch brief outside the repo), the run

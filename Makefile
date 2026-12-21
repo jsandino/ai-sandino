@@ -1,4 +1,4 @@
-.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox sandbox-check loop test-loop merged
+.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox sandbox-check loop test-loop review merged
 
 help: ## List all targets
 	@bash scripts/make-help.sh Makefile
@@ -85,6 +85,9 @@ loop: ## Run the Stage 2 loop on a Ready brief, from main; opens a PR: BRIEF=<na
 
 test-loop: ## Test the loop itself from this branch; no push, no PR; costs API spend, not in make test: BRIEF=<path>
 	@bash scripts/loop.sh --test $(BRIEF)
+
+review: ## Check out a PR, build it and serve it locally (bot PRs get no Cloudflare preview): PR=<n>
+	@bash scripts/review.sh $(PR)
 
 # --- Git --------------------------------------------------------------------
 
