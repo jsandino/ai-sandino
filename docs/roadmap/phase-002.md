@@ -31,8 +31,8 @@ so the next guides can be imported from their PDFs.
 | 11 | Import the first guide from its PDF: moved to its own phase on `feat/transformers-guide` ([ADR 0017](../decisions/0017-parallel-phases.md)) | — | — | Moved |
 | 12 | Stage 1: `<<loop>> harness-engineering.md` | [harness-engineering](../briefs/harness-engineering.md) | loop | Done |
 | 13 | Enforce the Never list in gated sessions ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)): deny rules, and ask rules on gate files, in `.claude/settings.json`; `CLAUDE.md` points to them | — | gated | Done |
-| 14 | The Stage 2 loop: a Docker Sandbox and a GitHub bot account that opens PRs but can't merge ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)), a loop-iteration subsection in `CLAUDE.md`, run state (`checklist.md` and the run log, gitignored), `scripts/loop.sh` + `make loop` with iteration and spend caps, documented in `development.md` | — | gated | Next |
-| 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Planned |
+| 14 | The Stage 2 loop: a Docker Sandbox and a GitHub bot account that opens PRs but can't merge ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)), a loop-iteration subsection in `CLAUDE.md`, run state (`checklist.md` and the run log, gitignored), `scripts/loop.sh` + `make loop` with iteration and spend caps, documented in `development.md` | — | gated | Done |
+| 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Next |
 
 ### Step 14 substeps
 
@@ -53,7 +53,24 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps, per [ADR 0025](../decisions/0025-stage-2-spike-results.md); documented in `development.md` | agent | Done |
 | 14.11 | `make sandbox-check`: the boundary self-test, run by `make sandbox` and at the start of every `make loop` run, in the run's own sandbox ([ADR 0026](../decisions/0026-boundary-check-every-run.md): no version stamp) | agent | Done |
 | 14.12 | `make review PR=<n>`: check out a bot PR, build it and serve `dist/` locally (bot PRs get no Cloudflare preview) | agent | Done |
-| 14.13 | Close, after this branch merges: from `main`, `make loop BRIEF=tests/loop/smoke.md` opens a real bot PR; review it with `make review PR=<n>`, then close it unmerged and delete its fork branch; step 14 Done; Current status moves to step 15 | agent, Javier reviews | Next |
+| 14.13 | Close, after this branch merges: from `main`, `make loop BRIEF=tests/loop/smoke.md` opens a real bot PR; review it with `make review PR=<n>`, then close it unmerged and delete its fork branch; step 14 Done; Current status moves to step 15 | agent, Javier reviews | Done |
+
+### Follow-ups from step 14
+
+Not blocking; each becomes a step or a small PR when it's worth doing.
+
+- **Loop branches on the bot's fork** aren't deleted when their PR merges
+  (GitHub's automatic deletion doesn't reach forks). `loop.sh` could
+  delete the fork's merged `loop/*` branches at the start of each run, as
+  the bot.
+- **The loop PR's review hint** says `make review PR=<this PR>`: the
+  number doesn't exist until the PR is created.
+- **When an ADR stops being editable:** the rules say to supersede an
+  accepted ADR, but not whether "accepted" means committed or merged.
+  Proposed wording for `docs/decisions/README.md`: an ADR can still be
+  corrected while the PR that adds it is open; once merged, supersede it.
+- **`npm audit`** reports 48 findings in the dependency tree (seen in the
+  sandbox build); not yet looked at.
 
 ## Exit criterion
 

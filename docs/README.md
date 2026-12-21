@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [002 — Autonomy foundations and Site v1](roadmap/phase-002.md)
-- **Next step:** 14 — The Stage 2 loop: Docker Sandbox, bot account, `make loop` (gated)
+- **Next step:** 15 — First Stage 2 run, watched: `make loop` on a Ready brief (loop)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:
