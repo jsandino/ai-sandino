@@ -338,7 +338,9 @@ the brief can be any path (e.g. a scratch brief outside the repo), the run
 starts from the current branch (which must still be committed and clean,
 because the sandbox clones committed state), and it never pushes or opens
 a PR; the sandbox is kept for inspection. It costs API spend, so it is not
-part of `make test`.
+part of `make test`. The standard test is the fixture brief
+`tests/loop/smoke.md`: `make test-loop BRIEF=tests/loop/smoke.md` (one
+iteration, about a cent, then every check in the sandbox).
 
 ### Loop run state
 

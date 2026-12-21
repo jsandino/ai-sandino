@@ -149,8 +149,10 @@ of `format`, `format-check`, `lint`, `lint-fix`, `typecheck`, `test-unit`,
 `build`, `linkcheck`, `test-e2e`, `lighthouse`, `pdf-check`; and `git add`,
 `git commit`, `git status`, `git diff`, `git log`. No `&&`, `;`, pipes,
 redirection, `$(…)` or `cd`: any of them gets the whole command denied.
-Commit with `git commit -m "<title>" -m "<why>"`. Use Read, Glob and Grep to
-look at files, and Write or Edit to change them.
+Commit with `git commit -m "<title>" -m "<why>" -m "<trailer>"`: the
+`Co-Authored-By:` trailer goes in its own `-m`, so it stays on its own
+line. Use Read, Glob and Grep to look at files, and Write or Edit to change
+them.
 
 Never: anything in the autonomous *Never* list above; push, open PRs or
 call `gh` (the driver does that); edit the brief; add, remove or reword
