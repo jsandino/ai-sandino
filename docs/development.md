@@ -66,7 +66,9 @@ machine is the command CI runs ([ADR 0005](decisions/0005-make-command-interface
 2. Commit using [Conventional Commits](https://www.conventionalcommits.org/):
    an imperative title, then one paragraph on **why**.
 3. Push and open a PR. CI runs, and Cloudflare posts a preview deploy.
-4. Javier reviews and merges (**rebase merge**). Agents never merge.
+4. Javier reviews and merges: **rebase merge** by default, for PRs whose
+   commits each stand on their own; **squash merge** for PRs whose commits
+   don't. Agents never merge.
    GitHub deletes the remote branch automatically.
 5. Clean up with `make merged` (from the Claude console: `!make merged`).
    It checks the PR is merged, switches to `main`, fast-forwards it and
@@ -83,7 +85,7 @@ hand. Agents never change it.
 | Target | Default branch, enforcement **Active** |
 | Bypass list | Empty, so admins can't bypass it either |
 | Restrict deletions / Block force pushes | On |
-| Require a pull request | On; 0 approvals; merge method **rebase** only |
+| Require a pull request | On; 0 approvals; merge methods **rebase** and **squash** |
 | Require status checks | `site`, `pdf` (the CI jobs) |
 
 ---
@@ -340,8 +342,10 @@ remove them.
 builds them no preview. `make review PR=<n>` (`scripts/review.sh`) checks
 the PR out with `gh pr checkout`, runs `make ci` and `make build`, and
 serves `dist/` at `http://localhost:4321` with `astro preview`, as the
-end-to-end tests do. Ctrl-C stops it and switches you back to the branch
-you started on (running `make ci` there). It needs a clean working tree,
+end-to-end tests do. **Press Enter** to stop it: it switches you back to the
+branch you started on and runs `make ci` there. (Ctrl-C would also
+interrupt `make`, cutting that restore short, so it only stops the server
+and tells you what to run.) It needs a clean working tree,
 and it keeps the local PR branch, so a re-review only updates it; remove
 it with `git branch -D <name>` when you're done. It works for any PR.
 
