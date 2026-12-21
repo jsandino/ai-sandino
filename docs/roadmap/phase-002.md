@@ -53,7 +53,7 @@ hand (GitHub settings, accounts, secrets), guided one action at a time.
 | 14.10 | Driver: `scripts/loop.sh` and `make loop` with iteration and spend caps, per [ADR 0025](../decisions/0025-stage-2-spike-results.md); documented in `development.md` | agent | Done |
 | 14.11 | `make sandbox-check`: the boundary self-test, run by `make sandbox` and at the start of every `make loop` run, in the run's own sandbox ([ADR 0026](../decisions/0026-boundary-check-every-run.md): no version stamp) | agent | Done |
 | 14.12 | `make review PR=<n>`: check out a bot PR, build it and serve `dist/` locally (bot PRs get no Cloudflare preview) | agent | Done |
-| 14.13 | Close: a one-iteration smoke run; step 14 Done; Current status moves to step 15 | agent | Next |
+| 14.13 | Close, after this branch merges: from `main`, `make loop BRIEF=tests/loop/smoke.md` opens a real bot PR; review it with `make review PR=<n>`, then close it unmerged and delete its fork branch; step 14 Done; Current status moves to step 15 | agent, Javier reviews | Next |
 
 ## Exit criterion
 
