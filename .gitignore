@@ -29,3 +29,5 @@ pnpm-debug.log*
 # Playwright output (make test-e2e)
 test-results/
 playwright-report/
+# Stage 2 loop run state: checklist in the VM, run logs on the Mac (docs/development.md#loop-run-state)
+.loop/

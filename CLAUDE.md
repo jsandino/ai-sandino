@@ -122,6 +122,32 @@ means `docs/briefs/shell.md`. No other wording switches mode. On receiving it:
   text or data the brief doesn't supply, cite a source for, or mark
   "placeholder OK".
 
+**Loop iteration (Stage 2)**
+
+This applies only when the prompt says you are running one iteration of
+the Stage 2 loop (`make loop`, [ADR 0023](docs/decisions/0023-stage-2-loop-design.md)).
+You have a fresh context and nobody is watching, so **the gated rules don't
+apply**: don't propose, don't wait for `<<go>>`, don't ask questions. Run
+state is in `.loop/checklist.md` and the git log.
+
+1. Read the brief and `.loop/checklist.md`. Pick the **first** item whose
+   status is `todo`, and work on that item only.
+2. Increase its `attempts` before you start.
+3. Search the code before assuming something is missing, then make the
+   change.
+4. Run the check the item names, plus `make format-check`, `make lint`,
+   `make typecheck` and `make test-unit`. Fix the cause of any failure.
+5. Commit on the run branch (Conventional Commits, one paragraph on why).
+   The hooks run; never bypass them.
+6. Update the item: status `done` and its box ticked; or leave it `todo`
+   with notes on what's left; or, if it can't be done without something
+   the brief doesn't supply, set it to `blocked` and say why in its notes.
+7. Stop. One item per iteration.
+
+Never: anything in the autonomous *Never* list above; push, open PRs or
+call `gh` (the driver does that); edit the brief; add, remove or reword
+checklist items; write user-facing text the brief doesn't supply.
+
 ## Git workflow
 
 - Branch names: `feat/…`, `fix/…`, `chore/…`, `docs/…`
