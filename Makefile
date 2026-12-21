@@ -1,4 +1,4 @@
-.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox merged
+.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox loop test-loop merged
 
 help: ## List all targets
 	@bash scripts/make-help.sh Makefile
@@ -76,6 +76,12 @@ clean: ## Remove build/ intermediates (keeps the committed PDF)
 
 sandbox: ## Build the sbx template the Stage 2 loop runs in (needs sbx)
 	@bash scripts/sandbox.sh
+
+loop: ## Run the Stage 2 loop on a Ready brief, from main; opens a PR: BRIEF=<name>.md [MAX_ITER= ITER_USD= MAX_USD=]
+	@bash scripts/loop.sh $(BRIEF)
+
+test-loop: ## Test the loop itself from this branch; no push, no PR; costs API spend, not in make test: BRIEF=<path>
+	@bash scripts/loop.sh --test $(BRIEF)
 
 # --- Git --------------------------------------------------------------------
 
