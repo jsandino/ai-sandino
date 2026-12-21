@@ -134,8 +134,9 @@ checks five things. If any fails, this ADR is amended or superseded before
   - Every bot PR needs one click to start CI.
   - `sbx` is proprietary, young and released about weekly, so its pinned
     version has to be checked again before each upgrade.
-  - The toolchain (Node, pandoc, LaTeX, Chromium) has to be maintained as
-    a sandbox image.
+  - The toolchain (Node and Chromium; no pandoc or LaTeX, because agents
+    don't edit guide source, so a loop never rebuilds a PDF) has to be
+    maintained as a sandbox image.
   - The bot account, its token and the API key are three more things to
     rotate.
 - **Neutral:**

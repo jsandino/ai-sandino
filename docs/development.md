@@ -221,7 +221,12 @@ Mac, not only the loop's.
 | Network policy | `sbx policy init deny-all`, then allow only `api.anthropic.com:443`, `github.com:443`, `api.github.com:443` and `registry.npmjs.org:443` |
 
 Add a host only when `sbx policy log` shows the loop blocked on it, and add
-it to the list above with the reason.
+it to the list above with the reason. To check the current state:
+`sbx settings ls`, `sbx secret ls` (values are never shown) and
+`sbx policy inspect local-policy`. `sbx` also has built-in filesystem rules
+(read and write on `**`) that the CLI can't change; the
+[boundary self-test](#boundary-self-test) checks on every loop run that a
+clone-mode sandbox still can't write to the host repo.
 
 Two `sbx` behaviours to expect ([ADR 0025](decisions/0025-stage-2-spike-results.md)):
 
@@ -231,11 +236,7 @@ Two `sbx` behaviours to expect ([ADR 0025](decisions/0025-stage-2-spike-results.
   keeps a copy of its branches under `refs/sandboxes/<name>/` in this repo,
   so commits made inside aren't lost. List them with
   `git for-each-ref refs/sandboxes`, and delete one, once nothing in it is
-  needed, with `git update-ref -d <ref>`. To check the current state:
-`sbx settings ls`, `sbx secret ls` (values are never shown) and
-`sbx policy inspect local-policy`. `sbx` also has built-in filesystem rules
-(read and write on `**`) that the CLI can't change. The spike checks that a
-clone-mode sandbox still can't write to the host repo.
+  needed, with `git update-ref -d <ref>`.
 
 ### Sandbox template
 
