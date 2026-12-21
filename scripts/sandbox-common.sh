@@ -5,6 +5,11 @@
 # docs/decisions/0025-stage-2-spike-results.md.
 # shellcheck shell=bash
 
+# Host-side `node` calls must not pick up a debugger or other options from
+# the caller's shell (VS Code's auto-attach sets NODE_OPTIONS=--inspect…,
+# which prints "Debugger listening" on every call).
+unset NODE_OPTIONS
+
 # Never wait on a prompt: some sbx commands ask for confirmation, and with
 # their output hidden a script would hang unseen. --no-input turns any
 # prompt into an immediate error instead.

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildChecklist,
   criteria,
+  describeDenial,
   isReady,
   logLine,
   next,
@@ -96,6 +97,16 @@ describe('next', () => {
   });
 });
 
+describe('describeDenial', () => {
+  it('shortens a long command to 200 characters', () => {
+    const d = describeDenial({
+      tool_name: 'Bash',
+      tool_input: { command: 'x'.repeat(300) },
+    });
+    expect(d).toBe(`Bash: ${'x'.repeat(200)}`);
+  });
+});
+
 describe('logLine', () => {
   it('keeps the fields the run log needs from claude JSON output', () => {
     const line = JSON.parse(
@@ -122,6 +133,28 @@ describe('logLine', () => {
       commit: 'def5678',
     });
     expect(line.result).toHaveLength(500);
+  });
+
+  it('records what each denied call tried, so a denial can be diagnosed from the log', () => {
+    const line = JSON.parse(
+      logLine(
+        JSON.stringify({
+          permission_denials: [
+            {
+              tool_name: 'Bash',
+              tool_input: { command: 'make lint && cat x' },
+            },
+            { tool_name: 'Edit', tool_input: { file_path: 'lefthook.yml' } },
+          ],
+        }),
+        { iteration: 1, item: 1, commit: '' },
+      ),
+    );
+    expect(line.permission_denials).toBe(2);
+    expect(line.denied).toEqual([
+      'Bash: make lint && cat x',
+      'Edit: lefthook.yml',
+    ]);
   });
 
   it('records output that is not JSON as an error, not a crash', () => {

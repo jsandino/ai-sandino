@@ -99,6 +99,15 @@ export function next(checklist) {
   return todo ? `next ${todo.n}` : 'done';
 }
 
+/** A denied tool call, shortened for the log: "Bash: make lint && …". */
+export function describeDenial({
+  tool_name: tool = '?',
+  tool_input: input = {},
+}) {
+  const detail = input.command ?? input.file_path ?? JSON.stringify(input);
+  return `${tool}: ${String(detail).slice(0, 200)}`;
+}
+
 /** One log.jsonl line from `claude -p --output-format json` output. */
 export function logLine(raw, { iteration, item, commit }) {
   let result;
@@ -116,6 +125,7 @@ export function logLine(raw, { iteration, item, commit }) {
     is_error: result.is_error ?? true,
     subtype: result.subtype ?? '',
     permission_denials: (result.permission_denials ?? []).length,
+    denied: (result.permission_denials ?? []).map(describeDenial),
     commit,
     result: String(result.result ?? '').slice(0, 500),
   });

@@ -315,8 +315,11 @@ remove them.
   exists. An expired `sbx` sign-in shows when the sandbox first starts,
   with the fix (`sbx logout && sbx login`).
 - **Each iteration** is one fresh `claude -p` on Claude Haiku 5.5, under
-  `dontAsk`, allowed only to read and edit files and run `make` and local
-  `git` commands (no push, no `gh`). Every `sbx exec` runs as `1000:1000`.
+  `dontAsk`, allowed only to read and edit files, run the check targets of
+  `make` (named one by one in `loop.sh`, never `make *`) and local `git`
+  commands (no push, no `gh`). Bash takes one plain command per call: a
+  compound command (`&&`, `;`, pipes) is denied whole, which `CLAUDE.md`
+  tells the agent. Every `sbx exec` runs as `1000:1000`.
 - **It stops** when every checklist item is done, an item is `blocked`, the
   same item has been tried 3 times, the agent changes an item's text, or a
   cap is reached. Caps, as make variables: `MAX_ITER` (default 20),
@@ -376,9 +379,9 @@ iteration.
 
 - `log.jsonl`: one line per iteration, written as each one ends, from
   Claude's JSON output: iteration number, start time, the item worked on,
-  `total_cost_usd`, `num_turns`, `is_error`, `subtype`, the number of
-  permission denials, the new commit, and the first 500 characters of
-  `result`.
+  `total_cost_usd`, `num_turns`, `is_error`, `subtype`, the permission
+  denials (how many, and each one's tool and command), the new commit, and
+  the first 500 characters of `result`.
 - `summary.json`: totals and why the run stopped, written at the end.
 - `checklist.md`: the final checklist, copied out of the VM with `sbx cp`
   at the end, whether the run succeeded or not.
