@@ -261,11 +261,12 @@ echo "==> Pushing $BRANCH to $BOT/ai-sandino and opening the PR"
 vm "git push --quiet https://github.com/$BOT/ai-sandino.git '$BRANCH'" || halt "PUSH FAILED"
 # The body goes in a file inside the VM, so it needs no shell quoting.
 {
-  printf 'Stage 2 loop run `%s` for `%s` (model `%s`).\n\n' "$RUN" "$BRIEF" "$MODEL"
+  printf 'loop run %s\n\n' "$RUN"
+  printf 'Brief `%s`, model `%s`.\n\n' "$BRIEF" "$MODEL"
   printf '```json\n%s\n```\n\n' "$(cat "$RUN_DIR/summary.json")"
   printf 'Review locally with `make review PR=<this PR>`. Items the brief marks "human review" still need it.\n'
 } | vm_write .loop/pr-body.md || halt "COULD NOT WRITE THE PR BODY"
-url="$(vm "gh pr create --repo $UPSTREAM --head '$BOT:$BRANCH' --base main --title 'feat: implement the $SLUG brief (loop run $RUN)' --body-file .loop/pr-body.md")" \
+url="$(vm "gh pr create --repo $UPSTREAM --head '$BOT:$BRANCH' --base main --title 'feat: implement the $SLUG brief' --body-file .loop/pr-body.md")" \
   || halt "COULD NOT OPEN THE PR" "The branch is pushed to $BOT/ai-sandino."
 
 sbx rm --force "$SANDBOX" >/dev/null 2>&1 || true

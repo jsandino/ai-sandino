@@ -12,8 +12,14 @@
 #      it; remove it with `git branch -D <name>` when done.
 #   3. `make ci` (the PR may change dependencies) and `make build`.
 #   4. Serves dist/ with `astro preview`, as the end-to-end tests do, until
-#      Ctrl-C; then switches back to the branch you started on and runs
-#      `make ci` there, so your dependencies match it again.
+#      you press Enter; then stops the server, switches back to the branch
+#      you started on and runs `make ci` there, so your dependencies match
+#      it again.
+#
+# Enter, not Ctrl-C: Ctrl-C interrupts every process in the terminal's
+# foreground group, `make` included, which aborts while the restore is
+# still running. Ctrl-C still works as an emergency stop, without the
+# restore, and says what to run instead.
 
 set -euo pipefail
 
@@ -51,20 +57,57 @@ MSG
 fi
 
 START="$(git branch --show-current)"
+SERVER=""
+
+stop_server() {
+  if [[ -n "$SERVER" ]]; then
+    kill "$SERVER" 2>/dev/null || true
+    wait "$SERVER" 2>/dev/null || true
+    SERVER=""
+  fi
+}
+
 back() {
+  stop_server
   echo
-  echo "==> Back to $START"
-  git switch --quiet "$START" && make ci >/dev/null 2>&1 \
-    || echo "REVIEW: could not restore $START; run: git switch $START && make ci" >&2
+  echo "==> Back to $START (make ci)"
+  if git switch --quiet "$START" && make ci >/dev/null 2>&1; then
+    echo "==> Done: on $START, dependencies restored"
+  else
+    echo "REVIEW: could not restore $START; run: git switch $START && make ci" >&2
+  fi
+}
+
+interrupted() {
+  trap - EXIT
+  stop_server
+  cat >&2 <<MSG
+
+REVIEW: INTERRUPTED (Ctrl-C), so $START was not restored.
+  Run: git switch $START && make ci
+  (Next time, press Enter to stop: it restores $START for you.)
+MSG
+  exit 130
 }
 
 echo "==> Checking out PR #$PR: $title"
 gh pr checkout "$PR"
 trap back EXIT
+trap interrupted INT
 
 echo "==> make ci, make build"
 make ci >/dev/null
 make build >/dev/null
 
-echo "==> Serving PR #$PR at http://localhost:$PORT (Ctrl-C to stop)"
-"$ROOT_DIR/node_modules/.bin/astro" preview --port "$PORT" --ignore-lock
+"$ROOT_DIR/node_modules/.bin/astro" preview --port "$PORT" --ignore-lock &
+SERVER=$!
+sleep 2
+if ! kill -0 "$SERVER" 2>/dev/null; then
+  SERVER=""
+  echo "REVIEW: the preview server didn't start (is port $PORT in use? try PORT=<n>)" >&2
+  exit 1
+fi
+echo
+echo "==> Serving PR #$PR at http://localhost:$PORT"
+echo "    Press Enter to stop and return to $START."
+read -r _
