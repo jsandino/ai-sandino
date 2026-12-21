@@ -192,8 +192,12 @@ sbx rm --force "$BUILD"
 
 # --- 6. Check a sandbox made from the template ---------------------------------
 
-echo "==> Creating $CHECK from $TEMPLATE (clone mode)"
-sbx create --no-progress --clone --name "$CHECK" -t "$TEMPLATE" claude . \
+# Created exactly as a loop run creates its sandbox: the pinned kit, the
+# template and the denied kit hosts.
+deny_args=()
+for h in "${DENY_HOSTS[@]}"; do deny_args+=(--deny-network "$h"); done
+echo "==> Creating $CHECK from $TEMPLATE (clone mode, as a loop run does)"
+sbx create --no-progress --clone --name "$CHECK" "${deny_args[@]}" -t "$TEMPLATE" "$BASE_KIT" . \
   || fail "$CHECK" "COULD NOT CREATE $CHECK FROM $TEMPLATE"
 echo "==> Locating the clone in $CHECK"
 WORKDIR="$(sbx exec --no-progress -u "$AGENT" "$CHECK" git rev-parse --show-toplevel)" \
@@ -205,7 +209,8 @@ check_failed() {
   fail "$CHECK" "$1 (template removed)"
 }
 
-no_root_route "$CHECK" || check_failed "AGENT CAN BECOME ROOT IN A NEW SANDBOX"
+bash "$ROOT_DIR/scripts/sandbox-check.sh" --in "$CHECK" "$WORKDIR" \
+  || check_failed "THE BOUNDARY CHECKS FAILED IN A NEW SANDBOX"
 
 as_agent "$CHECK" "set -eu
   [ \"\$HOME\" = /home/agent ] || { echo \"HOME is \$HOME\"; exit 1; }
@@ -218,4 +223,9 @@ as_agent "$CHECK" "set -eu
   || check_failed "TEMPLATE CHECK FAILED"
 
 sbx rm --force "$CHECK"
+# sbx keeps a copy of each removed sandbox's branches; these hold nothing.
+for name in "$BUILD" "$CHECK"; do
+  git for-each-ref --format='%(refname)' "refs/sandboxes/$name" |
+    while read -r ref; do git update-ref -d "$ref"; done
+done
 echo "==> Done: $TEMPLATE is ready for make loop"

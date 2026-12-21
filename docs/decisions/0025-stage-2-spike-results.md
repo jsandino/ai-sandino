@@ -1,6 +1,7 @@
 # 0025 — Adjust the Stage 2 loop to what the spike showed
 
-- **Status:** Accepted
+- **Status:** Accepted; the version stamp superseded by
+  [0026](0026-boundary-check-every-run.md)
 - **Date:** 2026-12-20
 - **Supersedes:** 0023-stage-2-loop-design (the points listed under
   Decision only)

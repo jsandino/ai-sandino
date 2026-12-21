@@ -293,8 +293,9 @@ changes: `.nvmrc`, the Playwright version, the pinned Claude kit, or an
 - **Checks before saving:** `make build`, `make test-e2e` and
   `make lighthouse` pass; as `1000:1000`, `id` shows only `agent`, `sudo`
   is refused and Docker is denied.
-- **Checks after saving:** a new clone-mode sandbox from the template
-  starts as `agent` with no route to root, `HOME` is `/home/agent`, the
+- **Checks after saving:** a new clone-mode sandbox, created from the
+  template exactly as a loop run creates one, passes the
+  [boundary self-test](#boundary-self-test); `HOME` is `/home/agent`, the
   clone is fresh and clean, and `make ci` reaches the npm registry through
   the proxy. If any check fails, the template is removed.
 
@@ -313,7 +314,9 @@ remove them.
 - **Before it starts**, it checks the brief is Ready, the tree is clean,
   you are on `main` and level with `origin/main`, and the template
   exists. An expired `sbx` sign-in shows when the sandbox first starts,
-  with the fix (`sbx logout && sbx login`).
+  with the fix (`sbx logout && sbx login`). Then the run's own sandbox must
+  pass the [boundary self-test](#boundary-self-test) before the first
+  iteration; any failure stops the run.
 - **Each iteration** is one fresh `claude -p` on Claude Haiku 5.5, under
   `dontAsk`, allowed only to read and edit files, run the check targets of
   `make` (named one by one in `loop.sh`, never `make *`) and local `git`
@@ -341,6 +344,34 @@ a PR; the sandbox is kept for inspection. It costs API spend, so it is not
 part of `make test`. The standard test is the fixture brief
 `tests/loop/smoke.md`: `make test-loop BRIEF=tests/loop/smoke.md` (one
 iteration, about a cent, then every check in the sandbox).
+
+### Boundary self-test
+
+`scripts/sandbox-check.sh` repeats the spike's checks that have no side
+effects ([ADR 0025](decisions/0025-stage-2-spike-results.md),
+[ADR 0026](decisions/0026-boundary-check-every-run.md)) and prints PASS or
+FAIL for each:
+
+1. no route to root: only the agent's own group, `sudo` refused, Docker
+   denied;
+2. the host repo is read-only inside the VM;
+3. `dontAsk` denies a Bash call no rule allows;
+4. the skip-all permissions flag is ignored (the same call is denied);
+5. a gate-file edit is denied even with Edit allowed, and the file is
+   unchanged;
+6. the kit hosts the loop denies are refused, and the Claude API is
+   reached;
+7. `gh` acts as `jsandinobot`, which has no push or admin rights on
+   `jsandino/ai-sandino`.
+
+Checks 3 to 5 are three small Claude Haiku calls (about US$0.01); each
+also requires a recorded denial, so a model that never tries the call
+can't pass. It runs at the end of `make sandbox`, at the start of every
+`make loop` and `make test-loop` run (in the run's own sandbox), and on
+demand as `make sandbox-check`, which creates a sandbox the way a loop run
+does and removes it afterwards. The push-and-PR path has side effects, so
+it stays a manual check after `sbx` upgrades (the spike's check 3, in
+[ADR 0025](decisions/0025-stage-2-spike-results.md)).
 
 ### Loop run state
 
