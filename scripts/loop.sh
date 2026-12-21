@@ -34,17 +34,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-# The sbx() wrapper, BASE_KIT, TEMPLATE and AGENT, shared with
-# scripts/sandbox.sh.
+# The sbx() wrapper, BASE_KIT, TEMPLATE, AGENT, MODEL, DENY_HOSTS, BOT and
+# UPSTREAM, shared with scripts/sandbox.sh and scripts/sandbox-check.sh.
 # shellcheck source=scripts/sandbox-common.sh
 source "$ROOT_DIR/scripts/sandbox-common.sh"
 
 # --- Settings ----------------------------------------------------------------
 
-MODEL="claude-haiku-5-5"
-# Kit hosts the loop doesn't need: no self-update mid-run, no remote MCP, no
-# remote control.
-DENY_HOSTS=(downloads.claude.ai mcp-proxy.anthropic.com bridge.claudeusercontent.com)
 # The iteration's tools. No push, no gh, no network tools: the driver pushes.
 # Rules match text, so this is one layer; the VM and the settings are the
 # boundary (docs/decisions/0022-guard-rails-and-isolation-by-mode.md).
@@ -55,8 +51,6 @@ MAKE_TARGETS=(format format-check lint lint-fix typecheck test-unit build linkch
 ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep"
 for t in "${MAKE_TARGETS[@]}"; do ALLOWED_TOOLS+=",Bash(make $t)"; done
 ALLOWED_TOOLS+=",Bash(git add *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
-BOT="jsandinobot"
-UPSTREAM="jsandino/ai-sandino"
 MAX_ATTEMPTS=3
 
 TEST=0
@@ -175,6 +169,11 @@ halt() {
   kept
   stop "$title" "$@"
 }
+
+# Before any iteration, this run's own sandbox must pass every boundary
+# check (docs/decisions/0026-boundary-check-every-run.md).
+bash "$ROOT_DIR/scripts/sandbox-check.sh" --in "$SANDBOX" "$WORKDIR" \
+  || halt "THE BOUNDARY CHECKS FAILED" "No iteration ran. See the FAIL lines above."
 
 echo "==> Preparing the clone: branch $BRANCH, bot identity, make ci"
 vm "git switch --quiet -c '$BRANCH' && git config user.name '$BOT' && git config user.email '$BOT@users.noreply.github.com'" \

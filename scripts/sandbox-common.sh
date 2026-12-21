@@ -1,6 +1,7 @@
 # sandbox-common.sh — settings shared by the scripts that drive Docker
 # Sandboxes (sbx): scripts/sandbox.sh (`make sandbox`) and scripts/loop.sh
-# (`make loop`, `make test-loop`). Sourced, not run. Rationale:
+# (`make loop`, `make test-loop`) and scripts/sandbox-check.sh
+# (`make sandbox-check`). Sourced, not run. Rationale:
 # docs/decisions/0023-stage-2-loop-design.md and
 # docs/decisions/0025-stage-2-spike-results.md.
 # shellcheck shell=bash
@@ -28,3 +29,16 @@ TEMPLATE="ai-sandino-loop:latest"
 # group: sbx's default user also adds the sudo and docker groups, whatever
 # /etc/group says.
 AGENT="1000:1000"
+
+# The model every loop iteration and boundary check runs on, the cheapest
+# current one (docs/decisions/0025-stage-2-spike-results.md).
+MODEL="claude-haiku-5-5"
+
+# Kit hosts a loop sandbox doesn't need, denied per sandbox at creation: no
+# self-update mid-run, no remote MCP, no remote control.
+DENY_HOSTS=(downloads.claude.ai mcp-proxy.anthropic.com bridge.claudeusercontent.com)
+
+# The bot the loop pushes as, and the repo its PRs target. The bot has no
+# write access to UPSTREAM (docs/development.md#bot-account).
+BOT="jsandinobot"
+UPSTREAM="jsandino/ai-sandino"

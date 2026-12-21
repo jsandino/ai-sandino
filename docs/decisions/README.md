@@ -57,4 +57,5 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0022](0022-guard-rails-and-isolation-by-mode.md) | Enforce the agent's Never list with guard rails, and isolate by mode | Accepted |
 | [0023](0023-stage-2-loop-design.md) | Run the Stage 2 loop in a Docker Sandbox, as a bot that works from a fork | Accepted; the points the spike changed superseded by 0025 |
 | [0024](0024-linkinator-for-dist-links.md) | Check links in `dist/` with linkinator | Accepted |
-| [0025](0025-stage-2-spike-results.md) | Adjust the Stage 2 loop to what the spike showed | Accepted |
+| [0025](0025-stage-2-spike-results.md) | Adjust the Stage 2 loop to what the spike showed | Accepted; the version stamp superseded by 0026 |
+| [0026](0026-boundary-check-every-run.md) | Check the sandbox boundary on every loop run, instead of a version stamp | Accepted |
