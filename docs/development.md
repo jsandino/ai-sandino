@@ -246,7 +246,8 @@ changes: `.nvmrc`, the Playwright version, the pinned Claude kit, or an
 `sbx` upgrade. `make loop` stops if the template is missing.
 
 - **Contents:** the pinned Claude kit (`docker.io/sbx/claude@sha256:ce4e85d0…`,
-  never `latest`), Node at the `.nvmrc` major version, Chromium's system
+  never `latest`; set once, with the template name and the agent user, in
+  `scripts/sandbox-common.sh`, which `make sandbox` and `make loop` share), Node at the `.nvmrc` major version, Chromium's system
   libraries, Playwright's headless shell (end-to-end tests) and full
   Chromium (Lighthouse, through `CHROME_PATH`). No pandoc or LaTeX: agents
   don't edit guide source, so the loop never rebuilds a PDF.
@@ -301,6 +302,41 @@ On failure the sandboxes are kept for inspection, and the message names
 the commands to look at them (`sbx policy log` shows blocked hosts) and to
 remove them.
 
+### Running the loop
+
+`make loop BRIEF=<name>.md` runs the Stage 2 loop on one Ready brief in
+`docs/briefs/` ([ADR 0023](decisions/0023-stage-2-loop-design.md),
+[ADR 0025](decisions/0025-stage-2-spike-results.md); the script is
+`scripts/loop.sh`). Watch it: Stage 2 runs are watched
+([ADR 0012](decisions/0012-staged-agent-autonomy.md)).
+
+- **Before it starts**, it checks the brief is Ready, the tree is clean,
+  you are on `main` and level with `origin/main`, and the template
+  exists. An expired `sbx` sign-in shows when the sandbox first starts,
+  with the fix (`sbx logout && sbx login`).
+- **Each iteration** is one fresh `claude -p` on Claude Haiku 5.5, under
+  `dontAsk`, allowed only to read and edit files and run `make` and local
+  `git` commands (no push, no `gh`). Every `sbx exec` runs as `1000:1000`.
+- **It stops** when every checklist item is done, an item is `blocked`, the
+  same item has been tried 3 times, the agent changes an item's text, or a
+  cap is reached. Caps, as make variables: `MAX_ITER` (default 20),
+  `ITER_USD` (per iteration, default 0.50; one API call can overshoot it)
+  and `MAX_USD` (the whole run, default 5).
+- **On success** it runs every check inside the sandbox, pushes the run
+  branch `loop/<run>` to `jsandinobot/ai-sandino`, opens a PR into `main`,
+  removes the sandbox and its `refs/sandboxes/` copy, and prints the PR.
+  Approve its CI run on the PR, then review it.
+- **On any stop** it keeps the sandbox, stopped, and prints how to look
+  inside, copy its commits to your Mac and remove it.
+
+`make test-loop BRIEF=<path>` tests the loop itself, for changes to
+`loop.sh`, the prompt or the iteration rules. It runs `loop.sh --test`:
+the brief can be any path (e.g. a scratch brief outside the repo), the run
+starts from the current branch (which must still be committed and clean,
+because the sandbox clones committed state), and it never pushes or opens
+a PR; the sandbox is kept for inspection. It costs API spend, so it is not
+part of `make test`.
+
 ### Loop run state
 
 Defined in phase 002, step 14.9; `make loop` creates and reads it (the
@@ -332,8 +368,9 @@ word, one item each. Iterations change only an item's box, `status`,
 
 `make loop` decides what happens next from the status lines, not from the
 agent's reply: every item `done` means finish (full checks, push, PR); any
-item `blocked`, or one reaching 3 attempts, means stop and report;
-otherwise it runs the next iteration.
+item `blocked`, or the same item tried 3 times (counted by the driver, not
+from `attempts`), means stop and report; otherwise it runs the next
+iteration.
 
 **`.loop/runs/<run>/`**, on the Mac, one folder per run:
 
@@ -347,4 +384,7 @@ otherwise it runs the next iteration.
   at the end, whether the run succeeded or not.
 
 The prompt each iteration receives is `scripts/loop-prompt.md`; `make loop`
-fills in `{{BRIEF}}` and `{{CHECKLIST}}`.
+fills in `{{BRIEF}}` (the brief, copied into the VM as `.loop/brief.md`)
+and `{{CHECKLIST}}`. The run-state logic (building the checklist, deciding
+the next item, the log lines) is `scripts/loop-state.mjs`, unit-tested in
+`tests/unit/loop-state.test.ts`.

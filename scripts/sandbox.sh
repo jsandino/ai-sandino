@@ -34,18 +34,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-# Never wait on a prompt: some sbx commands ask for confirmation, and with
-# their output hidden the build would hang unseen. --no-input turns any
-# prompt into an immediate error instead.
-sbx() { command sbx --no-input "$@"; }
+# The sbx() wrapper, BASE_KIT, TEMPLATE and AGENT.
+# shellcheck source=scripts/sandbox-common.sh
+source "$ROOT_DIR/scripts/sandbox-common.sh"
 
-# docker.io/sbx/claude as resolved on 2026-12-17 (sbx v0.57.0). Change it on
-# purpose, never to :latest, so a new upstream image can't slip in unseen.
-BASE_KIT="docker.io/sbx/claude@sha256:ce4e85d0c9c6ac972c8779ff80d8cfd4417bc2d4abe8e220ad0c7450d5af1bf1"
-TEMPLATE="ai-sandino-loop:latest"
 BUILD="ai-sandino-build"
 CHECK="ai-sandino-check"
-AGENT="1000:1000"
 # Allowed for the build sandbox only; the global policy stays deny-all. Each
 # one was seen in use (sbx policy log): Node, Debian's apt mirror (plain HTTP;
 # apt verifies package signatures), and Playwright's CDN, which redirects to
