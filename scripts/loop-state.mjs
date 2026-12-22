@@ -10,12 +10,45 @@
 //   loop-state.mjs next <checklist>         -> "next <n>", "done" or "blocked <n>"
 //   loop-state.mjs logline <iteration> <item> <commit> < result.json
 //                                           -> one log.jsonl line from claude's JSON
+//   loop-state.mjs gate-paths               -> the gate paths, one per line
+//   loop-state.mjs gate < paths             -> the gate paths among them; exit 1
+//                                              if there are any (ADR 0028)
 //
 // The checklist is copied from the brief's Acceptance criteria word for
 // word; iterations may change only an item's box, status, attempts and notes.
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+
+/**
+ * Gate files and folders (a trailing `/` marks a folder): an iteration that
+ * changes one stops the run (docs/decisions/0028-gate-path-check-every-iteration.md).
+ * Keep in step with CLAUDE.md's Never list and .claude/settings.json.
+ */
+export const GATE_PATHS = [
+  '.github/',
+  '.claude/',
+  'lefthook.yml',
+  'lighthouserc.json',
+  'tools/',
+  'vitest.config.ts',
+  'playwright.config.ts',
+];
+
+/** The paths that are, or are inside, a gate path. */
+export function gateHits(paths) {
+  return paths
+    .map((p) => p.trim())
+    .filter((p) => p !== '')
+    .filter((p) => {
+      const path = p.replace(/^(\.\/)+/, '').replace(/\/{2,}/g, '/');
+      return GATE_PATHS.some((g) =>
+        g.endsWith('/')
+          ? path.startsWith(g) || path === g.slice(0, -1)
+          : path === g,
+      );
+    });
+}
 
 /** True when the brief's header says `- **Status:** Ready`. */
 export function isReady(brief) {
@@ -164,6 +197,15 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         }),
       );
       break;
+    case 'gate-paths':
+      for (const g of GATE_PATHS) console.log(g);
+      break;
+    case 'gate': {
+      const hits = gateHits(readFileSync(0, 'utf8').split('\n'));
+      for (const h of hits) console.log(h);
+      process.exit(hits.length ? 1 : 0);
+    }
+    // falls through: process.exit never returns
     default:
       console.error(`loop-state.mjs: unknown command '${cmd}'`);
       process.exit(2);
