@@ -59,3 +59,4 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0024](0024-linkinator-for-dist-links.md) | Check links in `dist/` with linkinator | Accepted |
 | [0025](0025-stage-2-spike-results.md) | Adjust the Stage 2 loop to what the spike showed | Accepted; the version stamp superseded by 0026 |
 | [0026](0026-boundary-check-every-run.md) | Check the sandbox boundary on every loop run, instead of a version stamp | Accepted |
+| [0027](0027-per-topic-source-folders.md) | Group topic-specific source in per-topic folders | Accepted |
