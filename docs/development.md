@@ -323,7 +323,8 @@ remove them.
 - **Each iteration** is one fresh `claude -p` on Claude Haiku 5.5, under
   `dontAsk`, allowed only to read and edit files, run the check targets of
   `make` (named one by one in `loop.sh`, never `make *`) and local `git`
-  commands (no push, no `gh`). Bash takes one plain command per call: a
+  commands (no push, no `gh`). `git mv` moves files; there is no `git rm`
+  or `rm`. Bash takes one plain command per call: a
   compound command (`&&`, `;`, pipes) is denied whole, which `CLAUDE.md`
   tells the agent. Every `sbx exec` runs as `1000:1000`.
 - **It stops** when every checklist item is done, an item is `blocked`, the

@@ -147,8 +147,12 @@ state is in `.loop/checklist.md` and the git log.
 Bash runs **one plain command per call**, and only these: `make` with one
 of `format`, `format-check`, `lint`, `lint-fix`, `typecheck`, `test-unit`,
 `build`, `linkcheck`, `test-e2e`, `lighthouse`, `pdf-check`; and `git add`,
-`git commit`, `git status`, `git diff`, `git log`. No `&&`, `;`, pipes,
-redirection, `$(…)` or `cd`: any of them gets the whole command denied.
+`git mv`, `git commit`, `git status`, `git diff`, `git log`. No `&&`, `;`,
+pipes, redirection, `$(…)` or `cd`: any of them gets the whole command
+denied. To move a file into a folder that doesn't exist yet, first Write an
+empty file at the new path (Write creates the folders), then
+`git mv -f <old> <new>`: the move replaces the empty file and keeps history.
+Use `-f` only onto the empty file you just wrote.
 Commit with `git commit -m "<title>" -m "<why>" -m "<trailer>"`: the
 `Co-Authored-By:` trailer goes in its own `-m`, so it stays on its own
 line. Use Read, Glob and Grep to look at files, and Write or Edit to change
