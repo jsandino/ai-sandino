@@ -32,7 +32,7 @@ so the next guides can be imported from their PDFs.
 | 12 | Stage 1: `<<loop>> harness-engineering.md` | [harness-engineering](../briefs/harness-engineering.md) | loop | Done |
 | 13 | Enforce the Never list in gated sessions ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)): deny rules, and ask rules on gate files, in `.claude/settings.json`; `CLAUDE.md` points to them | — | gated | Done |
 | 14 | The Stage 2 loop: a Docker Sandbox and a GitHub bot account that opens PRs but can't merge ([ADR 0022](../decisions/0022-guard-rails-and-isolation-by-mode.md)), a loop-iteration subsection in `CLAUDE.md`, run state (`checklist.md` and the run log, gitignored), `scripts/loop.sh` + `make loop` with iteration and spend caps, documented in `development.md` | — | gated | Done |
-| 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met) | — | loop | Next |
+| 15 | First Stage 2 run, watched (only once Stage 1's exit criterion is met): move the harness source into per-topic folders ([ADR 0027](../decisions/0027-per-topic-source-folders.md)) | [src-topic-folders](../briefs/src-topic-folders.md) | loop | Next |
 
 ### Step 14 substeps
 
@@ -69,6 +69,11 @@ Not blocking; each becomes a step or a small PR when it's worth doing.
   accepted ADR, but not whether "accepted" means committed or merged.
   Proposed wording for `docs/decisions/README.md`: an ADR can still be
   corrected while the PR that adds it is open; once merged, supersede it.
+- **Prose under a brief's Acceptance criteria** ends the list:
+  `loop-state.mjs` stops at the first line that isn't a criterion, so a
+  sentence before the first item gives an empty checklist, and `loop.sh`
+  reports "THE BRIEF HAS NO ACCEPTANCE CRITERIA" rather than the cause.
+  Skip prose in the parser, or say so in the brief rules.
 - **`npm audit`** reports 48 findings in the dependency tree (seen in the
   sandbox build); not yet looked at.
 
