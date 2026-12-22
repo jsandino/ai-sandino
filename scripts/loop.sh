@@ -50,7 +50,9 @@ source "$ROOT_DIR/scripts/sandbox-common.sh"
 MAKE_TARGETS=(format format-check lint lint-fix typecheck test-unit build linkcheck test-e2e lighthouse pdf-check)
 ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep"
 for t in "${MAKE_TARGETS[@]}"; do ALLOWED_TOOLS+=",Bash(make $t)"; done
-ALLOWED_TOOLS+=",Bash(git add *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
+# `git mv` lets a brief move files (history kept). There is no `git rm` or
+# `rm`; `git mv -f` could overwrite a file, which review of the PR catches.
+ALLOWED_TOOLS+=",Bash(git add *),Bash(git mv *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
 MAX_ATTEMPTS=3
 
 TEST=0
