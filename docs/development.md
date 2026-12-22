@@ -328,7 +328,10 @@ remove them.
   compound command (`&&`, `;`, pipes) is denied whole, which `CLAUDE.md`
   tells the agent. Every `sbx exec` runs as `1000:1000`.
 - **It stops** when every checklist item is done, an item is `blocked`, the
-  same item has been tried 3 times, the agent changes an item's text, or a
+  same item has been tried 3 times, the agent changes an item's text, a
+  gate path has changed (checked after every iteration and before the push,
+  whatever tool made the change:
+  [ADR 0028](decisions/0028-gate-path-check-every-iteration.md)), or a
   cap is reached. Caps, as make variables: `MAX_ITER` (default 20),
   `ITER_USD` (per iteration, default 0.50; one API call can overshoot it)
   and `MAX_USD` (the whole run, default 5).

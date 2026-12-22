@@ -172,6 +172,20 @@ halt() {
   stop "$title" "$@"
 }
 
+# Stops the run if any gate path changed, by any tool: every path that
+# differs from the run's base (renames split into old and new), plus
+# untracked files under the gate paths, ignored ones included
+# (docs/decisions/0028-gate-path-check-every-iteration.md).
+GATE_SPECS="$($STATE gate-paths | tr '\n' ' ')"
+check_gates() {
+  local changed hits
+  changed="$(vm "git -c core.quotePath=false diff --name-only --no-renames $BASE && git -c core.quotePath=false ls-files --others -- $GATE_SPECS")" \
+    || halt "COULD NOT LIST THE CHANGED PATHS ($1)"
+  hits="$($STATE gate <<<"$changed")" || halt "A GATE PATH CHANGED ($1)" \
+    "Rule: a loop run never changes a gate file (CLAUDE.md; ADR 0028)." \
+    "Changed: ${hits//$'\n'/, }"
+}
+
 # Before any iteration, this run's own sandbox must pass every boundary
 # check (docs/decisions/0026-boundary-check-every-run.md).
 bash "$ROOT_DIR/scripts/sandbox-check.sh" --in "$SANDBOX" "$WORKDIR" \
@@ -228,6 +242,7 @@ for ((i = 1; i <= MAX_ITER; i++)); do
   echo "$line" >>"$LOG"
   spent="$(node -e 'console.log((Number(process.argv[1]) + JSON.parse(process.argv[2]).total_cost_usd).toFixed(6))' "$spent" "$line")"
   node -e 'const l = JSON.parse(process.argv[1]); console.log(`    ${l.subtype}, ${l.num_turns} turns, US$${l.total_cost_usd}, ${l.permission_denials} denials, HEAD ${l.commit}`)' "$line"
+  check_gates "after iteration $i"
 done
 
 # The last iteration may have finished the last item: decide from the
@@ -249,6 +264,7 @@ echo "==> Every item is done. Running every check in the sandbox"
 vm 'export CHROME_PATH=$(node -e "console.log(require(\"@playwright/test\").chromium.executablePath())")
   make format-check && make lint && make typecheck && make test-unit && make build && make linkcheck && make test-e2e && make lighthouse && make pdf-check' \
   || halt "THE FINAL CHECKS FAILED"
+check_gates "before the push"
 
 finish_state "done"
 

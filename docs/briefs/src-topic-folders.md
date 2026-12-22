@@ -68,7 +68,7 @@ tests.
 ## Baseline
 
 On `main` when this brief was written: `make test-unit` reports
-**16 test files, 94 tests**, all passing; `make test-e2e` reports
+**16 test files, 98 tests**, all passing; `make test-e2e` reports
 **84 passed**.
 
 ## Acceptance criteria
@@ -86,7 +86,7 @@ On `main` when this brief was written: `make test-unit` reports
       → check: `make typecheck`, `make build`
 - [ ] The three unit tests in *The moves* are in `tests/unit/harness/`,
       changed only in their import paths; `make test-unit` reports 16 test
-      files and 94 tests, all passing. → check: `make test-unit`
+      files and 98 tests, all passing. → check: `make test-unit`
 - [ ] The two end-to-end specs in *The moves* are in `tests/e2e/harness/`,
       changed only in their import paths, if any; `make test-e2e` reports
       84 passed. → check: `make test-e2e`

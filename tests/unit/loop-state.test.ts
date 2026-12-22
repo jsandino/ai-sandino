@@ -6,6 +6,7 @@ import {
   buildChecklist,
   criteria,
   describeDenial,
+  gateHits,
   isReady,
   logLine,
   next,
@@ -166,5 +167,57 @@ describe('logLine', () => {
       subtype: 'unparseable_output',
       result: 'Killed',
     });
+  });
+});
+
+describe('gateHits', () => {
+  it('finds gate files, and files inside gate folders', () => {
+    expect(
+      gateHits([
+        'lefthook.yml',
+        'vitest.config.ts',
+        'playwright.config.ts',
+        'lighthouserc.json',
+        '.claude/settings.json',
+        '.claude/settings.local.json',
+        '.github/workflows/ci.yml',
+        'tools/check.mjs',
+      ]),
+    ).toHaveLength(8);
+  });
+
+  it('sees through ./ prefixes, doubled slashes and a bare folder name', () => {
+    expect(
+      gateHits([
+        './lefthook.yml',
+        'tools//x.mjs',
+        './.claude/a.json',
+        '.github',
+      ]),
+    ).toEqual([
+      './lefthook.yml',
+      'tools//x.mjs',
+      './.claude/a.json',
+      '.github',
+    ]);
+  });
+
+  it('ignores look-alikes and ordinary paths', () => {
+    expect(
+      gateHits([
+        'src/lib/harness/hub-graph.ts',
+        'tools-x/a.ts',
+        'my-lefthook.yml',
+        'docs/lefthook.yml',
+        'src/.claude/x',
+        '.claudeignore',
+        'lefthook.yml.bak',
+      ]),
+    ).toEqual([]);
+  });
+
+  it('finds nothing in empty or blank input', () => {
+    expect(gateHits([])).toEqual([]);
+    expect(gateHits(['', '  '])).toEqual([]);
   });
 });
