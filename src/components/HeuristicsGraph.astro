@@ -7,14 +7,14 @@
 // and card instead from the start, so nothing shifts when the script runs;
 // the script fills the card from the same data.
 import '../styles/hub-graph.css';
-import { edgeD } from '../lib/hub-graph';
+import { edgeD } from '../lib/harness/hub-graph';
 import {
   capitalizeFirst,
   CARD_PROMPT,
   codeSpans,
   titleCase,
   type Heuristic,
-} from '../lib/heuristics';
+} from '../lib/harness/heuristics';
 import {
   centre,
   HUB_ID,
@@ -24,7 +24,7 @@ import {
   phone,
   ringPoint,
   wide,
-} from '../lib/heuristics-graph';
+} from '../lib/harness/heuristics-graph';
 
 interface Props {
   heuristics: Heuristic[];
