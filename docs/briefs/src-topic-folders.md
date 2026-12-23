@@ -1,6 +1,6 @@
 # Brief — Per-topic source folders (`harness/`)
 
-- **Status:** Ready
+- **Status:** Done
 - **Roadmap:** [phase 002](../roadmap/phase-002.md), step 15 (the first
   Stage 2 run)
 - **Source:** [ADR 0027](../decisions/0027-per-topic-source-folders.md)
