@@ -82,6 +82,9 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
   - Each acceptance criterion ends with what verifies it:
     `→ check: <make target, or a command the agent may run>`. One without
     a check keeps the brief in Draft, and `make loop` refuses it.
+  - Only `- [ ]` items (and their indented continuation lines) become
+    checklist items. Other lines under *Acceptance criteria* are skipped,
+    so prose there is fine but never counts as a criterion.
   - What only a person can judge (wording, look, the scope of a diff) goes
     in a `## Human review` section after the acceptance criteria, never in
     a criterion: the loop's checklist is copied from the criteria, and an
