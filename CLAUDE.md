@@ -20,7 +20,7 @@ each kind of task.
   Fix the cause, or ask.
 - Never edit the guide source (`src/content/harness-guide/`) without being
   asked. It is authored content, not code.
-- Never change the substance of an accepted ADR or research summary:
+- Never change the substance of a merged (accepted) ADR or research summary:
   supersede it with a new one. Formatting-only fixes are allowed when
   Javier asks for them.
 - Never touch DNS, Cloudflare or GitHub settings. Propose the change and

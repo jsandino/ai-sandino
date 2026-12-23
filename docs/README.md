@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [004 — Harness clean-up](roadmap/phase-004.md)
-- **Next step:** 1 — When an ADR stops being editable (gated)
+- **Next step:** 2 — Brief conventions the loop depends on (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:

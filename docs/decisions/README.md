@@ -16,6 +16,9 @@ belong in the relevant doc, not here.
 
 ## Rules
 
+- **Editable until merged.** While the PR that adds an ADR is open, correct
+  it in place. Once that PR merges, the ADR is accepted and the next rule
+  applies.
 - **Superseded, not rewritten.** If a decision changes, write a new ADR that
   supersedes it, and change only the old one's **Status** line to
   `Superseded by NNNN-slug`. If the new ADR replaces only part of the old
