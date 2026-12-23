@@ -22,6 +22,12 @@ sbx() { command sbx --no-input "$@"; }
 # in unseen. After changing it, rebuild the template: make sandbox.
 BASE_KIT="docker.io/sbx/claude@sha256:ce4e85d0c9c6ac972c8779ff80d8cfd4417bc2d4abe8e220ad0c7450d5af1bf1"
 
+# Lighthouse finds Chrome through CHROME_PATH. In a sandbox the browser is
+# Playwright's full Chromium, whose path changes with each Playwright
+# release, so it is asked for inside the VM rather than fixed here. A
+# command for `sh -c` in the clone (after `make ci`); it prints the path.
+CHROME_PATH_CMD="node -e \"console.log(require('@playwright/test').chromium.executablePath())\""
+
 # The template every loop sandbox starts from, built by `make sandbox`.
 TEMPLATE="ai-sandino-loop:latest"
 

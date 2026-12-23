@@ -149,8 +149,10 @@ of `format`, `format-check`, `lint`, `lint-fix`, `typecheck`, `test-unit`,
 `build`, `linkcheck`, `test-e2e`, `lighthouse`, `pdf-check`; and `git add`,
 `git mv`, `git commit`, `git status`, `git diff`, `git log`. No `&&`, `;`,
 pipes, redirection, `$(…)` or `cd`: any of them gets the whole command
-denied. To move a file into a folder that doesn't exist yet, first Write an
-empty file at the new path (Write creates the folders), then
+denied. Run `git` without `-C`: you are already in the repo, and
+`git -C …` matches none of the allowed commands. To move a file into a
+folder that doesn't exist yet, first Write an empty file at the new path
+(Write creates the folders), then
 `git mv -f <old> <new>`: the move replaces the empty file and keeps history.
 Use `-f` only onto the empty file you just wrote.
 Commit with `git commit -m "<title>" -m "<why>" -m "<trailer>"`: the

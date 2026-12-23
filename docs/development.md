@@ -252,7 +252,9 @@ changes: `.nvmrc`, the Playwright version, the pinned Claude kit, or an
   never `latest`; set once, with the template name and the agent user, in
   `scripts/sandbox-common.sh`, which `make sandbox` and `make loop` share), Node at the `.nvmrc` major version, Chromium's system
   libraries, Playwright's headless shell (end-to-end tests) and full
-  Chromium (Lighthouse, through `CHROME_PATH`). No pandoc or LaTeX: agents
+  Chromium (Lighthouse, through `CHROME_PATH`, which `make loop` sets for
+  every iteration and the final checks; the lookup is in
+  `sandbox-common.sh`). No pandoc or LaTeX: agents
   don't edit guide source, so the loop never rebuilds a PDF.
 - **Where it lives:** in `sbx`'s local image store on this Mac (under
   `~/Library/Application Support/com.docker.sandboxes/`), never in the repo
