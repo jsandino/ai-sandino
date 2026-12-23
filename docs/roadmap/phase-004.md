@@ -19,8 +19,8 @@ phase closed.
 
 | # | Step | Brief | Mode | Status |
 |---|---|---|---|---|
-| 1 | When an ADR stops being editable: an ADR can be corrected while the PR that adds it is open; once merged, supersede it. Say so in `docs/decisions/README.md` | — | gated | Next |
-| 2 | Brief conventions the loop depends on: prose under *Acceptance criteria* ends the list (the parser should skip it, or name the cause instead of "THE BRIEF HAS NO ACCEPTANCE CRITERIA"); a test count written into a brief breaks when tests are added before the run (record it at the start of the run instead) | — | gated | — |
+| 1 | When an ADR stops being editable: an ADR can be corrected while the PR that adds it is open; once merged, supersede it. Say so in `docs/decisions/README.md` | — | gated | Done |
+| 2 | Brief conventions the loop depends on: prose under *Acceptance criteria* ends the list (the parser should skip it, or name the cause instead of "THE BRIEF HAS NO ACCEPTANCE CRITERIA"); a test count written into a brief breaks when tests are added before the run (record it at the start of the run instead) | — | gated | Next |
 | 3 | The loop PR's review hint says `make review PR=<this PR>`: give it the real number once the PR exists | — | gated | — |
 | 4 | Loop branches on the bot's fork aren't deleted when their PR merges (GitHub's automatic deletion doesn't reach forks): delete the fork's merged `loop/*` branches at the start of each run, as the bot | — | gated | — |
 | 5 | `make merged` for bot PRs: it looks the PR up by branch name, which finds nothing for a branch on the fork; accept `PR=<n>` | — | gated | — |
