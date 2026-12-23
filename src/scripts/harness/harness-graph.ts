@@ -1,8 +1,8 @@
 // The Harness Engineering page's graph: hover fills the part card, then the
 // entrance and rest motion, both shared with the other hub graphs
-// (src/scripts/hub-graph.ts).
+// (src/scripts/harness/hub-graph.ts).
 
-import { CARD_PROMPT } from '../lib/harness/harness-graph';
+import { CARD_PROMPT } from '../../lib/harness/harness-graph';
 import { fillCard, type CardData } from './graph-card';
 import { animateHubGraph, wireHubHover } from './hub-graph';
 
