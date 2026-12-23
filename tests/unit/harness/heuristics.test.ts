@@ -2,13 +2,13 @@
 // cards, in order, with the guide's own wording.
 
 import { expect, test } from 'vitest';
-import heuristicsMd from '../../src/content/harness-guide/02-heuristics.md?raw';
+import heuristicsMd from '../../../src/content/harness-guide/02-heuristics.md?raw';
 import {
   capitalizeFirst,
   codeSpans,
   parseHeuristics,
   titleCase,
-} from '../../src/lib/harness/heuristics';
+} from '../../../src/lib/harness/heuristics';
 
 test('the guide yields twelve heuristics, numbered 1 to 12', () => {
   expect(parseHeuristics(heuristicsMd).map((h) => h.n)).toEqual(

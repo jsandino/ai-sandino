@@ -9,7 +9,7 @@ import {
   ringPoint,
   wide,
   wrapWords,
-} from '../../src/lib/harness/heuristics-graph';
+} from '../../../src/lib/harness/heuristics-graph';
 
 test('twelve nodes sit on the ring, the first at the top, then clockwise', () => {
   for (const l of [wide, phone]) {
