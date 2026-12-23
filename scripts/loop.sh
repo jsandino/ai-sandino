@@ -23,12 +23,13 @@
 #      (not with --test); the template exists.
 #   2. Setup: a sandbox from the pinned kit and the template (clone mode),
 #      the kit's unneeded hosts denied; run branch, git identity, make ci,
-#      the brief and checklist copied in.
+#      the starting test count, the brief and checklist copied in.
 #   3. Iterations: one fresh `claude -p` per checklist item, under dontAsk
 #      with a fixed allowlist, until every item is done, one is blocked,
 #      one fails three times, or a cap is hit. Each is logged on the host.
-#   4. Finish: on success, every check, then push to the bot's fork and open
-#      a PR, and remove the sandbox. Otherwise keep it for inspection.
+#   4. Finish: on success, every check and no fewer tests than at the
+#      start, then push to the bot's fork and open a PR, and remove the
+#      sandbox. Otherwise keep it for inspection.
 
 set -euo pipefail
 
@@ -204,6 +205,9 @@ echo "==> Preparing the clone: branch $BRANCH, bot identity, make ci"
 vm "git switch --quiet -c '$BRANCH' && git config user.name '$BOT' && git config user.email '$BOT@users.noreply.github.com'" \
   || halt "COULD NOT CREATE THE RUN BRANCH"
 vm "make ci >/dev/null" || halt "make ci FAILED IN THE SANDBOX"
+# A run must not end with fewer tests than it started with (docs/README.md,
+# briefs): briefs never state a count, which goes stale as tests are added.
+TESTS_START="$(vm "make test-count")" || halt "COULD NOT COUNT THE TESTS AT THE START"
 # Every iteration and the final checks get CHROME_PATH, so the agent's
 # `make lighthouse` finds the sandbox's Chromium, as the driver's does.
 CHROME_PATH_VM="$(vm "$CHROME_PATH_CMD")" && [[ -n "$CHROME_PATH_VM" ]] \
@@ -282,6 +286,10 @@ echo "==> Every item is done. Running every check in the sandbox"
 vm "export CHROME_PATH='$CHROME_PATH_VM'
   make format-check && make lint && make typecheck && make test-unit && make build && make linkcheck && make test-e2e && make lighthouse && make pdf-check" \
   || halt "THE FINAL CHECKS FAILED"
+TESTS_END="$(vm "make test-count")" || halt "COULD NOT COUNT THE TESTS AT THE END"
+((TESTS_END >= TESTS_START)) || halt "THE RUN LOST TESTS ($TESTS_START → $TESTS_END)" \
+  "Rule: a run never deletes or weakens a test (CLAUDE.md)." \
+  "Fix:  find the removed tests with git diff $BASE -- tests/"
 check_gates "before the push"
 
 finish_state "done"

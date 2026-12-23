@@ -1,4 +1,4 @@
-.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e browsers pdf-check pdf clean sandbox sandbox-check loop test-loop review merged
+.PHONY: help ci install dev-install uninstall dev build format format-check lint lint-fix typecheck linkcheck lighthouse test test-unit test-e2e test-count browsers pdf-check pdf clean sandbox sandbox-check loop test-loop review merged
 
 help: ## List all targets
 	@bash scripts/make-help.sh Makefile
@@ -57,6 +57,9 @@ test-unit: ## Run the Vitest unit tests in tests/unit/
 
 test-e2e: ## Run the Playwright + axe tests in tests/e2e/ against dist/ [GREP=<pattern>]
 	@GREP="$(GREP)" bash scripts/test-e2e.sh
+
+test-count: ## Print how many tests the files in tests/ define (counts the calls, runs nothing)
+	@bash scripts/test-count.sh
 
 browsers: ## Install the Chromium headless shell the e2e tests use
 	@bash scripts/browsers.sh
