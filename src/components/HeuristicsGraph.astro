@@ -151,7 +151,7 @@ const cards = heuristics.map((h) => ({
 </div>
 
 <script>
-  import { mountHeuristicsGraph } from '../scripts/heuristics-graph';
+  import { mountHeuristicsGraph } from '../scripts/harness/heuristics-graph';
   document
     .querySelectorAll<HTMLElement>('[data-heuristics-graph]')
     .forEach(mountHeuristicsGraph);

@@ -2,7 +2,7 @@
 // *Heuristics*): fills the heuristic card from the node that is hovered, focused or selected, and
 // hands the entrance and rest motion to the shared hub-graph script.
 
-import { CARD_PROMPT } from '../lib/harness/heuristics';
+import { CARD_PROMPT } from '../../lib/harness/heuristics';
 import { fillCard, type CardData } from './graph-card';
 import { animateHubGraph, wireHubHover } from './hub-graph';
 
