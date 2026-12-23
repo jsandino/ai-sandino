@@ -152,19 +152,24 @@ Directory roles, not file lists. Docs are listed in the
 | Path | Role |
 |---|---|
 | `src/pages/` | Routes (one file per page) |
-| `src/components/` | Astro components, including islands with client scripts |
+| `src/components/` | Astro components, including islands with client scripts. Shared components sit at the root; a topic's components sit in a folder named after the topic (`harness/`) |
 | `src/layouts/` | The shared page shell |
 | `src/data/` | Typed data, e.g. `topics.ts` |
-| `src/lib/` | Pure logic shared by pages, scripts and tests (no DOM) |
-| `src/scripts/` | Client-side scripts too large to inline in a component (`hub-graph.ts` animates the hub-and-spoke graphs of the Harness Engineering and Heuristics pages) |
+| `src/lib/` | Pure logic shared by pages, scripts and tests (no DOM). Shared files sit at the root; a topic's files sit in its folder (`harness/`) |
+| `src/scripts/` | Client-side scripts too large to inline in a component. Shared scripts sit at the root; a topic's scripts sit in its folder (`harness/hub-graph.ts` animates the hub-and-spoke graphs of the Harness Engineering and Heuristics pages) |
 | `src/content/` | Guide source Markdown (PDF only) |
-| `src/styles/` | Global CSS and Tailwind theme tokens |
+| `src/styles/` | Global CSS and Tailwind theme tokens. A topic's stylesheets sit in its folder (`harness/`) |
 | `public/` | Static files served as-is, including committed PDFs |
 | `scripts/` | Bash scripts behind `make` targets and git hooks |
-| `tests/` | `unit/` (Vitest) and `e2e/` (Playwright + axe) |
+| `tests/` | `unit/` (Vitest) and `e2e/` (Playwright + axe). Each mirrors `src/`: a topic's tests sit in its folder (`harness/`) |
 | `tools/` | Custom project checks (enforcement layer 3) |
 | `docs/` | System of record |
 | `research/` | Researcher sub-agent summaries |
 | `.claude/` | Agent configuration (sub-agents, settings) |
+
+Each layer keeps shared files at its root and a topic's files in a folder
+named after the topic, so a file's folder says which topic owns it. A file
+moves to the root when a second topic imports it
+([ADR 0027](decisions/0027-per-topic-source-folders.md)).
 
 Folders are created when first needed. Some above don't exist yet.
