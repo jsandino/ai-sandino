@@ -8,7 +8,7 @@ import {
   codeSpans,
   parseHeuristics,
   titleCase,
-} from '../../src/lib/heuristics';
+} from '../../src/lib/harness/heuristics';
 
 test('the guide yields twelve heuristics, numbered 1 to 12', () => {
   expect(parseHeuristics(heuristicsMd).map((h) => h.n)).toEqual(

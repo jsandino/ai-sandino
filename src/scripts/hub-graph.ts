@@ -7,7 +7,7 @@
 // lights up its edges, as on the landing graph. Under reduced motion nothing
 // is hidden or moved, and the hub does not spark.
 
-import { edgeD, type Pt } from '../lib/hub-graph';
+import { edgeD, type Pt } from '../lib/harness/hub-graph';
 import { startSpark } from '../lib/spark';
 
 const GLIDE_MS = 1600;

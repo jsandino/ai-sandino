@@ -1,7 +1,7 @@
 // The card under a hub graph (the Heuristics and Harness Engineering pages):
 // a number, a name and a statement, or a prompt when nothing is picked.
 
-import { codeSpans } from '../lib/heuristics';
+import { codeSpans } from '../lib/harness/heuristics';
 
 export type CardData = {
   id: string;
