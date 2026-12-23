@@ -176,6 +176,10 @@ halt() {
   stop "$title" "$@"
 }
 
+# The text of checklist item <n>, shortened, for halt messages: an item is a
+# brief criterion, not an iteration.
+item_text() { $STATE items "$RUN_DIR/checklist.current.md" | sed -n "${1}p" | cut -c1-160; }
+
 # Stops the run if any gate path changed, by any tool: every path that
 # differs from the run's base (renames split into old and new), plus
 # untracked files under the gate paths, ignored ones included
@@ -226,13 +230,16 @@ for ((i = 1; i <= MAX_ITER; i++)); do
   decision="$($STATE next "$RUN_DIR/checklist.current.md")"
   case "$decision" in
     done) break ;;
-    blocked*) halt "ITEM ${decision#blocked } IS BLOCKED" \
+    blocked*) halt "CHECKLIST ITEM ${decision#blocked } IS BLOCKED" \
+      "Item: $(item_text "${decision#blocked }")" \
       "Its notes in $RUN_DIR/checklist.md say what the brief doesn't supply." ;;
   esac
   item="${decision#next }"
   if [[ "$item" == "$last_item" ]]; then same_item=$((same_item + 1)); else same_item=1; last_item="$item"; fi
-  ((same_item <= MAX_ATTEMPTS)) || halt "ITEM $item FAILED $MAX_ATTEMPTS TIMES" \
-    "Rule: three failed attempts at the same item stop the run (CLAUDE.md)."
+  ((same_item <= MAX_ATTEMPTS)) || halt "CHECKLIST ITEM $item FAILED $MAX_ATTEMPTS TIMES" \
+    "Item: $(item_text "$item")" \
+    "Rule: three failed attempts at the same item stop the run (CLAUDE.md)." \
+    "Its notes in $RUN_DIR/checklist.md say what the agent tried."
 
   awk -v s="$spent" -v m="$MAX_USD" 'BEGIN { exit !(s >= m) }' && halt "SPEND CAP REACHED (US\$$spent of US\$$MAX_USD)"
 
@@ -257,7 +264,8 @@ vm "cat .loop/checklist.md" >"$RUN_DIR/checklist.current.md" || halt "COULD NOT 
 decision="$($STATE next "$RUN_DIR/checklist.current.md")"
 case "$decision" in
   done) ;;
-  blocked*) halt "ITEM ${decision#blocked } IS BLOCKED" \
+  blocked*) halt "CHECKLIST ITEM ${decision#blocked } IS BLOCKED" \
+    "Item: $(item_text "${decision#blocked }")" \
     "Its notes in $RUN_DIR/checklist.md say what the brief doesn't supply." ;;
   *) halt "ITERATION CAP REACHED ($MAX_ITER)" ;;
 esac
