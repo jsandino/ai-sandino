@@ -75,13 +75,17 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
 - **`briefs/`** holds one brief per page (plus the shared shell): purpose,
   required content, acceptance criteria and open questions. Its **Status**
   is **Draft** (open questions remain), **Ready** (none remain, every
-  criterion maps to a check or "human review", and all user-facing text and
+  criterion has a check the agent can run, and all user-facing text and
   data is in the brief, cited to a named source in the repo, or explicitly
   marked "placeholder OK"; a `<<loop>>` may start), or **Done**. A brief is
   a short-lived work order:
   - Each acceptance criterion ends with what verifies it:
-    `→ check: <make target or CI>` or `→ human review`. One without either
-    keeps the brief in Draft.
+    `→ check: <make target, or a command the agent may run>`. One without
+    a check keeps the brief in Draft, and `make loop` refuses it.
+  - What only a person can judge (wording, look, the scope of a diff) goes
+    in a `## Human review` section after the acceptance criteria, never in
+    a criterion: the loop's checklist is copied from the criteria, and an
+    agent can't tick off a human's review. Javier reviews it on the PR.
   - Write it just in time, as its own step and PR (not inside a build PR).
   - Answer its open questions in the brief ("Decided: …") before building;
     add an ADR if an answer is non-obvious and spans pages.

@@ -4,6 +4,8 @@
 // Called by scripts/loop.sh on the host:
 //
 //   loop-state.mjs ready <brief>            -> exit 0 if the brief's Status is Ready
+//   loop-state.mjs unchecked <brief>        -> the numbers of criteria with no
+//                                              `→ check:`; exit 1 if any
 //   loop-state.mjs build <brief> <run> <branch> <base> [<from>]
 //                                           -> the initial checklist, on stdout
 //   loop-state.mjs items <checklist>        -> each item's text, one per line
@@ -72,6 +74,16 @@ export function criteria(brief) {
     } else if (line.trim() !== '') break;
   }
   return items;
+}
+
+/**
+ * The numbers (from 1) of the criteria with no `→ check:`: an agent can't
+ * finish an item that only a person can verify (docs/README.md, briefs).
+ */
+export function uncheckedCriteria(brief) {
+  return criteria(brief)
+    .map((text, i) => (/→ check:/.test(text) ? 0 : i + 1))
+    .filter((n) => n > 0);
 }
 
 /** The initial checklist for a run. */
@@ -170,6 +182,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   switch (cmd) {
     case 'ready':
       process.exit(isReady(read(args[0])) ? 0 : 1);
+    // falls through: process.exit never returns
+    case 'unchecked': {
+      const ns = uncheckedCriteria(read(args[0]));
+      if (ns.length) console.log(ns.join(' '));
+      process.exit(ns.length ? 1 : 0);
+    }
     // falls through: process.exit never returns
     case 'build':
       process.stdout.write(

@@ -11,6 +11,7 @@ import {
   logLine,
   next,
   parseChecklist,
+  uncheckedCriteria,
 } from '../../scripts/loop-state.mjs';
 
 const BRIEF = `# Brief — Example
@@ -219,5 +220,25 @@ describe('gateHits', () => {
   it('finds nothing in empty or blank input', () => {
     expect(gateHits([])).toEqual([]);
     expect(gateHits(['', '  '])).toEqual([]);
+  });
+});
+
+describe('uncheckedCriteria', () => {
+  it('passes a brief whose every criterion has a check', () => {
+    expect(uncheckedCriteria(BRIEF)).toEqual([]);
+  });
+
+  it('lists, from 1, the criteria with no check, such as human review only', () => {
+    const brief = BRIEF.replace(
+      'the six edges between them. → check: `make test-e2e`',
+      'the six edges between them. → human review',
+    );
+    expect(uncheckedCriteria(brief)).toEqual([2]);
+  });
+
+  it('ignores a Human review section after the criteria', () => {
+    expect(
+      uncheckedCriteria(`${BRIEF}\n## Human review\n\n- [ ] The wording.\n`),
+    ).toEqual([]);
   });
 });

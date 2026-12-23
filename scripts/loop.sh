@@ -83,6 +83,10 @@ if [[ -f "$BRIEF_ARG" ]]; then BRIEF="$BRIEF_ARG"; else BRIEF="docs/briefs/$BRIE
 $STATE ready "$BRIEF" || stop "BRIEF NOT READY: $BRIEF" \
   "Rule: only a Ready brief may start a run (docs/README.md#documentation-conventions)." \
   "Fix:  settle what keeps it in Draft, then set its Status to Ready."
+unchecked="$($STATE unchecked "$BRIEF")" || stop "CRITERIA WITH NO CHECK THE AGENT CAN RUN: $unchecked" \
+  "Rule: every acceptance criterion ends with '→ check: …'; what only a person" \
+  "      can judge goes in the brief's '## Human review' section (docs/README.md)." \
+  "Fix:  add a check to each criterion listed, or move it to Human review."
 
 command -v sbx >/dev/null || stop "sbx NOT FOUND" \
   "Fix:  install it as described in docs/prerequisites.md (Stage 2 loop only)."
@@ -282,7 +286,7 @@ vm "git push --quiet https://github.com/$BOT/ai-sandino.git '$BRANCH'" || halt "
   printf 'loop run %s\n\n' "$RUN"
   printf 'Brief `%s`, model `%s`.\n\n' "$BRIEF" "$MODEL"
   printf '```json\n%s\n```\n\n' "$(cat "$RUN_DIR/summary.json")"
-  printf 'Review locally with `make review PR=<this PR>`. Items the brief marks "human review" still need it.\n'
+  printf 'Review locally with `make review PR=<this PR>`. The brief'"'"'s Human review section, if it has one, lists what still needs a person.\n'
 } | vm_write .loop/pr-body.md || halt "COULD NOT WRITE THE PR BODY"
 url="$(vm "gh pr create --repo $UPSTREAM --head '$BOT:$BRANCH' --base main --title 'feat: implement the $SLUG brief' --body-file .loop/pr-body.md")" \
   || halt "COULD NOT OPEN THE PR" "The branch is pushed to $BOT/ai-sandino."
