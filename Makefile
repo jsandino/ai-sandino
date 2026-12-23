@@ -83,7 +83,8 @@ sandbox-check: ## Check the Stage 2 sandbox boundary in a fresh sandbox (needs s
 loop: ## Run the Stage 2 loop on a Ready brief, from main; opens a PR: BRIEF=<name>.md [MAX_ITER= ITER_USD= MAX_USD=]
 	@bash scripts/loop.sh $(BRIEF)
 
-test-loop: ## Test the loop itself from this branch; no push, no PR; costs API spend, not in make test: BRIEF=<path>
+test-loop: BRIEF ?= tests/loop/smoke.md
+test-loop: ## Test the loop itself from this branch; no push, no PR; costs API spend, not in make test [BRIEF=<path>, default the smoke test]
 	@bash scripts/loop.sh --test $(BRIEF)
 
 review: ## Check out a PR, build it and serve it locally (bot PRs get no Cloudflare preview): PR=<n>

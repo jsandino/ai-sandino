@@ -9,7 +9,7 @@ change, after any change to `scripts/loop.sh`, `scripts/loop-prompt.md` or
 the iteration rules in `CLAUDE.md`:
 
 ```sh
-make test-loop BRIEF=tests/loop/smoke.md
+make test-loop
 ```
 
 Not a real page. The change it asks for happens only inside the test run's
