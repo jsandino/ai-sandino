@@ -6,15 +6,15 @@
 // (the `js` class Base.astro sets before first paint) the CSS shows the graph
 // and card instead from the start, so nothing shifts when the script runs;
 // the script fills the card from the same data.
-import '../styles/harness/hub-graph.css';
-import { edgeD } from '../lib/harness/hub-graph';
+import '../../styles/harness/hub-graph.css';
+import { edgeD } from '../../lib/harness/hub-graph';
 import {
   capitalizeFirst,
   CARD_PROMPT,
   codeSpans,
   titleCase,
   type Heuristic,
-} from '../lib/harness/heuristics';
+} from '../../lib/harness/heuristics';
 import {
   centre,
   HUB_ID,
@@ -24,7 +24,7 @@ import {
   phone,
   ringPoint,
   wide,
-} from '../lib/harness/heuristics-graph';
+} from '../../lib/harness/heuristics-graph';
 
 interface Props {
   heuristics: Heuristic[];
@@ -151,7 +151,7 @@ const cards = heuristics.map((h) => ({
 </div>
 
 <script>
-  import { mountHeuristicsGraph } from '../scripts/harness/heuristics-graph';
+  import { mountHeuristicsGraph } from '../../scripts/harness/heuristics-graph';
   document
     .querySelectorAll<HTMLElement>('[data-heuristics-graph]')
     .forEach(mountHeuristicsGraph);

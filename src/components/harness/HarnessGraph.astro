@@ -5,8 +5,8 @@
 // layout are swapped by CSS. The graph is hidden from assistive tech; the
 // list below it is the text equivalent. src/scripts/harness/harness-graph.ts
 // animates the entrance and the rest state.
-import '../styles/harness/hub-graph.css';
-import { edgeD } from '../lib/harness/hub-graph';
+import '../../styles/harness/hub-graph.css';
+import { edgeD } from '../../lib/harness/hub-graph';
 import {
   CARD_PROMPT,
   centre,
@@ -17,7 +17,7 @@ import {
   parts,
   phone,
   wide,
-} from '../lib/harness/harness-graph';
+} from '../../lib/harness/harness-graph';
 
 const layouts = { wide, phone };
 const cards = parts.map((p) => ({
@@ -135,7 +135,7 @@ const labelY = (id: string, r: number, n: number) =>
 </div>
 
 <script>
-  import { mountHarnessGraph } from '../scripts/harness/harness-graph';
+  import { mountHarnessGraph } from '../../scripts/harness/harness-graph';
   document
     .querySelectorAll<HTMLElement>('[data-harness-graph]')
     .forEach(mountHarnessGraph);
