@@ -68,7 +68,7 @@ tests.
 ## Baseline
 
 On `main` when this brief was written: `make test-unit` reports
-**16 test files, 98 tests**, all passing; `make test-e2e` reports
+**16 test files, 101 tests**, all passing; `make test-e2e` reports
 **84 passed**.
 
 ## Acceptance criteria
@@ -86,7 +86,7 @@ On `main` when this brief was written: `make test-unit` reports
       → check: `make typecheck`, `make build`
 - [ ] The three unit tests in *The moves* are in `tests/unit/harness/`,
       changed only in their import paths; `make test-unit` reports 16 test
-      files and 98 tests, all passing. → check: `make test-unit`
+      files and 101 tests, all passing. → check: `make test-unit`
 - [ ] The two end-to-end specs in *The moves* are in `tests/e2e/harness/`,
       changed only in their import paths, if any; `make test-e2e` reports
       84 passed. → check: `make test-e2e`
@@ -95,15 +95,22 @@ On `main` when this brief was written: `make test-unit` reports
       topic's files in a folder named after the topic (`harness/`), citing
       ADR 0027; the `src/scripts/` row names `harness/hub-graph.ts`
       instead of `hub-graph.ts`; tests mirror `src/`.
-      → check: `make format-check`, `make linkcheck`; wording → human
-      review
+      → check: `make format-check`, `make linkcheck`
 - [ ] The shared files listed in *The moves* are unchanged and in place,
-      and every change is a move or an import-path or doc change (`git diff
-      -M --stat main` shows renames, with small edits).
-      → human review
+      and every change is a move, an import path or `docs/architecture.md`.
+      → check: `git diff -M --stat main` lists no shared file, and every
+      entry is a rename or a small edit
 - [ ] Every CI check passes. → check: `make format-check`, `make lint`,
       `make typecheck`, `make test-unit`, `make build`, `make linkcheck`,
       `make lighthouse`, `make test-e2e`, `make pdf-check`
+
+## Human review
+
+Checked by Javier on the PR, not part of the loop's checklist:
+
+- The `docs/architecture.md` wording.
+- The diff holds only the moves in *The moves*, import paths and
+  `docs/architecture.md`: `git diff -M main` on the PR branch.
 
 ## Open questions
 
