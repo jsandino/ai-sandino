@@ -164,7 +164,7 @@ as_agent "$BUILD" "make browsers && node_modules/.bin/playwright install chromiu
 
 echo "==> Smoke tests: make build, make test-e2e, make lighthouse (agent)"
 as_agent "$BUILD" "set -e
-  export CHROME_PATH=\$(node -e \"console.log(require('@playwright/test').chromium.executablePath())\")
+  export CHROME_PATH=\$($CHROME_PATH_CMD)
   make build && make test-e2e && make lighthouse" \
   || fail "$BUILD" "SMOKE TESTS FAILED"
 

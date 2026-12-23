@@ -204,6 +204,11 @@ echo "==> Preparing the clone: branch $BRANCH, bot identity, make ci"
 vm "git switch --quiet -c '$BRANCH' && git config user.name '$BOT' && git config user.email '$BOT@users.noreply.github.com'" \
   || halt "COULD NOT CREATE THE RUN BRANCH"
 vm "make ci >/dev/null" || halt "make ci FAILED IN THE SANDBOX"
+# Every iteration and the final checks get CHROME_PATH, so the agent's
+# `make lighthouse` finds the sandbox's Chromium, as the driver's does.
+CHROME_PATH_VM="$(vm "$CHROME_PATH_CMD")" && [[ -n "$CHROME_PATH_VM" ]] \
+  || halt "COULD NOT FIND PLAYWRIGHT'S CHROMIUM IN THE SANDBOX" \
+    "Fix:  rebuild the template (make sandbox), which installs it."
 
 vm_write .loop/brief.md <"$BRIEF" || halt "COULD NOT COPY THE BRIEF"
 $STATE build "$BRIEF" "$RUN" "$BRANCH" "$BASE" "$FROM" | vm_write .loop/checklist.md \
@@ -246,7 +251,7 @@ for ((i = 1; i <= MAX_ITER; i++)); do
 
   echo "==> Iteration $i: item $item (attempt $same_item), spent so far US\$$spent"
   out="$(sbx exec --no-progress -u "$AGENT" -w "$WORKDIR" "$SANDBOX" \
-    claude -p "$PROMPT" --model "$MODEL" --permission-mode dontAsk \
+    env CHROME_PATH="$CHROME_PATH_VM" claude -p "$PROMPT" --model "$MODEL" --permission-mode dontAsk \
     --allowedTools "$ALLOWED_TOOLS" --output-format json --max-budget-usd "$ITER_USD" \
     </dev/null 2>"$RUN_DIR/iteration-$i.err" || true)"
   commit="$(vm "git rev-parse --short HEAD" || true)"
@@ -274,8 +279,8 @@ esac
 # --- 4. Finish ---------------------------------------------------------------------------
 
 echo "==> Every item is done. Running every check in the sandbox"
-vm 'export CHROME_PATH=$(node -e "console.log(require(\"@playwright/test\").chromium.executablePath())")
-  make format-check && make lint && make typecheck && make test-unit && make build && make linkcheck && make test-e2e && make lighthouse && make pdf-check' \
+vm "export CHROME_PATH='$CHROME_PATH_VM'
+  make format-check && make lint && make typecheck && make test-unit && make build && make linkcheck && make test-e2e && make lighthouse && make pdf-check" \
   || halt "THE FINAL CHECKS FAILED"
 check_gates "before the push"
 
