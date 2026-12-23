@@ -4,8 +4,9 @@
 #
 #   make loop BRIEF=<name>.md        a real run: a brief in docs/briefs/,
 #                                    from a clean main; pushes and opens a PR
-#   make test-loop BRIEF=<path>      loop.sh --test: tests the loop itself;
-#                                    any brief path, from the current branch
+#   make test-loop [BRIEF=<path>]    loop.sh --test: tests the loop itself;
+#                                    any brief path (default the smoke test,
+#                                    tests/loop/smoke.md), from the current branch
 #                                    (still clean); never pushes or opens a PR
 #
 # Caps, as make variables: MAX_ITER (default 20), ITER_USD (per-iteration
