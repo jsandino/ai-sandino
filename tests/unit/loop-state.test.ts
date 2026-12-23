@@ -56,6 +56,39 @@ describe('criteria', () => {
   it('returns nothing when the brief has no acceptance criteria', () => {
     expect(criteria('# Brief\n\n## Purpose\n\nText.\n')).toEqual([]);
   });
+
+  it('skips prose before, between and after the criteria', () => {
+    const brief = [
+      '## Acceptance criteria',
+      '',
+      'Each criterion names its check.',
+      '',
+      '- [ ] First. → check: `make lint`',
+      '',
+      'Then the build:',
+      '',
+      '- [ ] Second. → check: `make build`',
+      '',
+      'That is all.',
+      '',
+    ].join('\n');
+    expect(criteria(brief)).toEqual([
+      'First. → check: `make lint`',
+      'Second. → check: `make build`',
+    ]);
+  });
+
+  it('does not join an indented line after prose onto the previous criterion', () => {
+    const brief = [
+      '## Acceptance criteria',
+      '',
+      '- [ ] First. → check: `make lint`',
+      'A note:',
+      '    indented, but not part of the criterion',
+      '',
+    ].join('\n');
+    expect(criteria(brief)).toEqual(['First. → check: `make lint`']);
+  });
 });
 
 describe('buildChecklist and parseChecklist', () => {

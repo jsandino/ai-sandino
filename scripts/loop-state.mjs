@@ -59,19 +59,24 @@ export function isReady(brief) {
 
 /**
  * The brief's acceptance criteria, each joined onto one line: a criterion is
- * a `- [ ]` line plus its indented continuation lines.
+ * a `- [ ]` line plus its indented continuation lines. Any other line in the
+ * section (prose before, between or after the items) is skipped, and ends
+ * the current criterion, so a later indented line can't join it.
  */
 export function criteria(brief) {
   const section = brief.split(/^## Acceptance criteria\s*$/m)[1];
   if (section === undefined) return [];
   const body = section.split(/^## /m)[0];
   const items = [];
+  let open = false;
   for (const line of body.split('\n')) {
     const start = line.match(/^- \[[ x]\] (.*)$/);
-    if (start) items.push(start[1].trim());
-    else if (items.length && /^\s+\S/.test(line)) {
+    if (start) {
+      items.push(start[1].trim());
+      open = true;
+    } else if (open && /^\s+\S/.test(line)) {
       items[items.length - 1] += ` ${line.trim()}`;
-    } else if (line.trim() !== '') break;
+    } else if (line.trim() !== '') open = false;
   }
   return items;
 }
