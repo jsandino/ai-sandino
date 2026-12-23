@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [004 — Harness clean-up](roadmap/phase-004.md)
-- **Next step:** 2 — Brief conventions the loop depends on (gated)
+- **Next step:** 3 — The loop PR's review hint (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:
@@ -85,6 +85,9 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
   - Only `- [ ]` items (and their indented continuation lines) become
     checklist items. Other lines under *Acceptance criteria* are skipped,
     so prose there is fine but never counts as a criterion.
+  - Never write a test count into a criterion: it goes stale as soon as a
+    PR adds tests. The check is the make target passing; the loop halts a
+    run that ends with fewer tests than it started with (`make test-count`).
   - What only a person can judge (wording, look, the scope of a diff) goes
     in a `## Human review` section after the acceptance criteria, never in
     a criterion: the loop's checklist is copied from the criteria, and an
