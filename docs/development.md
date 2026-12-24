@@ -357,7 +357,7 @@ branch you started on, deletes the PR's local branch if the review created
 it (a branch you already had stays), and runs `make ci`. (Ctrl-C would also
 interrupt `make`, cutting that restore short, so it only stops the server
 and tells you what to run.) It needs a clean working tree, and it works for
-any PR. After a bot PR merges there is nothing to clean up: no local
+any open PR. After a bot PR merges there is nothing to clean up: no local
 branch, nothing on `origin`, and the next loop run deletes the fork's
 branch, so `make merged` isn't needed.
 
