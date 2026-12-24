@@ -4,7 +4,7 @@
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
-import Index from '../../src/pages/index.astro';
+import Index from '@/pages/index.astro';
 
 test('index renders a full page with an <h1>', async () => {
   const container = await AstroContainer.create();
