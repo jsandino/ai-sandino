@@ -3,8 +3,8 @@
 // renders first as a plain "Topics" list, so search engines, screen
 // readers and no-JS visitors get the same content; the script below hides
 // the list and draws the graph and card from the same data.
-import { topics as allTopics, type Topic } from '../data/topics';
-import { topicsToGraph } from '../lib/topic-graph';
+import { topics as allTopics, type Topic } from '@/data/topics';
+import { topicsToGraph } from '@/lib/topic-graph';
 
 interface Props {
   /** Defaults to src/data/topics.ts; unit tests pass fixtures. */
@@ -68,7 +68,7 @@ const topicNodes = graph.nodes.filter((n) => !n.hub);
 </section>
 
 <script>
-  import { mountTopicGraph } from '../scripts/topic-graph';
+  import { mountTopicGraph } from '@/scripts/topic-graph';
 
   document
     .querySelectorAll<HTMLElement>('[data-graph-root]')
