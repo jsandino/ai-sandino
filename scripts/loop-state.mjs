@@ -10,8 +10,9 @@
 //                                           -> the initial checklist, on stdout
 //   loop-state.mjs items <checklist>        -> each item's text, one per line
 //   loop-state.mjs next <checklist>         -> "next <n>", "done" or "blocked <n>"
-//   loop-state.mjs logline <iteration> <item> <commit> < result.json
-//                                           -> one log.jsonl line from claude's JSON
+//   loop-state.mjs logline <iteration> <item> <commit> < iteration.jsonl
+//                                           -> one log.jsonl line from claude's
+//                                              stream-json transcript
 //   loop-state.mjs gate-paths               -> the gate paths, one per line
 //   loop-state.mjs gate < paths             -> the gate paths among them; exit 1
 //                                              if there are any (ADR 0028)
@@ -158,14 +159,33 @@ export function describeDenial({
   return `${tool}: ${String(detail).slice(0, 200)}`;
 }
 
-/** One log.jsonl line from `claude -p --output-format json` output. */
-export function logLine(raw, { iteration, item, commit }) {
+/**
+ * The summary of a `claude -p --output-format stream-json` transcript: its
+ * last `result` event. More events may follow it, so it isn't always the
+ * last line (research/0025-claude-stream-json.md).
+ */
+export function resultEvent(raw) {
+  let parsed = 0;
   let result;
-  try {
-    result = JSON.parse(raw);
-  } catch {
-    result = { is_error: true, subtype: 'unparseable_output', result: raw };
+  for (const line of raw.split('\n')) {
+    if (line.trim() === '') continue;
+    try {
+      const event = JSON.parse(line);
+      parsed += 1;
+      if (event?.type === 'result') result = event;
+    } catch {
+      // not an event: a stray line in the transcript
+    }
   }
+  if (result) return result;
+  return parsed
+    ? { is_error: true, subtype: 'no_result_line', result: '' }
+    : { is_error: true, subtype: 'unparseable_output', result: raw };
+}
+
+/** One log.jsonl line from an iteration's stream-json transcript. */
+export function logLine(raw, { iteration, item, commit }) {
+  const result = resultEvent(raw);
   return JSON.stringify({
     iteration,
     finished: new Date().toISOString(),
@@ -177,7 +197,11 @@ export function logLine(raw, { iteration, item, commit }) {
     permission_denials: (result.permission_denials ?? []).length,
     denied: (result.permission_denials ?? []).map(describeDenial),
     commit,
-    result: String(result.result ?? '').slice(0, 500),
+    // An error result carries `errors` in place of `result`.
+    result: String(result.result ?? (result.errors ?? []).join('; ')).slice(
+      0,
+      500,
+    ),
   });
 }
 
