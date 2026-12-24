@@ -172,4 +172,11 @@ named after the topic, so a file's folder says which topic owns it. A file
 moves to the root when a second topic imports it
 ([ADR 0027](decisions/0027-per-topic-source-folders.md)).
 
+An import in `src/` or `tests/` that climbs out of its own folder names
+its target from `src/` with the `@/` alias (`@/lib/harness/hub-graph`, not
+`../../lib/harness/hub-graph`); siblings and subfolders stay relative
+(`./foo`), and imports of `scripts/*.mjs` stay relative because Node
+doesn't read the alias
+([ADR 0029](decisions/0029-path-alias.md)).
+
 Folders are created when first needed. Some above don't exist yet.

@@ -64,3 +64,4 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0026](0026-boundary-check-every-run.md) | Check the sandbox boundary on every loop run, instead of a version stamp | Accepted |
 | [0027](0027-per-topic-source-folders.md) | Group topic-specific source in per-topic folders | Accepted |
 | [0028](0028-gate-path-check-every-iteration.md) | Stop a loop run when any iteration changes a gate path | Accepted |
+| [0029](0029-path-alias.md) | Import from `src/` through a `@/` path alias | Accepted |
