@@ -8,13 +8,13 @@
 #   1. Checks PR is a number, the working tree is clean (switching branches
 #      must not mix up or lose work) and the PR exists.
 #   2. `gh pr checkout <n>`: a local branch tracking the PR's head, fork
-#      included. The branch is kept afterwards, so a re-review only updates
-#      it; remove it with `git branch -D <name>` when done.
+#      included.
 #   3. `make ci` (the PR may change dependencies) and `make build`.
 #   4. Serves dist/ with `astro preview`, as the end-to-end tests do, until
 #      you press Enter; then stops the server, switches back to the branch
-#      you started on and runs `make ci` there, so your dependencies match
-#      it again.
+#      you started on, deletes the PR's branch if step 2 created it (a
+#      branch you already had stays: it may hold unpushed work), and runs
+#      `make ci`, so your dependencies match your branch again.
 #
 # Enter, not Ctrl-C: Ctrl-C interrupts every process in the terminal's
 # foreground group, `make` included, which aborts while the restore is
@@ -57,6 +57,9 @@ MSG
 fi
 
 START="$(git branch --show-current)"
+BEFORE="$(git for-each-ref --format='%(refname:short)' refs/heads/)"
+PR_BRANCH=""
+CREATED=0
 SERVER=""
 
 stop_server() {
@@ -71,11 +74,21 @@ back() {
   stop_server
   echo
   echo "==> Back to $START (make ci)"
-  if git switch --quiet "$START" && make ci >/dev/null 2>&1; then
+  if git switch --quiet "$START" && drop_branch && make ci >/dev/null 2>&1; then
     echo "==> Done: on $START, dependencies restored"
   else
-    echo "REVIEW: could not restore $START; run: git switch $START && make ci" >&2
+    echo "REVIEW: could not restore $START; run: git switch $START$(drop_hint) && make ci" >&2
   fi
+}
+
+# Delete the PR's branch only if this review created it.
+drop_branch() {
+  [[ "$CREATED" == 1 ]] || return 0
+  git branch --quiet -D "$PR_BRANCH" && echo "==> Deleted $PR_BRANCH (checked out for this review)"
+}
+
+drop_hint() {
+  if [[ "$CREATED" == 1 ]]; then echo " && git branch -D $PR_BRANCH"; fi
 }
 
 interrupted() {
@@ -84,7 +97,7 @@ interrupted() {
   cat >&2 <<MSG
 
 REVIEW: INTERRUPTED (Ctrl-C), so $START was not restored.
-  Run: git switch $START && make ci
+  Run: git switch $START$(drop_hint) && make ci
   (Next time, press Enter to stop: it restores $START for you.)
 MSG
   exit 130
@@ -92,6 +105,8 @@ MSG
 
 echo "==> Checking out PR #$PR: $title"
 gh pr checkout "$PR"
+PR_BRANCH="$(git branch --show-current)"
+grep -qxF "$PR_BRANCH" <<<"$BEFORE" || CREATED=1
 trap back EXIT
 trap interrupted INT
 
