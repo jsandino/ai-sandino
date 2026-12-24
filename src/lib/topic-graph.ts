@@ -2,7 +2,7 @@
 // (docs/briefs/landing.md, Decided #1–#5). Pure, so unit tests can feed it
 // fixtures with live topics; the page has none yet.
 
-import type { Topic } from '../data/topics';
+import type { Topic } from '@/data/topics';
 
 export const HUB_ID = 'hub';
 export const HUB_LABEL = 'AI';

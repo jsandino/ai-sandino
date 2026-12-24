@@ -30,8 +30,8 @@ import {
   type Graph,
   type GraphLink,
   type GraphNode,
-} from '../lib/topic-graph';
-import { startSpark } from '../lib/spark';
+} from '@/lib/topic-graph';
+import { startSpark } from '@/lib/spark';
 
 // Layout settings per frame. The phone runs the same force layout in a
 // portrait frame at real size, so labels stay readable.
