@@ -308,12 +308,18 @@ vm "git push --quiet https://github.com/$BOT/ai-sandino.git '$BRANCH'" || halt "
   printf 'loop run %s\n\n' "$RUN"
   printf 'Brief `%s`, model `%s`.\n\n' "$BRIEF" "$MODEL"
   printf '```json\n%s\n```\n\n' "$(cat "$RUN_DIR/summary.json")"
-  printf 'Review locally with `make review PR=<this PR>`. The brief'"'"'s Human review section, if it has one, lists what still needs a person.\n'
+  printf 'Review locally with `make review PR={{PR}}`. The brief'"'"'s Human review section, if it has one, lists what still needs a person.\n'
 } | vm_write .loop/pr-body.md || halt "COULD NOT WRITE THE PR BODY"
 url="$(vm "gh pr create --repo $UPSTREAM --head '$BOT:$BRANCH' --base main --title 'feat: implement the $SLUG brief' --body-file .loop/pr-body.md")" \
   || halt "COULD NOT OPEN THE PR" "The branch is pushed to $BOT/ai-sandino."
+# The PR number exists only now: put it into the review hint. The PR is
+# already open, so a failed edit only warns.
+pr="${url##*/}"
+vm "sed -i 's/{{PR}}/$pr/' .loop/pr-body.md && gh pr edit '$url' --body-file .loop/pr-body.md >/dev/null" \
+  || echo "    (could not put the PR number into its review hint)" >&2
 
 sbx rm --force "$SANDBOX" >/dev/null 2>&1 || true
 git for-each-ref --format='%(refname)' "refs/sandboxes/$SANDBOX" | while read -r ref; do git update-ref -d "$ref"; done
 echo "==> Done: $url"
+echo "    Review: make review PR=$pr"
 echo "    Run log: $RUN_DIR"
