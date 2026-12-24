@@ -315,7 +315,13 @@ remove them.
 `docs/briefs/` ([ADR 0023](decisions/0023-stage-2-loop-design.md),
 [ADR 0025](decisions/0025-stage-2-spike-results.md); the script is
 `scripts/loop.sh`). Watch it: Stage 2 runs are watched
-([ADR 0012](decisions/0012-staged-agent-autonomy.md)).
+([ADR 0012](decisions/0012-staged-agent-autonomy.md)). Each iteration's
+session streams to `.loop/runs/<run>/iteration-<n>.jsonl` on your Mac, one
+JSON event per line (every message and tool call); the terminal prints the
+path when the iteration starts, so a second terminal can follow it with
+`tail -f` ([research 0025](../research/0025-claude-stream-json.md)). Run
+folders stay after the run, for diagnosis; each run deletes all but the 10
+newest (`KEEP_RUNS` in `loop.sh`).
 
 - **Before it starts**, it checks the brief is Ready, the tree is clean,
   you are on `main` and level with `origin/main`, and the template

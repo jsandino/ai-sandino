@@ -57,6 +57,9 @@ for t in "${MAKE_TARGETS[@]}"; do ALLOWED_TOOLS+=",Bash(make $t)"; done
 # `rm`; `git mv -f` could overwrite a file, which review of the PR catches.
 ALLOWED_TOOLS+=",Bash(git add *),Bash(git mv *),Bash(git commit *),Bash(git status*),Bash(git diff*),Bash(git log*)"
 MAX_ATTEMPTS=3
+# Run folders in .loop/runs/ kept on the Mac; older ones are deleted at the
+# start of each run, so transcripts don't pile up.
+KEEP_RUNS=10
 
 TEST=0
 if [[ "${1:-}" == "--test" ]]; then TEST=1; shift; fi
@@ -120,6 +123,8 @@ FROM="$(git branch --show-current)"
 RUN_DIR="$ROOT_DIR/.loop/runs/$RUN"
 LOG="$RUN_DIR/log.jsonl"
 mkdir -p "$RUN_DIR"
+# Keep the newest KEEP_RUNS run folders, this one included.
+ls -1dt "$ROOT_DIR/.loop/runs"/*/ | tail -n +$((KEEP_RUNS + 1)) | while read -r old; do rm -rf "$old"; done
 
 if [[ "$TEST" == 1 ]]; then
   echo "==> TEST run $RUN of the loop itself: brief $BRIEF, from $FROM; no push, no PR"
@@ -275,12 +280,16 @@ for ((i = 1; i <= MAX_ITER; i++)); do
   awk -v s="$spent" -v m="$MAX_USD" 'BEGIN { exit !(s >= m) }' && halt "SPEND CAP REACHED (US\$$spent of US\$$MAX_USD)"
 
   echo "==> Iteration $i: item $item (attempt $same_item), spent so far US\$$spent"
-  out="$(sbx exec --no-progress -u "$AGENT" -w "$WORKDIR" "$SANDBOX" \
+  # The session streams to a transcript on the Mac, one JSON event per line:
+  # watch it with `tail -f` (research/0025-claude-stream-json.md).
+  transcript="$RUN_DIR/iteration-$i.jsonl"
+  echo "    transcript: ${transcript#"$ROOT_DIR"/}"
+  sbx exec --no-progress -u "$AGENT" -w "$WORKDIR" "$SANDBOX" \
     env CHROME_PATH="$CHROME_PATH_VM" claude -p "$PROMPT" --model "$MODEL" --permission-mode dontAsk \
-    --allowedTools "$ALLOWED_TOOLS" --output-format json --max-budget-usd "$ITER_USD" \
-    </dev/null 2>"$RUN_DIR/iteration-$i.err" || true)"
+    --allowedTools "$ALLOWED_TOOLS" --output-format stream-json --verbose --max-budget-usd "$ITER_USD" \
+    </dev/null >"$transcript" 2>"$RUN_DIR/iteration-$i.err" || true
   commit="$(vm "git rev-parse --short HEAD" || true)"
-  line="$($STATE logline "$i" "$item" "$commit" <<<"$out")"
+  line="$($STATE logline "$i" "$item" "$commit" <"$transcript")"
   echo "$line" >>"$LOG"
   spent="$(node -e 'console.log((Number(process.argv[1]) + JSON.parse(process.argv[2]).total_cost_usd).toFixed(6))' "$spent" "$line")"
   node -e 'const l = JSON.parse(process.argv[1]); console.log(`    ${l.subtype}, ${l.num_turns} turns, US$${l.total_cost_usd}, ${l.permission_denials} denials, HEAD ${l.commit}`)' "$line"

@@ -143,10 +143,11 @@ describe('describeDenial', () => {
 });
 
 describe('logLine', () => {
-  it('keeps the fields the run log needs from claude JSON output', () => {
+  it('keeps the fields the run log needs from the result event', () => {
     const line = JSON.parse(
       logLine(
         JSON.stringify({
+          type: 'result',
           total_cost_usd: 0.0023,
           num_turns: 4,
           is_error: false,
@@ -174,6 +175,7 @@ describe('logLine', () => {
     const line = JSON.parse(
       logLine(
         JSON.stringify({
+          type: 'result',
           permission_denials: [
             {
               tool_name: 'Bash',
@@ -190,6 +192,53 @@ describe('logLine', () => {
       'Bash: make lint && cat x',
       'Edit: lefthook.yml',
     ]);
+  });
+
+  it('reads the last result event in a stream, not the last line', () => {
+    const stream = [
+      { type: 'system', subtype: 'init' },
+      { type: 'assistant', message: {} },
+      { type: 'result', subtype: 'success', num_turns: 1, result: 'first' },
+      { type: 'assistant', message: {} },
+      { type: 'result', subtype: 'success', num_turns: 5, result: 'last' },
+      { type: 'system', subtype: 'task_notification' },
+    ]
+      .map((e) => JSON.stringify(e))
+      .join('\n');
+    const line = JSON.parse(
+      logLine(stream, { iteration: 1, item: 1, commit: '' }),
+    );
+    expect(line).toMatchObject({ num_turns: 5, result: 'last' });
+  });
+
+  it('records an error result by its errors, which replace result', () => {
+    const line = JSON.parse(
+      logLine(
+        JSON.stringify({
+          type: 'result',
+          subtype: 'error_max_budget_usd',
+          is_error: true,
+          errors: ['budget exceeded', 'stopped'],
+        }),
+        { iteration: 1, item: 1, commit: '' },
+      ),
+    );
+    expect(line).toMatchObject({
+      is_error: true,
+      subtype: 'error_max_budget_usd',
+      result: 'budget exceeded; stopped',
+    });
+  });
+
+  it('records a stream with no result event as an error, not a crash', () => {
+    const stream = [
+      JSON.stringify({ type: 'system', subtype: 'init' }),
+      JSON.stringify({ type: 'assistant', message: {} }),
+    ].join('\n');
+    const line = JSON.parse(
+      logLine(stream, { iteration: 1, item: 1, commit: '' }),
+    );
+    expect(line).toMatchObject({ is_error: true, subtype: 'no_result_line' });
   });
 
   it('records output that is not JSON as an error, not a crash', () => {
