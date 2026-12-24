@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [004 — Harness clean-up](roadmap/phase-004.md)
-- **Next step:** 7 — Triage the `npm audit` findings (gated)
+- **Next step:** 8 — Path alias for imports (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:

@@ -25,8 +25,8 @@ phase closed.
 | 4 | Loop branches on the bot's fork aren't deleted when their PR merges (GitHub's automatic deletion doesn't reach forks): delete the fork's merged `loop/*` branches at the start of each run, as the bot | — | gated | Done |
 | 5 | `make merged` for bot PRs: it looks the PR up by branch name, which finds nothing for a branch on the fork. Instead of accepting `PR=<n>`, `make review` deletes the branch it checked out, so a merged bot PR leaves nothing to clean up | — | gated | Done |
 | 6 | Watching a run: document how to follow an iteration while it works (checklist, git log, the session transcript), and consider `--output-format stream-json` so the terminal shows each tool call. Done as a transcript file per iteration, followed with `tail -f`; the last 10 runs are kept | — | gated | Done |
-| 7 | `npm audit` reports 48 findings in the dependency tree (seen in the sandbox build): triage them, fix what matters, record the rest | — | gated | Next |
-| 8 | Path alias for imports (`@/…` in place of `../../`): research how Astro, Vite, Vitest and Playwright read tsconfig `paths`, an ADR, and a Ready brief | — | gated | — |
+| 7 | `npm audit` reports 48 findings in the dependency tree (seen in the sandbox build): triage them, fix what matters, record the rest | — | gated | Done |
+| 8 | Path alias for imports (`@/…` in place of `../../`): research how Astro, Vite, Vitest and Playwright read tsconfig `paths`, an ADR, and a Ready brief | — | gated | Next |
 | 9 | Stage 2: `make loop` on the path-alias brief | — | loop | — |
 
 ## Exit criterion
