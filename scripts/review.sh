@@ -3,10 +3,10 @@
 # review.sh — check out a PR, build it and serve the built site locally, to
 # review a Stage 2 loop PR: the bot's PRs come from its fork, so Cloudflare
 # builds them no preview (docs/decisions/0025-stage-2-spike-results.md).
-# Called by `make review PR=<n>`. Works for any PR.
+# Called by `make review PR=<n>`. Works for any open PR.
 #
 #   1. Checks PR is a number, the working tree is clean (switching branches
-#      must not mix up or lose work) and the PR exists.
+#      must not mix up or lose work) and the PR exists and is open.
 #   2. `gh pr checkout <n>`: a local branch tracking the PR's head, fork
 #      included.
 #   3. `make ci` (the PR may change dependencies) and `make build`.
@@ -47,11 +47,22 @@ MSG
   exit 1
 fi
 
-if ! title="$(gh pr view "$PR" --json title --jq .title 2>/dev/null)"; then
+if ! info="$(gh pr view "$PR" --json state,title --jq '.state + " " + .title' 2>/dev/null)"; then
   cat >&2 <<MSG
 REVIEW: PR #$PR NOT FOUND
   Rule: the PR must exist in this repo, and gh must be signed in.
   Fix:  check the number (gh pr list), or sign in: gh auth login
+MSG
+  exit 1
+fi
+state="${info%% *}"
+title="${info#* }"
+if [[ "$state" != "OPEN" ]]; then
+  cat >&2 <<MSG
+REVIEW: PR #$PR IS $state
+  Rule: review checks out an open PR's branch; a merged or closed PR's
+        branch is usually deleted.
+  Fix:  check the number (gh pr list)
 MSG
   exit 1
 fi
