@@ -22,4 +22,23 @@ export default defineConfig([
   astro.configs.recommended,
   // Plain JS files here are config and tooling run by Node, never the browser.
   { files: ['**/*.{js,mjs,cjs}'], languageOptions: { globals: globals.node } },
+  // Imports that climb out of their folder use the @/ alias (ADR 0029);
+  // only scripts/*.mjs, which Node runs directly, stays relative.
+  {
+    files: ['src/**', 'tests/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^\.\./(?!(?:\.\./)*scripts/.+\.mjs$)`,
+              message:
+                'Import from src/ through @/ (ADR 0029); only scripts/*.mjs stays relative.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
