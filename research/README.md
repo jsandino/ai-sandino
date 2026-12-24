@@ -56,3 +56,4 @@ kept so the project never re-investigates a question it has already answered.
 | [0023](0023-sbx-headless-loop.md) | Docker Sandboxes (`sbx`) for an unattended loop, and the alternatives | 2026-12-16 | Current |
 | [0024](0024-link-checker-arm64.md) | A link checker for `dist/` that runs on Arm Linux | 2026-12-18 | Current |
 | [0025](0025-claude-stream-json.md) | Claude Code's `stream-json` output for the loop's iterations | 2026-12-24 | Current |
+| [0026](0026-tsconfig-path-alias.md) | A `@/` path alias across Astro, Vitest, Playwright and TypeScript 6 | 2026-12-24 | Current |
