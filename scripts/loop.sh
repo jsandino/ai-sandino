@@ -343,9 +343,12 @@ vm "git push --quiet https://github.com/$BOT/ai-sandino.git '$BRANCH'" || halt "
 url="$(vm "gh pr create --repo $UPSTREAM --head '$BOT:$BRANCH' --base main --title 'feat: implement the $SLUG brief' --body-file .loop/pr-body.md")" \
   || halt "COULD NOT OPEN THE PR" "The branch is pushed to $BOT/ai-sandino."
 # The PR number exists only now: put it into the review hint. The PR is
-# already open, so a failed edit only warns.
+# already open, so a failed edit only warns. Not `gh pr edit`: it also reads
+# the PR's reviewers and teams, which needs `read:org`, and the bot's token
+# is `public_repo` only (docs/development.md#bot-account). The REST call
+# sets just the body, which the PR's author may do.
 pr="${url##*/}"
-vm "sed -i 's/{{PR}}/$pr/' .loop/pr-body.md && gh pr edit '$url' --body-file .loop/pr-body.md >/dev/null" \
+vm "sed -i 's/{{PR}}/$pr/' .loop/pr-body.md && gh api -X PATCH 'repos/$UPSTREAM/pulls/$pr' -F body=@.loop/pr-body.md >/dev/null" \
   || echo "    (could not put the PR number into its review hint)" >&2
 
 sbx rm --force "$SANDBOX" >/dev/null 2>&1 || true

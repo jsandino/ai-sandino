@@ -206,6 +206,12 @@ One-time setup for the headless loop, applied by hand by Javier
 | Token | Classic PAT "ai-sandino Stage 2 loop", scope **`public_repo` only** (no `repo`, `workflow` or `admin:*`). Kept in Javier's password manager and in `sbx`, never in the repo |
 | Token expiry | 2027-03-16. Rotate before then: generate a new token with the same scope, replace it in `sbx`, update this date, delete the old one |
 
+Keep the token at `public_repo`. Some `gh` commands read more than they
+change and need wider scopes: `gh pr edit` reads the PR's reviewers and
+teams, which needs `read:org`, so `loop.sh` sets the PR body with
+`gh api -X PATCH …/pulls/<n>` instead. Work around such a command; don't
+widen the token.
+
 To check the bot still has no access: `gh api repos/jsandino/ai-sandino/collaborators --jq '.[].login'`
 should list only `jsandino`.
 

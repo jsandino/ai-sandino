@@ -1,6 +1,6 @@
 # Brief — Imports through the `@/` alias
 
-- **Status:** Ready
+- **Status:** Done
 - **Roadmap:** [phase 004](../roadmap/phase-004.md), step 9 (a Stage 2 run)
 - **Source:** [ADR 0029](../decisions/0029-path-alias.md) (the alias and
   which imports use it); the ESLint rule below, checked on `main` at
