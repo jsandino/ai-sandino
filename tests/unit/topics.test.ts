@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { topics } from '../../src/data/topics';
+import { topics } from '@/data/topics';
 import { checkTopicPages, pageSlugs } from './lib/topic-pages';
 
 const PAGES_DIR = join(import.meta.dirname, '../../src/pages');

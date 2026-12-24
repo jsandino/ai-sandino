@@ -6,8 +6,8 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import TopicGraph from '../../src/components/TopicGraph.astro';
-import { topics, type Topic } from '../../src/data/topics';
+import TopicGraph from '@/components/TopicGraph.astro';
+import { topics, type Topic } from '@/data/topics';
 import {
   CARD_PROMPT,
   HUB_ID,
@@ -15,7 +15,7 @@ import {
   clickAction,
   keyAction,
   topicsToGraph,
-} from '../../src/lib/topic-graph';
+} from '@/lib/topic-graph';
 
 const BLURBS_DOC = join(
   import.meta.dirname,

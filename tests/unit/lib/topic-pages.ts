@@ -4,7 +4,7 @@
 
 import { readdirSync, statSync } from 'node:fs';
 import { join, parse } from 'node:path';
-import type { Topic } from '../../../src/data/topics';
+import type { Topic } from '@/data/topics';
 
 const PAGE_EXTENSIONS = new Set(['.astro', '.md', '.mdx', '.html']);
 
