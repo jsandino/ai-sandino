@@ -8,8 +8,8 @@ about what the project *is* lives here.
 
 ## Current status
 
-- **Phase:** [004 — Harness clean-up](roadmap/phase-004.md)
-- **Next step:** 9 — `make loop` on the path-alias brief (loop)
+- **Phase:** none current ([004 — Harness clean-up](roadmap/phase-004.md) is Done)
+- **Next step:** plan phase 005 — Transformer pages (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:

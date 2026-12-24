@@ -1,7 +1,7 @@
 # Phase 004 — Harness clean-up
 
-- **Status:** Current
-- **Dates:** 2026-12-23 →
+- **Status:** Done
+- **Dates:** 2026-12-23 → 2026-12-24
 
 ---
 
@@ -27,7 +27,7 @@ phase closed.
 | 6 | Watching a run: document how to follow an iteration while it works (checklist, git log, the session transcript), and consider `--output-format stream-json` so the terminal shows each tool call. Done as a transcript file per iteration, followed with `tail -f`; the last 10 runs are kept | — | gated | Done |
 | 7 | `npm audit` reports 48 findings in the dependency tree (seen in the sandbox build): triage them, fix what matters, record the rest | — | gated | Done |
 | 8 | Path alias for imports (`@/…` in place of `../../`): research how Astro, Vite, Vitest and Playwright read tsconfig `paths`, an ADR, and a Ready brief | [path-alias.md](../briefs/path-alias.md) | gated | Done |
-| 9 | Stage 2: `make loop` on the path-alias brief | [path-alias.md](../briefs/path-alias.md) | loop | Next |
+| 9 | Stage 2: `make loop` on the path-alias brief | [path-alias.md](../briefs/path-alias.md) | loop | Done |
 
 ## Exit criterion
 
