@@ -57,6 +57,23 @@ machine is the command CI runs ([ADR 0005](decisions/0005-make-command-interface
 - Pass arguments as variables (`make <target> PKG=…`). Bare words after the
   target name are treated as more targets.
 
+### Dependency audit
+
+`make ci` prints npm's audit summary after every install. Last triaged on
+2026-12-24 (phase 004, step 7): 49 findings down to 11, by `npm audit fix`
+(lockfile only) and upgrading `@lhci/cli` to 0.18. The 11 left are
+accepted:
+
+| Chain | Comes from | Why it's accepted |
+|---|---|---|
+| `domutils`, `css-what`, `css-select` (2 high) | `astro` → `svgo`, which optimises SVGs at build time | CPU or stack exhaustion on deeply nested documents; `svgo` only processes this repo's own SVGs |
+| `glob`, `minimatch` | `linkinator`, `remark-cli`, `remark-validate-links` | Pattern-matching DoS in link checkers that read only this repo's files |
+
+They clear when Astro updates `svgo` and linkinator and remark update
+`glob`: check again when upgrading those. **Never run
+`npm audit fix --force` here**: for both chains it downgrades a major
+version (Astro 7 to 5, `remark-validate-links` 13 to 12).
+
 ---
 
 ## Git workflow
