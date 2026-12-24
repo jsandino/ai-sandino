@@ -22,7 +22,8 @@
 #   1. Pre-flight: Ready brief; clean tree; on main, level with origin/main
 #      (not with --test); the template exists.
 #   2. Setup: a sandbox from the pinned kit and the template (clone mode),
-#      the kit's unneeded hosts denied; run branch, git identity, make ci,
+#      the kit's unneeded hosts denied; the fork's merged loop branches
+#      deleted (not with --test); run branch, git identity, make ci,
 #      the starting test count, the brief and checklist copied in.
 #   3. Iterations: one fresh `claude -p` per checklist item, under dontAsk
 #      with a fixed allowlist, until every item is done, one is blocked,
@@ -200,6 +201,26 @@ check_gates() {
 # check (docs/decisions/0026-boundary-check-every-run.md).
 bash "$ROOT_DIR/scripts/sandbox-check.sh" --in "$SANDBOX" "$WORKDIR" \
   || halt "THE BOUNDARY CHECKS FAILED" "No iteration ran. See the FAIL lines above."
+
+# GitHub deletes a merged PR's branch only in the repo the PR merged into,
+# so the fork keeps every run's branch. Delete, as the bot, the `loop/*`
+# branches whose PRs have merged; closed ones stay for inspection. Tidying
+# isn't worth stopping a run over, so a failure only warns.
+if [[ "$TEST" == 0 ]]; then
+  echo "==> Deleting the fork's merged loop branches"
+  FORK="https://github.com/$BOT/ai-sandino.git"
+  merged="$(vm "gh pr list --repo $UPSTREAM --author $BOT --state merged --limit 100 --json headRefName --jq '.[].headRefName'")" \
+    || { echo "    (could not list the bot's merged PRs)" >&2; merged=""; }
+  while read -r b; do
+    [[ "$b" == loop/* ]] || continue
+    vm "git ls-remote --exit-code --heads '$FORK' '$b' >/dev/null" || continue
+    if vm "git push --quiet '$FORK' --delete '$b'"; then
+      echo "    deleted $b"
+    else
+      echo "    (could not delete $b)" >&2
+    fi
+  done <<<"$merged"
+fi
 
 echo "==> Preparing the clone: branch $BRANCH, bot identity, make ci"
 vm "git switch --quiet -c '$BRANCH' && git config user.name '$BOT' && git config user.email '$BOT@users.noreply.github.com'" \

@@ -22,8 +22,8 @@ phase closed.
 | 1 | When an ADR stops being editable: an ADR can be corrected while the PR that adds it is open; once merged, supersede it. Say so in `docs/decisions/README.md` | — | gated | Done |
 | 2 | Brief conventions the loop depends on: prose under *Acceptance criteria* ends the list (the parser should skip it, or name the cause instead of "THE BRIEF HAS NO ACCEPTANCE CRITERIA"); a test count written into a brief breaks when tests are added before the run (briefs state no count; the loop halts a run that ends with fewer tests than it started with) | — | gated | Done |
 | 3 | The loop PR's review hint says `make review PR=<this PR>`: give it the real number once the PR exists | — | gated | Done |
-| 4 | Loop branches on the bot's fork aren't deleted when their PR merges (GitHub's automatic deletion doesn't reach forks): delete the fork's merged `loop/*` branches at the start of each run, as the bot | — | gated | Next |
-| 5 | `make merged` for bot PRs: it looks the PR up by branch name, which finds nothing for a branch on the fork; accept `PR=<n>` | — | gated | — |
+| 4 | Loop branches on the bot's fork aren't deleted when their PR merges (GitHub's automatic deletion doesn't reach forks): delete the fork's merged `loop/*` branches at the start of each run, as the bot | — | gated | Done |
+| 5 | `make merged` for bot PRs: it looks the PR up by branch name, which finds nothing for a branch on the fork; accept `PR=<n>` | — | gated | Next |
 | 6 | Watching a run: document how to follow an iteration while it works (checklist, git log, the session transcript), and consider `--output-format stream-json` so the terminal shows each tool call | — | gated | — |
 | 7 | `npm audit` reports 48 findings in the dependency tree (seen in the sandbox build): triage them, fix what matters, record the rest | — | gated | — |
 | 8 | Path alias for imports (`@/…` in place of `../../`): research how Astro, Vite, Vitest and Playwright read tsconfig `paths`, an ADR, and a Ready brief | — | gated | — |

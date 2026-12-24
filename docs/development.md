@@ -322,7 +322,10 @@ remove them.
   exists. An expired `sbx` sign-in shows when the sandbox first starts,
   with the fix (`sbx logout && sbx login`). Then the run's own sandbox must
   pass the [boundary self-test](#boundary-self-test) before the first
-  iteration; any failure stops the run.
+  iteration; any failure stops the run. A real run (not `make test-loop`)
+  then deletes, as the bot, the fork's `loop/*` branches whose PRs have
+  merged: GitHub's automatic deletion doesn't reach forks. Branches of
+  closed, unmerged PRs stay; a failure only warns.
 - **Each iteration** is one fresh `claude -p` on Claude Haiku 5.5, under
   `dontAsk`, allowed only to read and edit files, run the check targets of
   `make` (named one by one in `loop.sh`, never `make *`) and local `git`
