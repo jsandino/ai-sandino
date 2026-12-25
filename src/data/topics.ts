@@ -43,7 +43,7 @@ export const topics: Topic[] = [
     related: ['agents-with-adk'],
   },
   {
-    slug: 'transformer-architecture',
+    slug: 'transformers',
     title: 'The Transformer architecture: a deep dive',
     label: 'Transformers',
     blurb: 'Inside the model behind it all.',
