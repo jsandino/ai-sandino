@@ -16,7 +16,7 @@ test('topics.ts lists all five topics with unique slugs', () => {
     'harness-engineering',
     'rag-in-production',
     'llm-gateway',
-    'transformer-architecture',
+    'transformers',
     'agents-with-adk',
   ]);
 });

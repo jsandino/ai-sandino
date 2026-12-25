@@ -16,7 +16,7 @@ Flat slugs, one per topic, plus the landing page ([ADR 0008](decisions/0008-flat
 | `/heuristics` | The twelve heuristics, linked from topic 1's graph (not a topic) |
 | `/rag-in-production` | Topic 2 (coming soon) |
 | `/llm-gateway` | Topic 3 (coming soon) |
-| `/transformer-architecture` | Topic 4 (coming soon) |
+| `/transformers` | Topic 4 (coming soon) |
 | `/agents-with-adk` | Topic 5 (coming soon) |
 
 Every route is slash-less except `/`. Pages are built as `<slug>.html`,

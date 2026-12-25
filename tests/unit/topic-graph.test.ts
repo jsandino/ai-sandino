@@ -52,7 +52,7 @@ describe('topicsToGraph', () => {
       .sort();
     expect(pairs).toEqual(
       [
-        'rag-in-production ↔ transformer-architecture',
+        'rag-in-production ↔ transformers',
         'llm-gateway ↔ rag-in-production',
         'agents-with-adk ↔ llm-gateway',
         'agents-with-adk ↔ harness-engineering',

@@ -8,8 +8,8 @@ about what the project *is* lives here.
 
 ## Current status
 
-- **Phase:** none current ([004 — Harness clean-up](roadmap/phase-004.md) is Done)
-- **Next step:** plan phase 005 — Transformer pages (gated)
+- **Phase:** [005 — Transformer pages](roadmap/phase-005.md)
+- **Next step:** step 1, ADR 0030: sub-page URLs, series navigation, role colours (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:
@@ -54,7 +54,7 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
 | What we use and why | [`tech-stack.md`](tech-stack.md) |
 | Colours, fonts, components, animation | [`design-system.md`](design-system.md) |
 | What work is planned, in what order, and what's done | [`roadmap/`](roadmap/README.md) |
-| Building a page, the shared shell or the PDF pipeline: what it must contain, acceptance criteria, open questions | [`briefs/`](briefs/) (`shell.md`, `landing.md`, `harness-engineering.md`, `pdf-pipeline.md`, `src-topic-folders.md`) |
+| Building a page, the shared shell or the PDF pipeline: what it must contain, acceptance criteria, open questions | [`briefs/`](briefs/) (`shell.md`, `landing.md`, `harness-engineering.md`, `pdf-pipeline.md`, `src-topic-folders.md`, `path-alias.md`; the Transformers topic's in `transformers/`) |
 | Site copy waiting to be used: topic teasers and blurbs | [`content/topic-blurbs.md`](content/topic-blurbs.md) |
 | Running, building, checking; `make`; git workflow; hooks and CI | [`development.md`](development.md) |
 | Tools to install locally (PDF toolchain, Node) | [`prerequisites.md`](prerequisites.md) |
@@ -93,6 +93,12 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
     a criterion: the loop's checklist is copied from the criteria, and an
     agent can't tick off a human's review. Javier reviews it on the PR.
   - Write it just in time, as its own step and PR (not inside a build PR).
+    A phase may instead write all its briefs before its first run, when
+    its pages are planned together (as [phase 005](roadmap/phase-005.md)
+    does); each brief is still its own step, never part of a build PR.
+  - A topic with several briefs keeps them in a folder named after the
+    topic (`briefs/transformers/`), as source code does
+    ([ADR 0027](decisions/0027-per-topic-source-folders.md)).
   - Answer its open questions in the brief ("Decided: …") before building;
     add an ADR if an answer is non-obvious and spans pages.
   - The PR that builds the page sets its **Status** to `Done`: the work it
@@ -108,7 +114,9 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
   so briefs can cite it rather than restate it.
 - **`design/`** holds visual references: the frozen `style-sample.html` mood
   board, and design references briefs point to (e.g. the landing graph).
-  `design-system.md` and the briefs are the source of truth.
+  A topic's references sit in a folder named after it
+  (`design/transformers/`). `design-system.md` and the briefs are the
+  source of truth.
 - **`/research/`** at the repo root holds summaries from the researcher
   sub-agent.
 
