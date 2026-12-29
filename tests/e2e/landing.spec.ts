@@ -264,7 +264,7 @@ test.describe('phone', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const t = topics[3];
+    const t = topics.find((x) => x.status === 'coming-soon')!;
     const ring = topicNode(page, t.slug).locator('.ring');
     await ring.tap();
     await expect(card(page).locator('h3')).toHaveText(t.title);

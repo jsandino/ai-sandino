@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [005 — Transformer pages](roadmap/phase-005.md)
-- **Next step:** step 2, the hub page, built interactively (gated)
+- **Next step:** step 3, From text to vectors, built interactively (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:
@@ -25,8 +25,9 @@ ai-sandino is the source for [ai.sandino.ca](https://ai.sandino.ca), Javier
 Sandino's personal site teaching practical AI engineering. It covers five
 topics: harness engineering with code agents, RAG in production, LLM gateways
 and token quotas, the transformer architecture, and autonomous agents with
-Google's ADK. Harness engineering is the first to be built; the other four
-appear on the landing page as "coming soon".
+Google's ADK. Harness engineering is built, and Transformers is live with its
+hub while its explainer pages are built; the other three appear on the
+landing page as "coming soon".
 
 Each topic page is a visually rich, animated explainer that teaches through
 diagrams and interaction rather than long prose. Each comes with a

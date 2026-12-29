@@ -22,10 +22,11 @@ const BLURBS_DOC = join(
   '../../docs/content/topic-blurbs.md',
 );
 
-// A fixture with one live topic, as step 8 will have.
-const withLive: Topic[] = topics.map((t) =>
-  t.slug === 'harness-engineering' ? { ...t, status: 'live' } : t,
-);
+// A fixture with exactly one live topic; every other one is coming soon.
+const withLive: Topic[] = topics.map((t) => ({
+  ...t,
+  status: t.slug === 'harness-engineering' ? 'live' : 'coming-soon',
+}));
 
 describe('topicsToGraph', () => {
   const { nodes, links } = topicsToGraph(topics);
@@ -95,12 +96,12 @@ describe('live and coming-soon topics', () => {
     }
   });
 
-  test('in this build only harness-engineering is live and linked', () => {
+  test('in this build harness-engineering and transformers are live and linked', () => {
     expect(
       topicsToGraph(topics)
         .nodes.filter((n) => n.href)
         .map((n) => n.id),
-    ).toEqual(['harness-engineering']);
+    ).toEqual(['harness-engineering', 'transformers']);
   });
 
   test('the no-JS list links a live topic and not a coming-soon one (fixture)', async () => {
@@ -115,13 +116,13 @@ describe('live and coming-soon topics', () => {
     expect(html).toContain('>Topics</h2>');
   });
 
-  test('the no-JS list links only the live topic in this build', async () => {
+  test('the no-JS list links only the live topics in this build', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(TopicGraph);
     const anchors = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map(
       (m) => m[1],
     );
-    expect(anchors).toEqual(['/harness-engineering']);
+    expect(anchors).toEqual(['/harness-engineering', '/transformers']);
   });
 });
 

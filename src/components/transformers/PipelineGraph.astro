@@ -1,0 +1,159 @@
+---
+// The hub's pipeline graph (src/lib/transformers/pipeline.ts): the five
+// explainers on one line from "text" to "next token", the transformer block
+// framed round 02–04. Nodes use the landing graph's marks: a complete page
+// is a live node and a real link; a coming-soon page is a dashed ring. The
+// card under the graph is a polite live region, filled on hover, focus or
+// tap by src/scripts/transformers/pipeline-graph.ts, which also runs the
+// entrance and the token pulse. A wide and a phone layout are swapped by CSS.
+import '@/styles/transformers/pipeline-graph.css';
+import { explainerHref, explainers, type Explainer } from '@/data/transformers';
+import {
+  CARD_PROMPT,
+  END_LABEL,
+  FRAME_LABEL,
+  START_LABEL,
+  cardContent,
+  lineD,
+  nodeName,
+  number,
+  phone,
+  wide,
+  type Layout,
+} from '@/lib/transformers/pipeline';
+
+const layouts = { wide, phone };
+const cards = explainers.map((e) => ({ slug: e.slug, ...cardContent(e) }));
+
+// The title: under the node (wide) or right of it (phone); the number on
+// the opposite side, as the series strip puts it.
+const titleAt = (l: Layout) =>
+  l.labelSide === 'below'
+    ? { x: 0, y: l.r + 22, anchor: 'middle' }
+    : { x: l.r + 14, y: 5, anchor: 'start' };
+const numberAt = (l: Layout) =>
+  l.labelSide === 'below'
+    ? { x: 0, y: -(l.r + 12), anchor: 'middle' }
+    : { x: -(l.r + 12), y: 4, anchor: 'end' };
+const live = (e: Explainer) => e.status === 'complete';
+---
+
+<div
+  class="pipeline-graph"
+  data-pipeline-graph
+  data-cards={JSON.stringify(cards)}
+>
+  <div class="box">
+    {Object.entries(layouts).map(([name, l]) => (
+      <svg
+        class={`pipeline graph-${name}`}
+        viewBox={`0 0 ${l.width} ${l.height}`}
+        role="group"
+        aria-label="The five explainers, as a pipeline from text to the next token."
+      >
+        <g class="frame" aria-hidden="true">
+          <rect
+            class="frame-box"
+            x={l.frame.x}
+            y={l.frame.y}
+            width={l.frame.w}
+            height={l.frame.h}
+            rx="12"
+          />
+          <text
+            class="mono-label"
+            x={l.frameLabel.x}
+            y={l.frameLabel.y}
+            text-anchor={l.frameLabel.anchor}
+          >
+            {FRAME_LABEL}
+          </text>
+        </g>
+        <path
+          class="line"
+          d={lineD(l.line)}
+          pathLength="1"
+          data-line={JSON.stringify(l.line)}
+          aria-hidden="true"
+        />
+        <g class="ends" aria-hidden="true">
+          <text
+            class="mono-label"
+            x={l.start.x}
+            y={l.start.y}
+            text-anchor={l.start.anchor}
+          >
+            {START_LABEL}
+          </text>
+          <text
+            class="mono-label"
+            x={l.end.x}
+            y={l.end.y}
+            text-anchor={l.end.anchor}
+          >
+            {END_LABEL}
+          </text>
+        </g>
+        {explainers.map((e) => {
+          const c = l.nodes[e.slug];
+          const t = titleAt(l);
+          const n = numberAt(l);
+          const body = (
+            <g class="body">
+              <g class="focus">
+                <circle class="under" r={l.r} />
+                <circle class="ring" r={l.r} />
+                {live(e) && <circle class="core" r={l.r * 0.23} />}
+                {/* One text, so the visible name reads "03 Residual & norm",
+                    the start of the node's accessible name. */}
+                <text>
+                  <tspan class="num" x={n.x} y={n.y} text-anchor={n.anchor}>
+                    {number(e.slug)}
+                  </tspan>{' '}
+                  <tspan class="label" x={t.x} y={t.y} text-anchor={t.anchor}>
+                    {e.title}
+                  </tspan>
+                </text>
+              </g>
+            </g>
+          );
+          return live(e) ? (
+            <a
+              class="node live"
+              href={explainerHref(e)}
+              aria-label={nodeName(e)}
+              data-node={e.slug}
+            >
+              <g transform={`translate(${c.x} ${c.y})`}>{body}</g>
+            </a>
+          ) : (
+            <g
+              class="node"
+              tabindex="0"
+              role="button"
+              aria-label={nodeName(e)}
+              data-node={e.slug}
+            >
+              <g transform={`translate(${c.x} ${c.y})`}>{body}</g>
+            </g>
+          );
+        })}
+      </svg>
+    ))}
+  </div>
+
+  <div
+    class="pipeline-card empty bg-surface border-border mx-auto mt-6 min-h-[132px] max-w-[720px] rounded-lg border p-5"
+    aria-live="polite"
+    data-card
+  >
+    <p class="card-prompt">{CARD_PROMPT}</p>
+  </div>
+</div>
+
+<script>
+  import { mountPipelineGraph } from '@/scripts/transformers/pipeline-graph';
+  document
+    .querySelectorAll<HTMLElement>('[data-pipeline-graph]')
+    .forEach(mountPipelineGraph);
+</script>

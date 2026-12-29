@@ -18,7 +18,7 @@ The Transformers explainers nest under their hub
 | `/heuristics` | The twelve heuristics, linked from topic 1's graph (not a topic) |
 | `/rag-in-production` | Topic 2 (coming soon) |
 | `/llm-gateway` | Topic 3 (coming soon) |
-| `/transformers` | Topic 4 (coming soon): the hub, `src/pages/transformers/index.astro` |
+| `/transformers` | Topic 4: the hub, `src/pages/transformers/index.astro` |
 | `/transformers/<page>` | Its five explainers, listed in `src/data/transformers.ts` |
 | `/agents-with-adk` | Topic 5 (coming soon) |
 
@@ -39,6 +39,7 @@ graph, the topic pages and any navigation all read from it.
 type Topic = {
   slug: string;                       // URL path, e.g. "harness-engineering"
   title: string;
+  subtitle?: string;                  // under the title, on the topic's page only
   label: string;                      // short name on the landing graph node
   blurb: string;                      // teaser or full blurb, from docs/content/topic-blurbs.md
   status: "live" | "coming-soon";
