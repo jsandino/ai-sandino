@@ -1,6 +1,6 @@
 # Phase 005 — Transformer pages
 
-- **Status:** In progress
+- **Status:** Current
 - **Dates:** 2026-12-24 →
 
 ---
