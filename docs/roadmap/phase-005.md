@@ -11,59 +11,54 @@ Take the Transformers topic live: a hub page and five explainer pages that
 summarise the guide (`src/content/transformers/`) through diagrams, some
 animated, and short text. The site is a summary of the guide, not a copy.
 
-The phase has two blocks. In the first, gated, every decision is settled
-and every brief is written to Ready, with a design reference for its look,
-before anything is built. In the second, each brief is one `make loop` run
-with no intervention, ending in a PR.
+The first two pages are built interactively (gated), iterating on the real
+page rather than on a written spec, because their look and their shared
+components can't be pinned down well in prose. They set the pattern. A
+checkpoint then records it in a short pattern note, and decides, on
+evidence, whether the remaining explainers are built by `make loop` runs
+or interactively too.
 
 ## Decided
 
-- Pages: a hub at `/transformers` and five explainers: From text to
-  vectors (Parts I–II), Attention (III and V), Many heads (IV), Inside the
-  block (VI–VIII), Prediction and model families (IX–X).
-- Briefs live in `docs/briefs/transformers/`, one per loop run. A complex
-  page may take more than one brief.
-- Design references live in `docs/design/transformers/`.
-- A page built over several runs ships unlinked: the hub and the series
-  navigation show it as "coming soon" until its last brief marks it
-  complete (step 1 settles where that status lives).
+- Pages: a hub at `/transformers` and five explainers at
+  `/transformers/<page>`: From text to vectors (Parts I–II), Attention (III
+  and V), Many heads (IV), Inside the block (VI–VIII), Prediction and model
+  families (IX–X)
+  ([ADR 0030](../decisions/0030-transformer-sub-pages.md)).
+- The series navigation and the diagram role colours are in
+  [`design-system.md`](../design-system.md#transformers-series-navigation).
+- An explainer built over several PRs ships unlinked: it stays
+  `coming-soon` in `src/data/transformers.ts` until its last PR marks it
+  `complete`.
+- Briefs, when a step needs one, live in `docs/briefs/transformers/`;
+  design references in `docs/design/transformers/`. The shipped pages are
+  the main reference for later ones.
 - Code goes in `transformers/` folders per layer
   ([ADR 0027](../decisions/0027-per-topic-source-folders.md)), with `@/`
   imports ([ADR 0029](../decisions/0029-path-alias.md)).
 
 ## Steps
 
-### Block 1: plan (gated)
-
-Each brief step also adds its design reference in
-`docs/design/transformers/`, so the loop builds against a fixed look.
-
-| # | Step | Brief | Mode | Status |
-|---|---|---|---|---|
-| 1 | ADR 0030: sub-page URLs, series navigation and page status, role colours for transformer diagrams (in `design-system.md`) | — | gated | Todo |
-| 2 | Hub brief and design reference | `transformers/hub.md` | gated | Todo |
-| 3 | From text to vectors: brief and design reference; specifies the shared matrix/stepper component | `transformers/text-to-vectors.md` | gated | Todo |
-| 4 | Attention: briefs and design reference (split in two) | `transformers/attention-1.md`, `transformers/attention-2.md` | gated | Todo |
-| 5 | Many heads: brief and design reference | `transformers/many-heads.md` | gated | Todo |
-| 6 | Inside the block: brief and design reference | `transformers/inside-the-block.md` | gated | Todo |
-| 7 | Prediction and model families: brief and design reference | `transformers/prediction.md` | gated | Todo |
-
-### Block 2: build (loop)
-
-One run per brief, in this order. The brief file names are provisional
-until block 1 settles the splits.
+Steps 2 and 3 are interactive: one proposal of the page's structure
+(sections, diagrams, text from the guide), one round of review, then the
+build and a pass or two on the running page, ending in one PR.
 
 | # | Step | Brief | Mode | Status |
 |---|---|---|---|---|
-| 8 | Hub; the topic goes `live` with its full blurb | `transformers/hub.md` | loop | Todo |
-| 9 | From text to vectors, and the shared matrix/stepper | `transformers/text-to-vectors.md` | loop | Todo |
-| 10 | Attention, part 1 | `transformers/attention-1.md` | loop | Todo |
-| 11 | Attention, part 2; the page is complete | `transformers/attention-2.md` | loop | Todo |
-| 12 | Many heads | `transformers/many-heads.md` | loop | Todo |
-| 13 | Inside the block | `transformers/inside-the-block.md` | loop | Todo |
-| 14 | Prediction and model families | `transformers/prediction.md` | loop | Todo |
+| 1 | ADR 0030 (sub-page URLs, `transformers.ts`); series navigation and role colours in `design-system.md`; this plan | — | gated | Done |
+| 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Todo |
+| 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Todo |
+| 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Todo |
+| 5 | Attention | provisional `transformers/attention.md` | set at step 4 | Todo |
+| 6 | Many heads | provisional `transformers/many-heads.md` | set at step 4 | Todo |
+| 7 | Inside the block | provisional `transformers/inside-the-block.md` | set at step 4 | Todo |
+| 8 | Prediction and model families | provisional `transformers/prediction.md` | set at step 4 | Todo |
+
+A step set to `loop` at step 4 first gets a short Ready brief (the page's
+content, citing the guide, and "follow the pattern note"), written as its
+own gated step before the run.
 
 ## Exit criterion
 
-Every step is Done: every brief is Done, the topic is `live`, and all six
-pages are complete and reachable from the hub and the series navigation.
+Every step is Done, the topic is `live`, and all six pages are complete
+and reachable from the hub and the series navigation.

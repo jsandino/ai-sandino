@@ -65,6 +65,30 @@ text uses `amber-700` to stay readable on white.
 Use these consistently in every diagram that shows the primitives. They are
 separate from the UI accent so diagrams never compete with links and buttons.
 
+### Diagram colours: transformer roles
+
+The Transformers pages colour data by its role, following the guide's
+figures, so a reader can follow X → Q, K, V → scores → output from page to
+page and into the PDF.
+
+| Token | Role | Dark | Light |
+|---|---|---|---|
+| `role-input` | Input X, embeddings | `#38bdf8` (sky) | `#0284c7` |
+| `role-transform` | Q, K, V, heads, sub-layers (attention, FFN) | `#8b80ff` (violet) | `#5b4fe5` |
+| `role-mix` | Scores, weights, mixing (S, A, concat, the residual add) | `#f59e0b` (amber) | `#d97706` |
+| `role-output` | Output (O, W_O, Y) | `#10b981` (emerald) | `#059669` |
+
+Sky, violet and emerald reuse the harness primitives' values. The tokens go
+into `global.css` with the first page that uses them.
+
+Two of these hues match the UI accent (emerald on dark, amber on light),
+so the rule is where colour goes: **role colours mark data inside a
+diagram** (matrices, vectors, sub-layer boxes); **anything clickable** (hub
+nodes, the series strip, arrows, buttons) uses the accent. The FFN is
+always `role-transform`, as a sub-layer. (The guide departs from this in
+two figures: Part I's overview colours the FFN amber, and Part X colours
+the encoder emerald. The web follows this table.)
+
 ## Typography
 
 | Role | Font | Style |
@@ -115,6 +139,33 @@ Sizes: hero title `clamp(48px, 8vw, 84px)`; section title
 - **Topic graph:** see `docs/briefs/landing.md`; references in
   `docs/design/graph-layouts.html` (panel A) and `docs/design/graph-edges.html`.
 - **Pixel field:** twinkling accent squares at the foot of the page.
+
+### Transformers series navigation
+
+The hub's diagram is the only map of the series; each explainer page
+carries a slim version of it. Reference:
+[`design/transformers/series-nav.html`](design/transformers/series-nav.html).
+Data: `src/data/transformers.ts`
+([ADR 0030](decisions/0030-transformer-sub-pages.md)).
+
+- **Back link:** "← Transformers" at the top of the hero, as on
+  `/heuristics`.
+- **Strip:** under the back link, at most 320px wide: one 24px node per
+  explainer on a line, with its number (01–05) below.
+  - A complete page is a link with the landing graph's live mark (accent
+    ring, tint, dot).
+  - A coming-soon page is a dashed `text-3` ring and not a link.
+  - The current page is scaled 1.15 with a glow, and carries
+    `aria-current="page"`.
+  - A tooltip below the node shows its title on hover or focus, with
+    " · soon" for a coming-soon page; the current page has none. The
+    accessible name is the number and title ("03 Many heads, coming
+    soon").
+- **Pager:** at the end of the content, two 40px round chevron buttons
+  (`border-strong` outline, accent on hover) to the previous and next
+  complete pages, skipping coming-soon ones. Tooltip above; accessible
+  name "Previous: <title>". An arrow with nowhere to go is dimmed and not
+  a link. No counter.
 
 ## Brand marks
 

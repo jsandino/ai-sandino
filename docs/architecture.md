@@ -7,7 +7,9 @@ ADR links.
 
 ## Pages and routes
 
-Flat slugs, one per topic, plus the landing page ([ADR 0008](decisions/0008-flat-urls-and-topics-data.md)):
+Flat slugs, one per topic, plus the landing page ([ADR 0008](decisions/0008-flat-urls-and-topics-data.md)).
+The Transformers explainers nest under their hub
+([ADR 0030](decisions/0030-transformer-sub-pages.md)):
 
 | Route | Page |
 |---|---|
@@ -16,7 +18,8 @@ Flat slugs, one per topic, plus the landing page ([ADR 0008](decisions/0008-flat
 | `/heuristics` | The twelve heuristics, linked from topic 1's graph (not a topic) |
 | `/rag-in-production` | Topic 2 (coming soon) |
 | `/llm-gateway` | Topic 3 (coming soon) |
-| `/transformers` | Topic 4 (coming soon) |
+| `/transformers` | Topic 4 (coming soon): the hub, `src/pages/transformers/index.astro` |
+| `/transformers/<page>` | Its five explainers, listed in `src/data/transformers.ts` |
 | `/agents-with-adk` | Topic 5 (coming soon) |
 
 Every route is slash-less except `/`. Pages are built as `<slug>.html`,
@@ -57,6 +60,14 @@ unit test checks they match). `related` lists the topics a graph cross-link
 joins; each pair is listed on one side only. `src/lib/topic-graph.ts` turns
 the data into the graph's nodes and links (a hub, one spoke per topic, one
 cross-link per pair), and unit tests feed it fixtures with live topics.
+
+The Transformers series has its own list, `src/data/transformers.ts`: one
+record per explainer, in reading order (`slug`, `title`, `parts`,
+`status: "complete" | "coming-soon"`). Its hub and series navigation read
+it, and a coming-soon explainer is shown but not linked. A unit test
+enforces **complete ⇒ page exists**, one way only, so an explainer can be
+built over several PRs before it is linked
+([ADR 0030](decisions/0030-transformer-sub-pages.md)).
 
 ## Pages and interactivity
 
