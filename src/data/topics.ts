@@ -1,12 +1,13 @@
 // The single source of facts about topics (docs/architecture.md#topic-data-one-source).
 // Taking a topic live is one change: set its status to "live" in the same PR
-// that adds src/pages/<slug>.astro, and switch its blurb to the full one in
+// that adds src/pages/<slug>.astro (or <slug>/index.astro), and switch its blurb to the full one in
 // docs/content/topic-blurbs.md. tests/unit/topics.test.ts enforces
 // live ⇔ page exists and blurb ⇔ topic-blurbs.md.
 
 export type Topic = {
   slug: string; // URL path, e.g. "harness-engineering"
   title: string;
+  subtitle?: string; // shown under the title on the topic's page only
   label: string; // short name on the landing graph node (docs/design/landing-hero.html)
   blurb: string; // teaser or full blurb, from docs/content/topic-blurbs.md
   status: 'live' | 'coming-soon';
@@ -44,11 +45,14 @@ export const topics: Topic[] = [
   },
   {
     slug: 'transformers',
-    title: 'The Transformer architecture: a deep dive',
+    title: 'The Transformer architecture',
+    subtitle: 'a deep dive',
     label: 'Transformers',
-    blurb: 'Inside the model behind it all.',
-    status: 'coming-soon',
+    blurb:
+      'Open up the model behind it all: attention, embeddings and the layers that turn tokens into predictions, explained visually.',
+    status: 'live',
     related: ['rag-in-production'],
+    pdf: '/transformers.pdf',
   },
   {
     slug: 'agents-with-adk',

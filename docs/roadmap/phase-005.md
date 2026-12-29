@@ -21,10 +21,13 @@ or interactively too.
 ## Decided
 
 - Pages: a hub at `/transformers` and five explainers at
-  `/transformers/<page>`: From text to vectors (Parts I–II), Attention (III
-  and V), Many heads (IV), Inside the block (VI–VIII), Prediction and model
-  families (IX–X)
-  ([ADR 0030](../decisions/0030-transformer-sub-pages.md)).
+  `/transformers/<page>`, in the order data flows through the model: From
+  text to vectors (Parts I–II), Attention (III–V), Residual & norm (VII),
+  Feed-forward (VI and VIII: the FFN, then the whole block stacked × L),
+  Prediction and model families (IX–X)
+  ([ADR 0030](../decisions/0030-transformer-sub-pages.md)). The three
+  middle ones are the transformer block, in the order of the guide's block
+  figure (§33); so the site takes Part VII before Part VI.
 - The series navigation and the diagram role colours are in
   [`design-system.md`](../design-system.md#transformers-series-navigation).
 - An explainer built over several PRs ships unlinked: it stays
@@ -46,12 +49,12 @@ build and a pass or two on the running page, ending in one PR.
 | # | Step | Brief | Mode | Status |
 |---|---|---|---|---|
 | 1 | ADR 0030 (sub-page URLs, `transformers.ts`); series navigation and role colours in `design-system.md`; this plan | — | gated | Done |
-| 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Todo |
+| 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Done |
 | 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Todo |
 | 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Todo |
-| 5 | Attention | provisional `transformers/attention.md` | set at step 4 | Todo |
-| 6 | Many heads | provisional `transformers/many-heads.md` | set at step 4 | Todo |
-| 7 | Inside the block | provisional `transformers/inside-the-block.md` | set at step 4 | Todo |
+| 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; likely two PRs) | provisional `transformers/attention.md` | set at step 4 | Todo |
+| 6 | Residual & norm | provisional `transformers/residual-and-norm.md` | set at step 4 | Todo |
+| 7 | Feed-forward | provisional `transformers/feed-forward.md` | set at step 4 | Todo |
 | 8 | Prediction and model families | provisional `transformers/prediction.md` | set at step 4 | Todo |
 
 A step set to `loop` at step 4 first gets a short Ready brief (the page's

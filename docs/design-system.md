@@ -129,15 +129,22 @@ Sizes: hero title `clamp(48px, 8vw, 84px)`; section title
   caption, the same on web and mobile.
 - **Background grid:** 30px grid in `grid-line`, radial mask fading to the
   edges. It runs behind the whole page, with the falling beams, on the
-  landing, Harness Engineering and Heuristics pages (the `Backdrop`
-  component). The 404 page has neither.
-- **Graphs on the grid:** the landing, Harness Engineering and Heuristics
-  graphs sit directly on the page, with no panel or band behind them, so the
+  landing, Harness Engineering, Heuristics and Transformers pages (the
+  `Backdrop` component). The 404 page has neither.
+- **Graphs on the grid:** the landing, Harness Engineering, Heuristics and
+  Transformers graphs sit directly on the page, with no panel or band behind them, so the
   grid and the beams show through. Marks that must
   hide what is behind them (a node's disc, the hub ring, a label's halo) are
   filled with the `bg` token.
 - **Topic graph:** see `docs/briefs/landing.md`; references in
   `docs/design/graph-layouts.html` (panel A) and `docs/design/graph-edges.html`.
+- **Pipeline graph (Transformers hub):** the five explainers as nodes on
+  one line from "text" to "next token", numbered 01–05, with the
+  transformer block (02–04) in a dashed frame; left to right on wide
+  screens, top to bottom below 1024px. Nodes use the topic graph's marks
+  (a complete page is live and a link; a coming-soon page is a dashed
+  ring), and the card under it works like the landing card. Source:
+  `src/components/transformers/PipelineGraph.astro`.
 - **Pixel field:** twinkling accent squares at the foot of the page.
 
 ### Transformers series navigation
@@ -159,7 +166,7 @@ Data: `src/data/transformers.ts`
     `aria-current="page"`.
   - A tooltip below the node shows its title on hover or focus, with
     " · soon" for a coming-soon page; the current page has none. The
-    accessible name is the number and title ("03 Many heads, coming
+    accessible name is the number and title ("03 Residual & norm, coming
     soon").
 - **Pager:** at the end of the content, two 40px round chevron buttons
   (`border-strong` outline, accent on hover) to the previous and next
@@ -219,9 +226,11 @@ state with no movement.
 | Graph glide | layout computed off-screen; each node eases out (cubic) from the centre to its place over 1.6s, 260ms stagger, while fading, growing (0.3→1) and sharpening (blur 8→0px) | Topic graph entrance; hub graphs (Harness Engineering, Heuristics) use 1.6s with a 160ms stagger |
 | Graph breathing | tiny sinusoidal drift per node (≤ ~2px), heavily damped | Topic graph and hub graphs at rest (loop) |
 | Hub spark | jagged accent arc sweeping ~half a lap round the hub in 0.7s, every 2.5–5s, after the entrance | Topic graph hub and hub graphs' hub (loop) |
+| Pipeline entrance | nodes fade up (y 12→0px, 0.9s ease-out) left to right, 160ms stagger; then the line draws in (1.1s ease-in-out) and the block's frame fades in | Transformers hub |
+| Token pulse | a 4px accent dot with a glow runs the line from "text" to "next token" in 2.6s (ease-in-out), passing under each node, every 2.5–5s after the entrance | Transformers hub (loop) |
 | Page fade | the old page fades out in place (300ms ease-in), then the new one fades in (500ms ease-out, after a 150ms delay); no movement; the header stays put; cross-document View Transitions, so unsupported browsers (Firefox) just navigate | Every navigation |
 | Sticky header | backdrop blur 10px with a gradient mask | Always |
 
 Entrances trigger once, when an element scrolls into view. Nothing loops
-except the falling beams, the pixel field, and the topic and hub graphs'
-breathing and hub spark.
+except the falling beams, the pixel field, the topic and hub graphs'
+breathing and hub spark, and the pipeline graph's token pulse.

@@ -1,0 +1,47 @@
+---
+// The Transformers hub (docs/roadmap/phase-005.md, step 2): hero, the PDF,
+// the pipeline of the five explainers. No GitHub section until the topic
+// has a companion project.
+import Backdrop from '@/components/Backdrop.astro';
+import PipelineGraph from '@/components/transformers/PipelineGraph.astro';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const title = 'mb-4 text-[clamp(32px,4.5vw,44px)]';
+---
+
+<Base title={topic.title} description={topic.blurb}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-16" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {topic.title}{' '}
+      <span class="text-text-2 mt-3 block text-[clamp(24px,3.5vw,36px)]">
+        {topic.subtitle}
+      </span>
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">
+      {topic.blurb}
+    </p>
+  </section>
+
+  <section id="pdf" class="py-8" aria-labelledby="pdf-title">
+    <h2 id="pdf-title" class="sr-only">
+      The Guide as a PDF
+    </h2>
+    <a
+      href={topic.pdf}
+      download
+      class="bg-accent text-accent-ink inline-block rounded-[4px] px-5 py-3 font-mono text-xs tracking-[0.1em] uppercase"
+    >
+      Download the guide (PDF)
+    </a>
+  </section>
+
+  <section id="graph" class="py-16" aria-labelledby="graph-title">
+    <h2 id="graph-title" class={`${title} mb-10`}>
+      The Pipeline
+    </h2>
+    <PipelineGraph />
+  </section>
+</Base>
