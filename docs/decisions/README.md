@@ -65,3 +65,4 @@ See [`TEMPLATE.md`](TEMPLATE.md).
 | [0027](0027-per-topic-source-folders.md) | Group topic-specific source in per-topic folders | Accepted |
 | [0028](0028-gate-path-check-every-iteration.md) | Stop a loop run when any iteration changes a gate path | Accepted |
 | [0029](0029-path-alias.md) | Import from `src/` through a `@/` path alias | Accepted |
+| [0030](0030-transformer-sub-pages.md) | Nest the Transformers explainers under the hub's URL | Accepted |
