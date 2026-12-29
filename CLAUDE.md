@@ -47,8 +47,9 @@ question may already be answered.
 
 ## Working style
 
-1. **One question at a time.** Ask one question, discuss it until it is
-   resolved, then wait for `<<go>>` before the next.
+1. **One proposal per step.** Put every open point of a step in one
+   message, each with its options and a recommendation, so Javier can mark
+   it up in one pass. Don't send a list of unrelated questions.
 2. **One step at a time** (gated mode). Explain what you are about to do
    and **why**, propose it, then wait for `<<go>>` before implementing.
 3. When there is a choice, present the options and **recommend one**.
@@ -86,10 +87,11 @@ starts autonomous mode.
 
 **Gated (default)**
 
-- A `<<go>>` approves only the step that was proposed. Committing and
-  deleting a branch (local or remote) are separate steps, each needing its
-  own `<<go>>`.
-- Show the exact commit message before every commit.
+- A `<<go>>` approves only the step that was proposed, through to its
+  commit on the working branch. Deleting a branch (local or remote) is a
+  separate step, needing its own `<<go>>`.
+- Report every commit with its exact message, so Javier can amend or drop
+  it before pushing.
 - Javier pushes and opens PRs with `/pr`. When a branch is ready, say so and
   stop.
 - Experiments with side effects (throwaway commits, branch juggling) run in
