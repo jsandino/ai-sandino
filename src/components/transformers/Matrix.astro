@@ -1,0 +1,61 @@
+---
+// A matrix in a Transformers explainer: its name and shape as the caption,
+// values to two decimals, optional row labels, bracket sides in its role
+// colour (docs/design-system.md, transformer roles). A stepper lights rows
+// by `[data-m="<id>"] tr[data-row="<i>"]` and reveals them with `reveal`.
+import '@/styles/transformers/explainer.css';
+
+interface Props {
+  id: string;
+  name: string;
+  rows: number[][];
+  role?: 'input' | 'transform' | 'mix' | 'output' | 'neutral';
+  /** Labels in front of each row, e.g. the token ID it belongs to. */
+  rowLabels?: string[];
+  /** Labels above each column, e.g. the formula that fills it. */
+  colLabels?: string[];
+  /** Rows a stepper reveals one by one (marked `reveal`). */
+  reveal?: boolean;
+}
+
+const {
+  id,
+  name,
+  rows,
+  role = 'neutral',
+  rowLabels,
+  colLabels,
+  reveal = false,
+} = Astro.props;
+const shape = `${rows.length} × ${rows[0].length}`;
+const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(2);
+---
+
+<div class={`tx-matrix role-${role}`} data-m={id}>
+  <table>
+    <caption>
+      <b>{name}</b>
+      {shape}
+    </caption>
+    {colLabels && (
+      <thead>
+        <tr>
+          {rowLabels && <td />}
+          {colLabels.map((c) => (
+            <th scope="col">{c}</th>
+          ))}
+        </tr>
+      </thead>
+    )}
+    <tbody>
+      {rows.map((r, i) => (
+        <tr data-row={i} class={reveal ? 'reveal' : undefined}>
+          {rowLabels && <th scope="row">{rowLabels[i]}</th>}
+          {r.map((v, c) => (
+            <td data-col={c}>{fmt(v)}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

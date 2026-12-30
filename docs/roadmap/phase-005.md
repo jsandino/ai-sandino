@@ -50,7 +50,7 @@ build and a pass or two on the running page, ending in one PR.
 |---|---|---|---|---|
 | 1 | ADR 0030 (sub-page URLs, `transformers.ts`); series navigation and role colours in `design-system.md`; this plan | — | gated | Done |
 | 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Done |
-| 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Todo |
+| 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Done |
 | 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Todo |
 | 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; likely two PRs) | provisional `transformers/attention.md` | set at step 4 | Todo |
 | 6 | Residual & norm | provisional `transformers/residual-and-norm.md` | set at step 4 | Todo |

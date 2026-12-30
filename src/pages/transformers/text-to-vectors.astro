@@ -1,0 +1,124 @@
+---
+// Explainer 01, "From text to vectors" (docs/roadmap/phase-005.md, step 3):
+// the guide's Parts I–II as six short sections, each with one visual. The
+// series navigation sits at the top and the end.
+import Backdrop from '@/components/Backdrop.astro';
+import Pager from '@/components/transformers/Pager.astro';
+import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Lookup from '@/components/transformers/text-to-vectors/Lookup.astro';
+import Order from '@/components/transformers/text-to-vectors/Order.astro';
+import Parallel from '@/components/transformers/text-to-vectors/Parallel.astro';
+import Positional from '@/components/transformers/text-to-vectors/Positional.astro';
+import Rope from '@/components/transformers/text-to-vectors/Rope.astro';
+import Tokenize from '@/components/transformers/text-to-vectors/Tokenize.astro';
+import { explainers } from '@/data/transformers';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+import '@/styles/transformers/explainer.css';
+
+const page = explainers.find((e) => e.slug === 'text-to-vectors')!;
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const lead =
+  'How a sentence becomes the matrix a transformer computes with: token IDs, then vectors, then a sense of order.';
+---
+
+<Base title={`${page.title} · Transformers`} description={lead}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-6" aria-labelledby="hero-title">
+    <SeriesNav current={page.slug} />
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {page.title}
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">{lead}</p>
+    <a
+      href={topic.pdf}
+      download
+      class="text-accent-text mt-5 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+    >
+      {page.parts} in the guide (PDF)
+    </a>
+  </section>
+
+  <section id="parallel" class="tx-section" aria-labelledby="parallel-title">
+    <span class="tx-label">01 · Why transformers</span>
+    <h2 id="parallel-title">All at once, not one by one</h2>
+    <p class="tx-text">
+      Recurrent networks read a sentence one token at a time, each step waiting
+      for the last. A transformer lets every token look at every other in a
+      single step, so training runs in parallel and distant words are as close
+      as neighbours.
+    </p>
+    <Parallel />
+  </section>
+
+  <section id="tokens" class="tx-section" aria-labelledby="tokens-title">
+    <span class="tx-label">02 · Tokenization</span>
+    <h2 id="tokens-title">Text becomes token IDs</h2>
+    <p class="tx-text">
+      A tokenizer turns the text into integers. Modern models split it into
+      subword pieces: common words stay whole, rare ones break into reusable
+      parts.
+    </p>
+    <Tokenize />
+  </section>
+
+  <section
+    id="embeddings"
+    class="tx-section"
+    aria-labelledby="embeddings-title"
+  >
+    <span class="tx-label">03 · Embeddings</span>
+    <h2 id="embeddings-title">IDs become vectors</h2>
+    <p class="tx-text">
+      An ID says nothing about meaning. Each one picks a row of a learned
+      embedding matrix, and training moves the rows so that tokens used in
+      similar ways end up close together.
+    </p>
+    <Lookup />
+    <p class="tx-note">
+      In Llama 2 7B, E is about 32,000 × 4,096: some{' '}
+      <strong>131 million</strong> parameters, roughly 2% of the model.
+    </p>
+  </section>
+
+  <section id="order" class="tx-section" aria-labelledby="order-title">
+    <span class="tx-label">04 · Order</span>
+    <h2 id="order-title">Why order needs a signal</h2>
+    <p class="tx-text">
+      Attention on its own treats its input as a set: shuffle the rows and the
+      outputs shuffle the same way. Without a position signal, “dog bites man”
+      and “man bites dog” look alike.
+    </p>
+    <p class="tx-text">
+      The next two sections show the two common fixes: add a fixed pattern to
+      the embeddings once, at the input, or turn the query and key inside every
+      attention layer.
+    </p>
+    <Order />
+  </section>
+
+  <section id="position" class="tx-section" aria-labelledby="position-title">
+    <span class="tx-label">05 · Positional encoding</span>
+    <h2 id="position-title">Adding position with waves</h2>
+    <p class="tx-text">
+      The original transformer adds a fixed pattern to the embeddings: for each
+      position, sines and cosines at frequencies from fast to very slow. Every
+      position gets its own fingerprint.
+    </p>
+    <Positional />
+  </section>
+
+  <section id="rope" class="tx-section" aria-labelledby="rope-title">
+    <span class="tx-label">06 · Rotary embeddings</span>
+    <h2 id="rope-title">RoPE: only the distance counts</h2>
+    <p class="tx-text">
+      Most recent open models use RoPE instead. Nothing is added to the input:
+      in every attention layer, the query and key are turned by an angle that
+      grows with their position, with nothing to learn. Their score depends only
+      on how far apart they are.
+    </p>
+    <Rope />
+  </section>
+
+  <Pager current={page.slug} />
+</Base>

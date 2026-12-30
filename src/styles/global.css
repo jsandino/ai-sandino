@@ -36,6 +36,11 @@
   --color-constraints: #8b80ff;
   --color-capabilities: #10b981;
   --color-feedback: #f65b66;
+  /* Transformer diagram roles (docs/design-system.md, transformer roles). */
+  --color-role-input: #38bdf8;
+  --color-role-transform: #8b80ff;
+  --color-role-mix: #f59e0b;
+  --color-role-output: #10b981;
   --color-transparent: transparent;
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
@@ -64,6 +69,10 @@
   --color-constraints: #5b4fe5;
   --color-capabilities: #059669;
   --color-feedback: #e5484d;
+  --color-role-input: #0284c7;
+  --color-role-transform: #5b4fe5;
+  --color-role-mix: #d97706;
+  --color-role-output: #059669;
   color-scheme: light;
 }
 

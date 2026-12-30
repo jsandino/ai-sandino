@@ -1,0 +1,110 @@
+---
+// End of a Transformers explainer: arrows to the previous and next complete
+// pages (src/lib/transformers/series.ts). An arrow with nowhere to go is
+// dimmed and not a link. Reference: docs/design/transformers/series-nav.html.
+import { pager } from '@/lib/transformers/series';
+
+interface Props {
+  current: string;
+}
+const { prev, next } = pager(Astro.props.current);
+const arrows = [
+  { dir: 'prev', word: 'Previous', to: prev, d: 'M15 18l-6-6 6-6' },
+  { dir: 'next', word: 'Next', to: next, d: 'M9 6l6 6-6 6' },
+];
+---
+
+<nav class="pager" aria-label="Previous and next page">
+  {arrows.map((a) => {
+    const icon = (
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d={a.d} />
+      </svg>
+    );
+    return a.to ? (
+      <a
+        class="arrow"
+        href={a.to.href}
+        aria-label={`${a.word}: ${a.to.title}`}
+        data-tip={a.to.title}
+        data-dir={a.dir}
+      >
+        {icon}
+      </a>
+    ) : (
+      <span class="arrow off" aria-hidden="true" data-dir={a.dir}>
+        {icon}
+      </span>
+    );
+  })}
+</nav>
+
+<style>
+  .pager {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 64px 0 32px;
+  }
+  .arrow {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    display: grid;
+    place-items: center;
+    color: var(--color-text-2);
+    text-decoration: none;
+    transition:
+      color 0.25s,
+      border-color 0.25s;
+  }
+  a.arrow:hover,
+  a.arrow:focus-visible {
+    color: var(--color-accent-text);
+    border-color: var(--color-accent-line);
+    outline: none;
+  }
+  .arrow.off {
+    opacity: 0.3;
+  }
+  /* Tooltip: the page's title, above the arrow, on hover or focus. */
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrow,
+    [data-tip]::after {
+      transition: none;
+    }
+  }
+</style>

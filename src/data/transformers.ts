@@ -19,7 +19,7 @@ export const explainers: Explainer[] = [
     parts: 'Parts I–II',
     summary:
       'Text is split into tokens, each token becomes a vector, and every vector gets a sense of its position.',
-    status: 'coming-soon',
+    status: 'complete',
   },
   {
     slug: 'attention',
