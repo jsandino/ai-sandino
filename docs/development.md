@@ -185,7 +185,8 @@ HTML reports are in `.lighthouseci/` locally, or in the artifact on CI.
 
 **End-to-end tests:** run `make browsers` once locally (and again after
 Playwright is upgraded), then `make build && make test-e2e`. Locally,
-Playwright reuses a preview server already running on port 4321. The axe
+Playwright reuses a preview server already running on port 4322 (not
+4321, so a running `make dev` is never mistaken for it). The axe
 check fails on any WCAG 2.2 AA violation and lists each rule id, node and
 help URL.
 
@@ -380,8 +381,7 @@ newest (`KEEP_RUNS` in `loop.sh`).
 **Reviewing a loop PR.** The bot's PRs come from its fork, so Cloudflare
 builds them no preview. `make review PR=<n>` (`scripts/review.sh`) checks
 the PR out with `gh pr checkout`, runs `make ci` and `make build`, and
-serves `dist/` at `http://localhost:4321` with `astro preview`, as the
-end-to-end tests do. **Press Enter** to stop it: it switches you back to the
+serves `dist/` at `http://localhost:4321` with `astro preview`. **Press Enter** to stop it: it switches you back to the
 branch you started on, deletes the PR's local branch if the review created
 it (a branch you already had stays), and runs `make ci`. (Ctrl-C would also
 interrupt `make`, cutting that restore short, so it only stops the server
