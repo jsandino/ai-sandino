@@ -1,0 +1,72 @@
+---
+// §12: QKᵀ, every query against every key. The stepper fills row 0 one
+// score at a time, then the other rows.
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { KT, Q, S } from '@/lib/transformers/attention';
+
+const cell = (r: number, c: number) =>
+  `[data-m="S"] tr[data-row="${r}"] td[data-col="${c}"]`;
+const row = (r: number) => `[data-m="S"] tr[data-row="${r}"] td`;
+const qs = ['q0', 'q1', 'q2'];
+const ks = ['k0', 'k1', 'k2'];
+const steps = [
+  {
+    caption: 'Query 0 · key 0 = 0.39.',
+    lit: [
+      '[data-m="Q"] tr[data-row="0"]',
+      '[data-m="KT"] td[data-col="0"]',
+      cell(0, 0),
+    ],
+    show: [cell(0, 0)],
+  },
+  {
+    caption:
+      'Against keys 1 and 2: 0.53 and 0.42, so query 0 matches key 1 best.',
+    lit: ['[data-m="Q"] tr[data-row="0"]', row(0)],
+    show: [cell(0, 1), cell(0, 2)],
+  },
+  {
+    caption: 'The other rows fill the same way.',
+    lit: [row(1), row(2)],
+    show: [row(1), row(2)],
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Scoring every query against every key" steps={steps}>
+    <div class="eq">
+      <Matrix id="Q" name="Q" rows={Q} role="transform" rowLabels={qs} />
+      <span class="op" aria-hidden="true">
+        ·
+      </span>
+      <Matrix id="KT" name="Kᵀ" rows={KT} role="transform" colLabels={ks} />
+      <span class="op" aria-hidden="true">
+        =
+      </span>
+      <Matrix
+        id="S"
+        name="QKᵀ"
+        rows={S}
+        role="mix"
+        rowLabels={qs}
+        colLabels={ks}
+      />
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--color-text-2);
+  }
+</style>

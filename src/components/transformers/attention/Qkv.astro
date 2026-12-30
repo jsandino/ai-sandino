@@ -1,0 +1,127 @@
+---
+// §10: the lookup metaphor. Two tokens of "fluffy creature", each with the
+// vectors the guide describes in words: creature's query asks for an
+// adjective, fluffy's key says it is one, so fluffy's value flows into
+// creature. Static: the claim is the match, not a process.
+import '@/styles/transformers/explainer.css';
+
+const tokens = [
+  {
+    word: 'fluffy',
+    rows: [
+      { role: 'query', text: '—', cls: 'muted' },
+      { role: 'key', text: 'I am an adjective', cls: 'match' },
+      { role: 'value', text: 'fluffy-ness', cls: 'given' },
+    ],
+  },
+  {
+    word: 'creature',
+    rows: [
+      {
+        role: 'query',
+        text: 'Are there any adjectives in front of me?',
+        cls: 'match',
+      },
+      { role: 'key', text: 'I am a noun', cls: '' },
+      { role: 'value', text: 'I am a creature', cls: '' },
+    ],
+  },
+];
+---
+
+<figure class="tx-visual qkv">
+  <div class="cards">
+    {tokens.map((t) => (
+      <div class="card">
+        <span class="chip word">{t.word}</span>
+        <dl>
+          {t.rows.map((r) => (
+            <div class={`row ${r.cls}`}>
+              <dt>{r.role}</dt>
+              <dd>{r.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </div>
+  <figcaption class="tx-caption">
+    “creature” asks for adjectives; “fluffy” advertises one, so its value flows
+    into “creature”.
+  </figcaption>
+</figure>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .word {
+    align-self: flex-start;
+    color: var(--color-text);
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 4.5em 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-2);
+  }
+  dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 14px;
+  }
+  /* Inside a tint, text-2 drops below 4.5:1, so labels go full strength. */
+  .match dt,
+  .given dt {
+    color: var(--color-text);
+  }
+  .muted dd {
+    color: var(--color-text-2);
+  }
+  /* The query and key that match: the score's colour. */
+  .match {
+    border-color: var(--color-role-mix);
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+  }
+  /* The value that flows into "creature". */
+  .given {
+    border-color: var(--color-role-transform);
+    background: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-transparent)
+    );
+  }
+  .tx-caption {
+    min-height: 0;
+  }
+  @media (max-width: 639.98px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

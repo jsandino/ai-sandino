@@ -1,0 +1,71 @@
+---
+// §11: Q = X · W_Q, row by row, with the guide's numbers; then K and V,
+// which the guide gives rather than projects (V one-hot).
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { K, Q, V, WQ, X } from '@/lib/transformers/attention';
+
+const qRow = (r: number) => `[data-m="Q"] tr[data-row="${r}"]`;
+const steps = [
+  {
+    caption: 'X is page 01’s matrix: one row per token.',
+    lit: ['[data-m="X"] tr'],
+  },
+  {
+    caption:
+      'Row 0 of X times each column of W_Q gives row 0 of Q: 0.50, 0.40, 0.30.',
+    lit: ['[data-m="X"] tr[data-row="0"]', '[data-m="WQ"] tr', qRow(0)],
+    show: [qRow(0)],
+  },
+  {
+    caption: 'Rows 1 and 2 follow the same way.',
+    lit: [qRow(1), qRow(2)],
+    show: [qRow(1), qRow(2)],
+  },
+  {
+    caption:
+      'K and V come from their own matrices; here they are given, with V one-hot so the result is easy to read.',
+    lit: ['[data-m="K"] tr', '[data-m="V"] tr'],
+    show: ['.kv'],
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Computing Q from X" steps={steps}>
+    <div class="eq">
+      <Matrix id="X" name="X" rows={X} role="input" />
+      <span class="op" aria-hidden="true">
+        ·
+      </span>
+      <Matrix id="WQ" name="W_Q" rows={WQ} role="transform" />
+      <span class="op" aria-hidden="true">
+        =
+      </span>
+      <Matrix id="Q" name="Q" rows={Q} role="transform" reveal />
+      <div class="kv reveal">
+        <Matrix id="K" name="K" rows={K} role="transform" />
+        <Matrix id="V" name="V" rows={V} role="transform" />
+      </div>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .kv {
+    display: flex;
+    gap: 16px;
+    margin-left: 20px;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--color-text-2);
+  }
+</style>
