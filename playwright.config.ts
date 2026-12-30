@@ -5,7 +5,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = !!process.env.CI;
-const PORT = 4321;
+// Not 4321: that is `make dev`'s port, and locally Playwright reuses any
+// server already on its port, so the tests would run against the dev server.
+const PORT = 4322;
 
 export default defineConfig({
   testDir: 'tests/e2e',
