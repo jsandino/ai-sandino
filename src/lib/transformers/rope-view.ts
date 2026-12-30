@@ -45,8 +45,5 @@ export function ropeFrame(turnQ: number, turnK: number) {
   };
 }
 
-/** The unturned q and k, drawn dashed. */
-export const originals = [
-  { name: 'q', tip: tip(q), label: tip(q, LABEL) },
-  { name: 'k', tip: tip(k), label: tip(k, LABEL) },
-];
+/** The tips of the unturned q and k, drawn dashed. */
+export const originals = [tip(q), tip(k)];
