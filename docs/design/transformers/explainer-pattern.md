@@ -35,6 +35,7 @@ shared components are in [`design-system.md`](../../design-system.md).
   can light by row or column.
 - **Stepper:** ‹ n / N › with a caption; each step lights and reveals.
 - **Toggle:** for two or three views of the *same* thing.
+- **Weight bars:** a row of attention weights, 0 to 1.
 - **Action button:** the round `tx-steps` button with a visible label that
   matches its accessible name (Play, Rotate, then Reset).
 
@@ -60,7 +61,8 @@ shared components are in [`design-system.md`](../../design-system.md).
 
 ## Accessibility and layout
 
-- Readable text inside a panel uses `text-2` or stronger.
+- Readable text inside a panel uses `text-2` or stronger, and full
+  `text` on a tinted (lit) background, where `text-2` falls below 4.5:1.
 - With reduced motion, animations jump to their end state.
 - At 360px nothing scrolls sideways. Side-by-side comparisons stay side by
   side on a phone (smaller, with secondary text dropped), so they can still

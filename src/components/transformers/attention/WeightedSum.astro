@@ -1,0 +1,58 @@
+---
+// §15: the output is A · V. With the guide's one-hot V it equals A, so the
+// output rows show who attended to whom.
+import Matrix from '@/components/transformers/Matrix.astro';
+import '@/styles/transformers/explainer.css';
+import { A, AV, V } from '@/lib/transformers/attention';
+
+const qs = ['q0', 'q1', 'q2'];
+---
+
+<figure class="tx-visual">
+  <div class="eq">
+    <Matrix id="A" name="A" rows={A} role="mix" rowLabels={qs} decimals={3} />
+    <span class="op" aria-hidden="true">
+      ·
+    </span>
+    <Matrix
+      id="V"
+      name="V"
+      rows={V}
+      role="transform"
+      rowLabels={['v0', 'v1', 'v2']}
+    />
+    <span class="op" aria-hidden="true">
+      =
+    </span>
+    <Matrix
+      id="AV"
+      name="output"
+      rows={AV}
+      role="output"
+      rowLabels={qs}
+      decimals={3}
+    />
+  </div>
+  <figcaption class="tx-caption">
+    V is one-hot, so each output row equals its row of weights: you can read off
+    who attended to whom. In a real model V holds learned vectors, and the
+    output mixes them.
+  </figcaption>
+</figure>
+
+<style>
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--color-text-2);
+  }
+  .tx-caption {
+    min-height: 0;
+  }
+</style>

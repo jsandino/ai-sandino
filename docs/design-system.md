@@ -149,17 +149,21 @@ Sizes: hero title `clamp(48px, 8vw, 84px)`; section title
   (`01 · Tokenization`), a title, two or three sentences, and one visual
   in a `surface` panel. Shared parts, in `src/components/transformers/`:
   - **Matrix:** a table captioned with its name and shape (`X 3 × 4`),
-    values to two decimals, optional row and column labels, bracket sides
-    in its role colour (neutral matrices use `text-2`). A lit row or cell
-    gets a 22% tint of the role colour.
+    values to two decimals (more where the guide prints more), optional
+    row and column labels, bracket sides in its role colour (neutral
+    matrices use `text-2`). A lit row or cell gets a 22% tint of the role
+    colour.
   - **Stepper:** wraps a visual with ‹ n / N › controls and a caption in a
     polite live region. Each step lights some elements (this step only)
     and reveals others (from then on). Without JavaScript the visual shows
     its final state.
   - **Toggle:** a segmented control of two or three `aria-pressed`
     buttons, the pressed one filled with the accent.
+  - **Weight bars:** a row of attention weights as horizontal bars in
+    `role-mix`, each with its key's label and its value as text.
   Readable text inside a panel uses `text-2` or stronger: `text-3` fails
-  contrast on `surface`.
+  contrast on `surface`. On a tinted (lit) background use `text`: `text-2`
+  falls below 4.5:1 there.
 - **Pixel field:** twinkling accent squares at the foot of the page.
 
 ### Transformers series navigation

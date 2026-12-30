@@ -1,9 +1,9 @@
 ---
 // A matrix in a Transformers explainer: its name and shape as the caption,
-// values to two decimals, optional row and column labels, bracket sides in
-// its role colour (docs/design-system.md, transformer roles). A stepper
-// lights rows by `[data-m="<id>"] tr[data-row="<i>"]`, cells by
-// `td[data-col="<j>"]`, and reveals rows marked `reveal`.
+// values to two decimals (or `decimals`), optional row and column labels,
+// bracket sides in its role colour (docs/design-system.md, transformer
+// roles). A stepper lights rows by `[data-m="<id>"] tr[data-row="<i>"]`,
+// cells by `td[data-col="<j>"]`, and reveals rows marked `reveal`.
 import '@/styles/transformers/explainer.css';
 
 interface Props {
@@ -17,6 +17,8 @@ interface Props {
   colLabels?: string[];
   /** Rows a stepper reveals one by one (marked `reveal`). */
   reveal?: boolean;
+  /** Decimals shown; 2 unless the source prints more (attention weights). */
+  decimals?: number;
 }
 
 const {
@@ -27,9 +29,10 @@ const {
   rowLabels,
   colLabels,
   reveal = false,
+  decimals = 2,
 } = Astro.props;
 const shape = `${rows.length} × ${rows[0].length}`;
-const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(2);
+const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(decimals);
 ---
 
 <div class={`tx-matrix role-${role}`} data-m={id}>

@@ -1,0 +1,134 @@
+// "Attention" (docs/briefs/transformers/attention.md), checked against the
+// built site: the sections, the steppers, the scaling toggle, the page's
+// coming-soon state and accessibility. PR A covers sections 01–06.
+
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const URL = '/transformers/attention';
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(URL);
+});
+
+/** Click a section's Next button until its stepper reaches the last step. */
+async function stepToEnd(page: import('@playwright/test').Page, id: string) {
+  const section = page.locator(`#${id}`);
+  const next = section.getByRole('button', { name: 'Next step' });
+  while (await next.isEnabled()) await next.click();
+  return section;
+}
+
+test('the hero has the strip with 02 current, the title and the PDF', async ({
+  page,
+}) => {
+  const strip = page.getByRole('navigation', { name: 'Transformers series' });
+  await expect(strip.locator('[aria-current="page"]')).toHaveAttribute(
+    'aria-label',
+    '02 Attention',
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Attention');
+  await expect(
+    page.getByRole('link', { name: 'Parts III–V in the guide (PDF)' }),
+  ).toHaveAttribute('href', '/transformers.pdf');
+});
+
+test('sections 01–06 appear in order', async ({ page }) => {
+  const ids = await page
+    .locator('main > section')
+    .evaluateAll((s) => s.map((e) => e.id));
+  expect(ids).toEqual([
+    'hero',
+    'qkv',
+    'projections',
+    'scores',
+    'scaling',
+    'softmax',
+    'weighted-sum',
+  ]);
+});
+
+test('the projection stepper ends with Q, K and V shown', async ({ page }) => {
+  const section = page.locator('#projections');
+  await expect(section.locator('[data-count]')).toHaveText('1 / 4');
+  await expect(section.locator('[data-m="Q"] tr').first()).toHaveClass(
+    /pending/,
+  );
+  await stepToEnd(page, 'projections');
+  await expect(section.locator('[data-count]')).toHaveText('4 / 4');
+  await expect(section.locator('.pending')).toHaveCount(0);
+  await expect(section.locator('[data-m="Q"] tr').nth(1)).toContainText('0.90');
+});
+
+test('the score stepper fills QKᵀ cell by cell, then row by row', async ({
+  page,
+}) => {
+  const section = page.locator('#scores');
+  const cells = section.locator('[data-m="S"] tbody td');
+  await expect(cells.nth(0)).not.toHaveClass(/pending/);
+  await expect(cells.nth(1)).toHaveClass(/pending/);
+  await stepToEnd(page, 'scores');
+  await expect(section.locator('[data-m="S"] td.pending')).toHaveCount(0);
+  await expect(section.locator('[data-m="S"] tbody tr').nth(1)).toContainText(
+    '0.81',
+  );
+});
+
+test('the scaling toggle switches between spread and collapsed weights', async ({
+  page,
+}) => {
+  const section = page.locator('#scaling');
+  const bars = section.locator('.view:visible .tx-bars .value');
+  await expect(bars).toHaveText(['0.25', '0.68', '0.07']);
+  await section.getByRole('button', { name: 'not divided' }).click();
+  await expect(bars).toHaveText(['0.00', '1.00', '0.00']);
+  await section.getByRole('button', { name: 'divided by √d_k' }).click();
+  await expect(bars).toHaveText(['0.25', '0.68', '0.07']);
+});
+
+test('the softmax stepper ends on row 0’s weights', async ({ page }) => {
+  const section = await stepToEnd(page, 'softmax');
+  await expect(section.locator('[data-count]')).toHaveText('3 / 3');
+  await expect(section.locator('.tx-bars .value')).toHaveText([
+    '0.322',
+    '0.350',
+    '0.328',
+  ]);
+});
+
+test('the output equals A', async ({ page }) => {
+  const section = page.locator('#weighted-sum');
+  await expect(section.locator('[data-m="AV"] tr').first()).toContainText(
+    '0.322',
+  );
+});
+
+test('while coming soon, the hub and page 01 do not link it', async ({
+  page,
+}) => {
+  await page.goto('/transformers');
+  await expect(page.locator(`a[href="${URL}"]`)).toHaveCount(0);
+  await page.goto('/transformers/text-to-vectors');
+  await expect(page.locator(`a[href="${URL}"]`)).toHaveCount(0);
+});
+
+test('at 360px the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(URL);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test('the page has no accessibility violations', async ({ page }, testInfo) => {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  await testInfo.attach('axe-results', {
+    body: JSON.stringify(results, null, 2),
+    contentType: 'application/json',
+  });
+  expect(results.violations).toEqual([]);
+});

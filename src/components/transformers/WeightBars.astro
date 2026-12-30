@@ -1,0 +1,72 @@
+---
+// A row of attention weights drawn as bars (docs/design-system.md,
+// Transformers explainers): one bar per key, its length the weight (0–1),
+// its value printed beside it, in the mix role colour. The values are text,
+// so a screen reader reads them as a list.
+import '@/styles/transformers/explainer.css';
+
+interface Props {
+  values: number[];
+  labels: string[];
+  decimals?: number;
+  /** Extra attributes for a stepper or toggle to address the bars. */
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { values, labels, decimals = 3, ...rest } = Astro.props;
+const fmt = (v: number) => v.toFixed(decimals);
+---
+
+<ul class="tx-bars" {...rest}>
+  {values.map((v, i) => (
+    <li>
+      <span class="label">{labels[i]}</span>
+      <span class="track" aria-hidden="true">
+        <span class="fill" style={`width: ${(v * 100).toFixed(1)}%`} />
+      </span>
+      <span class="value">{fmt(v)}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tx-bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 4.5em minmax(80px, 240px) 3.5em;
+    align-items: center;
+    gap: 12px;
+  }
+  .label {
+    color: var(--color-text-2);
+  }
+  .track {
+    height: 10px;
+    border-radius: 5px;
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 12%,
+      var(--color-transparent)
+    );
+    overflow: hidden;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    background: var(--color-role-mix);
+  }
+  .value {
+    text-align: right;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

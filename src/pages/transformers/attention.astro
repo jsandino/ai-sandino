@@ -1,0 +1,129 @@
+---
+// Explainer 02, "Attention" (docs/briefs/transformers/attention.md): the
+// guide's Parts III–V. Sections 01–06 follow one attention head from X to
+// its output; 07–08 (many heads, the causal mask) come in a second PR. The
+// series navigation sits at the top and the end.
+import Backdrop from '@/components/Backdrop.astro';
+import Pager from '@/components/transformers/Pager.astro';
+import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Projections from '@/components/transformers/attention/Projections.astro';
+import Qkv from '@/components/transformers/attention/Qkv.astro';
+import Scaling from '@/components/transformers/attention/Scaling.astro';
+import Scores from '@/components/transformers/attention/Scores.astro';
+import Softmax from '@/components/transformers/attention/Softmax.astro';
+import WeightedSum from '@/components/transformers/attention/WeightedSum.astro';
+import { explainers } from '@/data/transformers';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+import '@/styles/transformers/explainer.css';
+
+const page = explainers.find((e) => e.slug === 'attention')!;
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const lead =
+  'How each token gathers what it needs from the others: queries, keys and values, many heads at once, and a mask that hides the future.';
+---
+
+<Base title={`${page.title} · Transformers`} description={lead}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-6" aria-labelledby="hero-title">
+    <SeriesNav current={page.slug} />
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {page.title}
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">{lead}</p>
+    <a
+      href={topic.pdf}
+      download
+      class="text-accent-text mt-5 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+    >
+      {page.parts} in the guide (PDF)
+    </a>
+  </section>
+
+  <section id="qkv" class="tx-section" aria-labelledby="qkv-title">
+    <span class="tx-label">01 · Queries, keys and values</span>
+    <h2 id="qkv-title">Ask, advertise, offer</h2>
+    <p class="tx-text">
+      Attention lets each token pull in information from the others. Every token
+      makes three vectors: a query (what it is looking for), a key (what it
+      offers for matching) and a value (what it hands over when matched).
+    </p>
+    <Qkv />
+  </section>
+
+  <section
+    id="projections"
+    class="tx-section"
+    aria-labelledby="projections-title"
+  >
+    <span class="tx-label">02 · Projections</span>
+    <h2 id="projections-title">Three views of the same X</h2>
+    <p class="tx-text">
+      Q, K and V are not three inputs. Each comes from the same X through its
+      own learned matrix: Q = X·W_Q, K = X·W_K, V = X·W_V.
+    </p>
+    <Projections />
+    <p class="tx-note">
+      Position is left out to keep the numbers small. With RoPE, Q and K would
+      also be turned by position (page 01, section 06).
+    </p>
+  </section>
+
+  <section id="scores" class="tx-section" aria-labelledby="scores-title">
+    <span class="tx-label">03 · Scores</span>
+    <h2 id="scores-title">Every query against every key</h2>
+    <p class="tx-text">
+      Each query is compared with every key by a dot product. The result has one
+      row per query: the larger a score, the better that key matches.
+    </p>
+    <Scores />
+    <p class="tx-note">
+      n × n scores: doubling the length of the text quadruples this work.
+    </p>
+  </section>
+
+  <section id="scaling" class="tx-section" aria-labelledby="scaling-title">
+    <span class="tx-label">04 · Scaling</span>
+    <h2 id="scaling-title">Keeping scores in range</h2>
+    <p class="tx-text">
+      Dot products of longer vectors spread wider: about √d_k, which is 8 when
+      d_k = 64. Softmax turns large scores into all-or-nothing weights, so every
+      score is divided by √d_k first.
+    </p>
+    <Scaling />
+    <p class="tx-note">
+      In the worked example d_k = 3, so every score is divided by √3 ≈ 1.73:
+      0.39 becomes 0.225.
+    </p>
+  </section>
+
+  <section id="softmax" class="tx-section" aria-labelledby="softmax-title">
+    <span class="tx-label">05 · Softmax</span>
+    <h2 id="softmax-title">From scores to weights</h2>
+    <p class="tx-text">
+      Softmax turns each row of scores into weights that are positive and sum to
+      1: how much attention a query gives each token.
+    </p>
+    <Softmax />
+    <p class="tx-note">
+      The weights are nearly even because the example is tiny. Trained models
+      often put most of the weight on a few tokens.
+    </p>
+  </section>
+
+  <section
+    id="weighted-sum"
+    class="tx-section"
+    aria-labelledby="weighted-sum-title"
+  >
+    <span class="tx-label">06 · Weighted sum</span>
+    <h2 id="weighted-sum-title">Mixing the values</h2>
+    <p class="tx-text">
+      Each output row is a mix of all the value rows, in the proportions of its
+      weights. This is where information moves between tokens.
+    </p>
+    <WeightedSum />
+  </section>
+
+  <Pager current={page.slug} />
+</Base>

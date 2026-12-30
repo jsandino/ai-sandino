@@ -70,7 +70,9 @@ All user-facing text. Captions are stepper steps in order.
 |---|---|---|
 | Lead | How each token gathers what it needs from the others: queries, keys and values, many heads at once, and a mask that hides the future. | §10, §17, §22 |
 | PDF link | Parts III–V in the guide (PDF) | `transformers.ts` |
+| Section labels | 01 · Queries, keys and values · 02 · Projections · 03 · Scores · 04 · Scaling · 05 · Softmax · 06 · Weighted sum · 07 · Multi-head attention · 08 · Causal mask | placeholder OK |
 | 01 text | Attention lets each token pull in information from the others. Every token makes three vectors: a query (what it is looking for), a key (what it offers for matching) and a value (what it hands over when matched). | §10 |
+| 01 cards | fluffy: query —, key “I am an adjective”, value “fluffy-ness”. creature: query “Are there any adjectives in front of me?”, key “I am a noun”, value “I am a creature”. | §10–11 |
 | 01 caption | “creature” asks for adjectives; “fluffy” advertises one, so its value flows into “creature”. | §10 |
 | 02 text | Q, K and V are not three inputs. Each comes from the same X through its own learned matrix: Q = X·W_Q, K = X·W_K, V = X·W_V. | §11 |
 | 02 captions | 1. X is page 01's matrix: one row per token. 2. Row 0 of X times each column of W_Q gives row 0 of Q: 0.50, 0.40, 0.30. 3. Rows 1 and 2 follow the same way. 4. K and V come from their own matrices; here they are given, with V one-hot so the result is easy to read. | §11 |
