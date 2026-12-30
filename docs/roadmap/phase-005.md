@@ -53,7 +53,7 @@ build and a pass or two on the running page, ending in one PR.
 | 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Done |
 | 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Done |
 | 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Done |
-| 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; likely two PRs) | `transformers/attention.md`, first commit | gated | Todo |
+| 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; two PRs) | [attention](../briefs/transformers/attention.md) | gated | Todo |
 | 6 | Residual & norm | `transformers/residual-and-norm.md`, first commit | gated | Todo |
 | 7 | Feed-forward | `transformers/feed-forward.md`, first commit | gated | Todo |
 | 8 | Prediction and model families | `transformers/prediction.md`, first commit | gated | Todo |
