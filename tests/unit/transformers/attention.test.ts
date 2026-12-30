@@ -12,8 +12,9 @@ import {
   Q,
   S,
   SCALED,
-  UNSCALED_FACTOR,
+  SQRT_DK,
   illustrativeWeights,
+  scalingTable,
   softmax,
 } from '@/lib/transformers/attention';
 
@@ -60,8 +61,25 @@ test('softmax rows sum to 1', () => {
   expect(w.reduce((s, v) => s + v, 0)).toBeCloseTo(1, 12);
 });
 
-test('§13, illustrative: scaled scores spread, unscaled ones collapse', () => {
-  expect(UNSCALED_FACTOR).toBe(8);
-  expect(illustrativeWeights(1)).toEqual([0.25, 0.68, 0.07]);
-  expect(illustrativeWeights(UNSCALED_FACTOR)).toEqual([0, 1, 0]);
+test('§13, illustrative: raw scores collapse, divided by √64 they spread', () => {
+  expect(SQRT_DK).toBe(8);
+  expect(illustrativeWeights(1)).toEqual([0, 1, 0]);
+  expect(illustrativeWeights(SQRT_DK)).toEqual([0.25, 0.68, 0.07]);
+});
+
+test('§13 tables: score → e^score → e^score ÷ sum, in both cases', () => {
+  const raw = scalingTable(1);
+  expect(raw.rows.map((r) => [r.score, r.exp, r.weightText])).toEqual([
+    ['4.00', '54.60', '0.0003'],
+    ['12.00', '162,755', '0.9997'],
+    ['−6.40', '0.0017', '< 0.0001'],
+  ]);
+  expect(raw.sum).toBe('162,809');
+  const divided = scalingTable(SQRT_DK);
+  expect(divided.rows.map((r) => [r.score, r.exp, r.weightText])).toEqual([
+    ['0.50', '1.65', '0.25'],
+    ['1.50', '4.48', '0.68'],
+    ['−0.80', '0.45', '0.07'],
+  ]);
+  expect(divided.sum).toBe('6.58');
 });

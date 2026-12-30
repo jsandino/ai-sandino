@@ -19,6 +19,8 @@ interface Props {
   reveal?: boolean;
   /** Decimals shown; 2 unless the source prints more (attention weights). */
   decimals?: number;
+  /** Rows lit from the start, to tie them to a nearby visual. */
+  litRows?: number[];
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   colLabels,
   reveal = false,
   decimals = 2,
+  litRows = [],
 } = Astro.props;
 const shape = `${rows.length} × ${rows[0].length}`;
 const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(decimals);
@@ -53,7 +56,14 @@ const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(decimals);
     )}
     <tbody>
       {rows.map((r, i) => (
-        <tr data-row={i} class={reveal ? 'reveal' : undefined}>
+        <tr
+          data-row={i}
+          class={
+            [reveal && 'reveal', litRows.includes(i) && 'lit']
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+        >
           {rowLabels && <th scope="row">{rowLabels[i]}</th>}
           {r.map((v, c) => (
             <td data-col={c}>{fmt(v)}</td>

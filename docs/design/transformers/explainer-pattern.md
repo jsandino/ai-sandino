@@ -35,7 +35,7 @@ shared components are in [`design-system.md`](../../design-system.md).
   can light by row or column.
 - **Stepper:** ‹ n / N › with a caption; each step lights and reveals.
 - **Toggle:** for two or three views of the *same* thing.
-- **Weight bars:** a row of attention weights, 0 to 1.
+- **Softmax table:** softmax for one query, with one row worked in full.
 - **Action button:** the round `tx-steps` button with a visible label that
   matches its accessible name (Play, Rotate, then Reset).
 
@@ -48,6 +48,10 @@ shared components are in [`design-system.md`](../../design-system.md).
   opens on column 0, which is PE's first column in the stepper above.
 - **To show two cases give the same result, show them together.** Side by
   side, animated at once, beats a toggle between them (RoPE's two pairs).
+- **Show the arithmetic, not just results.** When a number comes from
+  others, work one row through in full (section 04's and 05's row k0), and
+  compute in the direction the model does: divide raw scores by √d_k
+  rather than scale small ones up.
 - **Show live values while something moves,** so the reader watches the
   invariant hold rather than taking it on trust.
 - **Never label a state an animation is only passing through:** a vector

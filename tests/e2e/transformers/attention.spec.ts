@@ -76,30 +76,51 @@ test('the score stepper fills QKᵀ cell by cell, then row by row', async ({
   );
 });
 
-test('the scaling toggle switches between spread and collapsed weights', async ({
+test('scaling shows both cases side by side, collapsed and spread', async ({
   page,
 }) => {
-  const section = page.locator('#scaling');
-  const bars = section.locator('.view:visible .tx-bars .value');
-  await expect(bars).toHaveText(['0.25', '0.68', '0.07']);
-  await section.getByRole('button', { name: 'not divided' }).click();
-  await expect(bars).toHaveText(['0.00', '1.00', '0.00']);
-  await section.getByRole('button', { name: 'divided by √d_k' }).click();
-  await expect(bars).toHaveText(['0.25', '0.68', '0.07']);
+  const panels = page.locator('#scaling .panel');
+  await expect(panels).toHaveCount(2);
+  await expect(panels.nth(0).locator('tbody .value')).toHaveText([
+    '0.0003',
+    '0.9997',
+    '< 0.0001',
+  ]);
+  await expect(panels.nth(1).locator('tbody .value')).toHaveText([
+    '0.25',
+    '0.68',
+    '0.07',
+  ]);
+  await expect(panels.nth(1).locator('.steps dd').first()).toHaveText(
+    '4.00 ÷ 8 = 0.50',
+  );
 });
 
-test('the softmax stepper ends on row 0’s weights', async ({ page }) => {
+test('the softmax stepper reveals e^score, then the weights', async ({
+  page,
+}) => {
+  const first = page.locator('#softmax');
+  await expect(first.locator('tbody .c-weight').first()).toHaveClass(/pending/);
   const section = await stepToEnd(page, 'softmax');
+  await expect(section.locator('.pending')).toHaveCount(0);
+  await expect(section.locator('.l-weight dd')).toHaveText(
+    '1.253 ÷ 3.885 = 0.322',
+  );
   await expect(section.locator('[data-count]')).toHaveText('3 / 3');
-  await expect(section.locator('.tx-bars .value')).toHaveText([
+  await expect(section.locator('tbody .value')).toHaveText([
     '0.322',
     '0.350',
     '0.328',
   ]);
 });
 
-test('the output equals A', async ({ page }) => {
+test('the output equals A, whose row 0 is section 05’s result', async ({
+  page,
+}) => {
   const section = page.locator('#weighted-sum');
+  const a0 = section.locator('[data-m="A"] tbody tr').first();
+  await expect(a0).toHaveClass(/lit/);
+  await expect(a0).toContainText('0.322');
   await expect(section.locator('[data-m="AV"] tr').first()).toContainText(
     '0.322',
   );

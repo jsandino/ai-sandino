@@ -1,6 +1,7 @@
 ---
-// §15: the output is A · V. With the guide's one-hot V it equals A, so the
-// output rows show who attended to whom.
+// §15: the output is A · V. A is every query's attention weights (row 0 is
+// section 05's result, lit to tie the two together). With the guide's
+// one-hot V the output equals A, so its rows show who attended to whom.
 import Matrix from '@/components/transformers/Matrix.astro';
 import '@/styles/transformers/explainer.css';
 import { A, AV, V } from '@/lib/transformers/attention';
@@ -9,8 +10,21 @@ const qs = ['q0', 'q1', 'q2'];
 ---
 
 <figure class="tx-visual">
+  <p class="how">
+    A holds every query’s weights: row 0 is section 05’s result, and rows 1 and
+    2 come from the same steps on the other rows of QKᵀ.
+  </p>
   <div class="eq">
-    <Matrix id="A" name="A" rows={A} role="mix" rowLabels={qs} decimals={3} />
+    <Matrix
+      id="A"
+      name="A"
+      rows={A}
+      role="mix"
+      rowLabels={qs}
+      colLabels={['k0', 'k1', 'k2']}
+      decimals={3}
+      litRows={[0]}
+    />
     <span class="op" aria-hidden="true">
       ·
     </span>
@@ -51,6 +65,11 @@ const qs = ['q0', 'q1', 'q2'];
     font-family: var(--font-mono);
     font-size: 20px;
     color: var(--color-text-2);
+  }
+  .how {
+    margin: 0 0 20px;
+    color: var(--color-text-2);
+    font-size: 15px;
   }
   .tx-caption {
     min-height: 0;

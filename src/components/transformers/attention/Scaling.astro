@@ -1,108 +1,127 @@
 ---
-// §13: why scores are divided by √d_k. The guide's own example is too small
-// to show softmax saturating, so this uses illustrative scores (approved in
-// docs/briefs/transformers/attention.md): scaled, 0.5, 1.5, −0.8; unscaled
-// at d_k = 64, eight times larger. A toggle switches the two.
-import WeightBars from '@/components/transformers/WeightBars.astro';
+// §13: why scores are divided by √d_k, as two panels side by side. The
+// guide's own example is too small to show softmax saturating, so this uses
+// illustrative scores (approved in docs/briefs/transformers/attention.md):
+// one query's raw dot products with three keys at d_k = 64 (4, 12, −6.4).
+// Left, they go into softmax as they are; right, divided by √64 = 8 first.
+// Each panel shows the arithmetic as a table, then works row k0 through in
+// full: score → e^score → the sum → e^score ÷ the sum.
+import SoftmaxTable from '@/components/transformers/SoftmaxTable.astro';
 import '@/styles/transformers/explainer.css';
 import {
-  ILLUSTRATIVE,
-  UNSCALED_FACTOR,
-  illustrativeWeights,
+  RAW_SCORES,
+  SQRT_DK,
+  scalingTable,
+  sign,
 } from '@/lib/transformers/attention';
 
-const fmt = (v: number) => (v < 0 ? `−${(-v).toFixed(2)}` : v.toFixed(2));
-const views = [
-  {
-    name: 'divided by √d_k',
-    factor: 1,
-    caption:
-      'Divided: every key keeps some weight, and the model can learn from all of them.',
-  },
+const raw0 = sign(RAW_SCORES[0]);
+
+const panels = [
   {
     name: 'not divided',
-    factor: UNSCALED_FACTOR,
+    note: 'the raw dot products, at d_k = 64',
+    divisor: 1,
+    table: scalingTable(1),
     caption:
       'Not divided: one key takes everything, leaving the model almost nothing to learn from the rest.',
   },
-].map((v) => ({
-  ...v,
-  scores: ILLUSTRATIVE.map((s) => fmt(s * v.factor)),
-  weights: illustrativeWeights(v.factor),
-}));
-const keys = ['key 0', 'key 1', 'key 2'];
+  {
+    name: 'divided by √d_k',
+    note: `the same scores ÷ ${SQRT_DK} (√64 = ${SQRT_DK})`,
+    divisor: SQRT_DK,
+    table: scalingTable(SQRT_DK),
+    caption:
+      'Divided: every key keeps some weight, and the model can learn from all of them.',
+  },
+];
 ---
 
-<div class="tx-visual scaling" data-scaling>
-  <div class="tx-toggle" role="group" aria-label="Scores">
-    {views.map((v, i) => (
-      <button
-        type="button"
-        aria-pressed={i === 0 ? 'true' : 'false'}
-        data-i={i}
-      >
-        {v.name}
-      </button>
+<div class="tx-visual scaling">
+  <p class="label">Illustrative scores, not the guide’s example</p>
+  <p class="how">
+    One query scored against three keys, with d_k = 64. Each weight is{' '}
+    <span class="nowrap">
+      e<sup>score</sup>
+    </span>{' '}
+    divided by the sum of all three: softmax, step by step in section 05.
+  </p>
+  <div class="panels">
+    {panels.map((p) => (
+      <figure class="panel">
+        <h3>{p.name}</h3>
+        <p class="note">{p.note}</p>
+        <SoftmaxTable
+          rows={p.table.rows}
+          sum={p.table.sum}
+          weightSum="1"
+          scoreLine={
+            p.divisor === 1
+              ? raw0
+              : `${raw0} ÷ ${p.divisor} = ${p.table.rows[0].score}`
+          }
+        />
+        <figcaption class="tx-caption">{p.caption}</figcaption>
+      </figure>
     ))}
   </div>
-  <p class="label">Illustrative scores, not the guide’s example</p>
-  {views.map((v, i) => (
-    <div class="view" data-view={i} hidden={i !== 0}>
-      <p class="scores">
-        <span class="name">scores</span>
-        {v.scores.map((s) => (
-          <span class="score">{s}</span>
-        ))}
-      </p>
-      <WeightBars values={v.weights} labels={keys} decimals={2} />
-      <p class="tx-caption">{v.caption}</p>
-    </div>
-  ))}
 </div>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-scaling]').forEach((root) => {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-i]')];
-    const views = [...root.querySelectorAll<HTMLElement>('[data-view]')];
-    buttons.forEach((b) =>
-      b.addEventListener('click', () => {
-        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        views.forEach((v) => (v.hidden = v.dataset.view !== b.dataset.i));
-      }),
-    );
-  });
-</script>
 
 <style>
   .label {
-    margin: 0 0 16px;
+    margin: 0 0 8px;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-2);
   }
-  .scores {
-    margin: 0 0 14px;
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
+  .nowrap {
+    white-space: nowrap;
   }
-  .name {
-    width: 4.5em;
-    font-size: 12px;
+  .how {
+    margin: 0 0 24px;
     color: var(--color-text-2);
+    font-size: 15px;
   }
-  .score {
-    min-width: 3.5em;
-    text-align: right;
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  /* A rule between the panels, so the two tables never read as one. */
+  .panel + .panel {
+    border-left: 1px solid var(--color-border);
+    padding-left: 28px;
+  }
+  .panel {
+    margin: 0;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
     color: var(--color-text);
+  }
+  .note {
+    margin: 4px 0 14px;
+    font-size: 13px;
+    color: var(--color-text-2);
   }
   .tx-caption {
     min-height: 0;
     margin-top: 16px;
+  }
+  @media (max-width: 767.98px) {
+    .panels {
+      grid-template-columns: 1fr;
+    }
+    .panel + .panel {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--color-border);
+      padding-top: 24px;
+    }
   }
 </style>
