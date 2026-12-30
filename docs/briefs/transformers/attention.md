@@ -1,0 +1,138 @@
+# Brief — Attention explainer (`/transformers/attention`)
+
+- **Status:** Ready
+- **Roadmap:** [phase 005](../../roadmap/phase-005.md), step 5 (gated)
+- **Source:** the guide's Parts III–V
+  (`src/content/transformers/04-part-3-scaled-dot-product-attention.md`,
+  `05-part-4-multi-head-attention.md`, `06-part-5-causal-masking.md`);
+  the [pattern note](../../design/transformers/explainer-pattern.md);
+  [ADR 0030](../../decisions/0030-transformer-sub-pages.md)
+
+## Purpose
+
+The second explainer: how each token gathers what it needs from the
+others. One attention head from X to its output (Part III), then many
+heads at once and the causal mask (Parts IV–V). It follows the pattern
+note, and picks up where page 01 ends: the worked example starts from
+page 01's X.
+
+## Two PRs
+
+- **PR A:** this brief (first commit), the page and sections 01–06. The
+  page is built but stays `coming-soon` in `src/data/transformers.ts`, so
+  nothing links to it.
+- **PR B:** sections 07–08; marks the page `complete`, which links it from
+  the hub, the strip and page 01's pager.
+
+## Sections (in order)
+
+Every number is the guide's worked example (n = 3, d_model = 4, d_k = 3),
+except section 04's, which are illustrative and approved by Javier.
+
+| # | id | Section | Visual: its claim | Numbers | Guide |
+|---|---|---|---|---|---|
+| 01 | `qkv` | Ask, advertise, offer | Each token makes a query, a key and a value; "creature" asks for adjectives, "fluffy" answers, and fluffy's value flows into creature. | — | §10 |
+| 02 | `projections` | Three views of the same X | Q, K and V all come from X through their own matrices. A stepper computes Q = X·W_Q row by row; K and V are given. | X, W_Q, Q, K, V | §11 |
+| 03 | `scores` | Every query against every key | QKᵀ holds every query–key score in an n × n matrix. A stepper fills row 0, then the rest. | QKᵀ | §12 |
+| 04 | `scaling` | Keeping scores in range | Unscaled scores at d_k = 64 make softmax all-or-nothing; divided by √d_k they stay spread. A toggle switches the two. | illustrative | §13 |
+| 05 | `softmax` | From scores to weights | Softmax turns a row of scores into weights that sum to 1. A stepper: scores, exponentials, divide by the sum. | scaled row 0, A | §14 |
+| 06 | `weighted-sum` | Mixing the values | Each output row mixes the value rows in the proportions of its weights; with one-hot V the output equals A. | A, V, AV | §15 |
+| 07 | `heads` | Several patterns at once | Q's columns split into heads that score only their own columns; the outputs are joined and mixed by W_O. Notes: heads' roles, the weight count, GQA. | the 2-head Q | §17–21 |
+| 08 | `mask` | No peeking ahead | The mask hides the future; softmax shares each row's weight over what is left. A stepper on the example's scores. | scaled scores, masked A | §22–23 |
+
+Left out: self- vs cross-attention (§24, belongs to the Prediction page
+with Part X), the parameter table (§20, one line in 07 instead),
+FlashAttention (§23).
+
+### The numbers
+
+From the guide (checked against it by a unit test):
+
+- X (page 01's), W_Q = [[1,0,0],[0,1,0],[0,0,1],[1,0,1]],
+  Q = [[0.50,0.40,0.30],[0.90,0.20,0.60],[0.80,0.10,0.50]]
+- K = [[0.40,0.10,0.50],[0.70,0.30,0.20],[0.20,0.50,0.40]], V = I₃
+- QKᵀ = [[0.39,0.53,0.42],[0.68,0.81,0.52],[0.58,0.69,0.41]]
+- QKᵀ/√3 = [[0.225,0.306,0.242],[0.393,0.468,0.300],[0.335,0.398,0.237]]
+- row 0: exponentials 1.253, 1.358, 1.274; sum 3.885
+- A = AV = [[0.322,0.350,0.328],[0.334,0.361,0.305],[0.336,0.359,0.305]]
+- masked A = [[1.000,0,0],[0.481,0.519,0],[0.336,0.359,0.305]]
+- 2-head Q = [[0.50,0.40 | 0.30,0.10],[0.90,0.20 | 0.60,0.70],[0.80,0.10 | 0.50,0.20]]
+
+Illustrative (section 04, approved by Javier; the ×8 is the guide's
+spread at d_k = 64): scaled scores 0.5, 1.5, −0.8 give weights 0.25,
+0.68, 0.07; unscaled, 4, 12, −6.4 give 0.00, 1.00, 0.00.
+
+## Copy
+
+All user-facing text. Captions are stepper steps in order.
+
+| Where | Text | Source |
+|---|---|---|
+| Lead | How each token gathers what it needs from the others: queries, keys and values, many heads at once, and a mask that hides the future. | §10, §17, §22 |
+| PDF link | Parts III–V in the guide (PDF) | `transformers.ts` |
+| 01 text | Attention lets each token pull in information from the others. Every token makes three vectors: a query (what it is looking for), a key (what it offers for matching) and a value (what it hands over when matched). | §10 |
+| 01 caption | “creature” asks for adjectives; “fluffy” advertises one, so its value flows into “creature”. | §10 |
+| 02 text | Q, K and V are not three inputs. Each comes from the same X through its own learned matrix: Q = X·W_Q, K = X·W_K, V = X·W_V. | §11 |
+| 02 captions | 1. X is page 01's matrix: one row per token. 2. Row 0 of X times each column of W_Q gives row 0 of Q: 0.50, 0.40, 0.30. 3. Rows 1 and 2 follow the same way. 4. K and V come from their own matrices; here they are given, with V one-hot so the result is easy to read. | §11 |
+| 02 note | Position is left out to keep the numbers small. With RoPE, Q and K would also be turned by position (page 01, section 06). | §11; page 01 |
+| 03 text | Each query is compared with every key by a dot product. The result has one row per query: the larger a score, the better that key matches. | §12 |
+| 03 captions | 1. Query 0 · key 0 = 0.39. 2. Against keys 1 and 2: 0.53 and 0.42, so query 0 matches key 1 best. 3. The other rows fill the same way. | §12 |
+| 03 note | n × n scores: doubling the length of the text quadruples this work. | §12 |
+| 04 text | Dot products of longer vectors spread wider: about √d_k, which is 8 when d_k = 64. Softmax turns large scores into all-or-nothing weights, so every score is divided by √d_k first. | §13 |
+| 04 label | Illustrative scores, not the guide's example | Javier |
+| 04 toggle | divided by √d_k · not divided | — |
+| 04 captions | Divided: every key keeps some weight, and the model can learn from all of them. Not divided: one key takes everything, leaving the model almost nothing to learn from the rest. | §13 |
+| 04 note | In the worked example d_k = 3, so every score is divided by √3 ≈ 1.73: 0.39 becomes 0.225. | §13 |
+| 05 text | Softmax turns each row of scores into weights that are positive and sum to 1: how much attention a query gives each token. | §14 |
+| 05 captions | 1. Row 0's scaled scores: 0.225, 0.306, 0.242. 2. Their exponentials: 1.253, 1.358, 1.274, which sum to 3.885. 3. Each divided by the sum: 0.322, 0.350, 0.328. | §14 |
+| 05 note | The weights are nearly even because the example is tiny. Trained models often put most of the weight on a few tokens. | §14 |
+| 06 text | Each output row is a mix of all the value rows, in the proportions of its weights. This is where information moves between tokens. | §15 |
+| 06 caption | V is one-hot, so each output row equals its row of weights: you can read off who attended to whom. In a real model V holds learned vectors, and the output mixes them. | §15 |
+| 07 text | One head gives each token one way of attending. Several heads run side by side, each with its own projections, so one can follow the previous word while another tracks the subject. Their outputs are joined and mixed by W_O. | §17, §19 |
+| 07 captions | 1. One projection makes the queries of every head at once: here 4 columns for 2 heads. 2. Columns 1–2 are head 1's queries, columns 3–4 head 2's. Each head scores only its own columns. 3. Each head outputs 3 × 2; side by side they make 3 × 4, which W_O mixes into one result. | §18–19 |
+| 07 notes | Studies of trained models find heads that attend to the previous token, and induction heads that complete repeated patterns. · Each layer's attention has 4 · d_model² weights: W_Q, W_K, W_V and W_O. · Many recent models share keys and values across groups of heads (grouped-query attention). It shrinks the memory kept for each token while generating: for Llama 2 70B at 4,096 tokens, 1.25 GiB instead of 10 GiB. | §17, §20, §21 |
+| 08 text | A model that predicts the next token must not see it. The causal mask lets each token attend only to itself and earlier tokens: future scores are set to −∞ before softmax, so their weights become 0. | §22–23 |
+| 08 captions | 1. The example's scaled scores. 2. The mask sets every score above the diagonal to −∞. 3. Softmax again: row 1 goes from 0.334, 0.361, 0.305 to 0.481, 0.519, 0. Its weight on the future is shared over the rest, in the same proportions. 4. Row 0 sees only itself (1.000); row 2 sees everything, so it doesn't change. | §23 |
+
+Labels, aria-labels and matrix captions (`Q 3 × 3`) follow page 01's
+style and may be worded while building (placeholder OK).
+
+## Acceptance criteria
+
+PR A:
+
+- [ ] The page's numbers live in `src/lib/transformers/attention.ts` and
+      match the guide's, as listed above, to the decimals shown.
+      → check: `make test-unit`
+- [ ] Sections 01–06 appear in order with the ids above, after the hero
+      (back link, strip with 02 current, title, lead, PDF link).
+      → check: `make test-e2e`
+- [ ] Each stepper starts at step 1 and its last step shows the full
+      result: Q (02), QKᵀ (03), row 0's weights (05).
+      → check: `make test-e2e`
+- [ ] Section 04's toggle switches the weights between 0.25, 0.68, 0.07
+      and 0.00, 1.00, 0.00. → check: `make test-e2e`
+- [ ] The page stays `coming-soon`, so the hub doesn't link it.
+      → check: `make test-unit`, `make test-e2e`
+- [ ] No sideways scroll at 360px; no axe violations.
+      → check: `make test-e2e`
+- [ ] Every page still meets the Lighthouse thresholds.
+      → check: `make build && make lighthouse`
+
+PR B:
+
+- [ ] Sections 07–08 follow 06 with the ids above.
+      → check: `make test-e2e`
+- [ ] The mask stepper ends on the masked weights; row 1 reads 0.481,
+      0.519, 0. → check: `make test-e2e`
+- [ ] The page is `complete`: the hub and the strip link it, and page
+      01's pager points to it. → check: `make test-unit`, `make test-e2e`
+- [ ] No sideways scroll at 360px; no axe violations; Lighthouse passes.
+      → check: `make test-e2e`, `make build && make lighthouse`
+
+## Human review
+
+- How each visual looks and moves: the creature–fluffy graphic (01), the
+  weight bars (04, 05, 08) and the column split into heads (07). Settled
+  on the running page, per the pattern note.
+- The copy above, as it reads on the page.
