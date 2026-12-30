@@ -1,8 +1,9 @@
 ---
 // A matrix in a Transformers explainer: its name and shape as the caption,
-// values to two decimals, optional row labels, bracket sides in its role
-// colour (docs/design-system.md, transformer roles). A stepper lights rows
-// by `[data-m="<id>"] tr[data-row="<i>"]` and reveals them with `reveal`.
+// values to two decimals, optional row and column labels, bracket sides in
+// its role colour (docs/design-system.md, transformer roles). A stepper
+// lights rows by `[data-m="<id>"] tr[data-row="<i>"]`, cells by
+// `td[data-col="<j>"]`, and reveals rows marked `reveal`.
 import '@/styles/transformers/explainer.css';
 
 interface Props {

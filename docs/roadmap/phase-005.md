@@ -14,9 +14,10 @@ animated, and short text. The site is a summary of the guide, not a copy.
 The first two pages are built interactively (gated), iterating on the real
 page rather than on a written spec, because their look and their shared
 components can't be pinned down well in prose. They set the pattern. A
-checkpoint then records it in a short pattern note, and decides, on
-evidence, whether the remaining explainers are built by `make loop` runs
-or interactively too.
+checkpoint then records it in a
+[pattern note](../design/transformers/explainer-pattern.md) and decides, on
+evidence, how the remaining explainers are built: interactively too, each
+PR starting with the page's brief.
 
 ## Decided
 
@@ -51,15 +52,15 @@ build and a pass or two on the running page, ending in one PR.
 | 1 | ADR 0030 (sub-page URLs, `transformers.ts`); series navigation and role colours in `design-system.md`; this plan | — | gated | Done |
 | 2 | Hub: pipeline diagram with the five explainers as nodes (coming soon), PDF button, `src/data/transformers.ts`; the topic goes `live` with its full blurb | — | gated | Done |
 | 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Done |
-| 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Todo |
-| 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; likely two PRs) | provisional `transformers/attention.md` | set at step 4 | Todo |
-| 6 | Residual & norm | provisional `transformers/residual-and-norm.md` | set at step 4 | Todo |
-| 7 | Feed-forward | provisional `transformers/feed-forward.md` | set at step 4 | Todo |
-| 8 | Prediction and model families | provisional `transformers/prediction.md` | set at step 4 | Todo |
+| 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Done |
+| 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; likely two PRs) | `transformers/attention.md`, first commit | gated | Todo |
+| 6 | Residual & norm | `transformers/residual-and-norm.md`, first commit | gated | Todo |
+| 7 | Feed-forward | `transformers/feed-forward.md`, first commit | gated | Todo |
+| 8 | Prediction and model families | `transformers/prediction.md`, first commit | gated | Todo |
 
-A step set to `loop` at step 4 first gets a short Ready brief (the page's
-content, citing the guide, and "follow the pattern note"), written as its
-own gated step before the run.
+Steps 5–8 are gated (decided at step 4): in step 3 the content held up,
+while nearly all review went into how the visuals explain, which a loop
+can't settle from a brief.
 
 ## Exit criterion
 
