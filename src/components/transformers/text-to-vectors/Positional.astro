@@ -1,0 +1,185 @@
+---
+// §7: the sinusoidal encoding. A stepper adds PE to X row by row, with the
+// guide's d_model = 4 numbers; below it, a column picker for a 64-column PE
+// that draws the picked column as a wave over positions 0–99
+// (src/scripts/transformers/pe-wave.ts).
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { PE, X, Xin, ids } from '@/lib/transformers/text-to-vectors';
+
+const add = (r: number) => ({
+  lit: [
+    `[data-m="X0"] tr[data-row="${r}"]`,
+    `[data-m="PE"] tr[data-row="${r}"]`,
+    `[data-m="Xin"] tr[data-row="${r}"]`,
+  ],
+  show: [`[data-m="Xin"] tr[data-row="${r}"]`],
+});
+const steps = [
+  {
+    caption:
+      'PE has one row per position, made of sines and cosines. It depends only on the position, never on the token.',
+    lit: ['[data-m="PE"] tr'],
+  },
+  {
+    ...add(0),
+    caption: 'Row 0 of PE is added to whatever token sits at position 0.',
+  },
+  { ...add(1), caption: 'Row 1 goes to position 1.' },
+  {
+    ...add(2),
+    caption: 'Row 2 goes to position 2.',
+  },
+  {
+    caption:
+      'Read PE down its columns: in three positions, columns 1–2 swing across their range (0.00 → 0.91, 1.00 → −0.42), while columns 3–4 move by at most 0.02.',
+    lit: [0, 1].map((c) => `[data-m="PE"] td[data-col="${c}"]`),
+  },
+];
+const positions = ['pos 0', 'pos 1', 'pos 2'];
+---
+
+<div class="tx-visual">
+  <Stepper label="Adding the positional encoding to X" steps={steps}>
+    <div class="sum">
+      <Matrix
+        id="X0"
+        name="X"
+        rows={X}
+        role="input"
+        rowLabels={ids.map(String)}
+      />
+      <span class="op" aria-hidden="true">
+        +
+      </span>
+      <Matrix
+        id="PE"
+        name="PE"
+        rows={PE}
+        rowLabels={positions}
+        colLabels={['sin(p)', 'cos(p)', 'sin(p/100)', 'cos(p/100)']}
+      />
+      <span class="op eq" aria-hidden="true">
+        =
+      </span>
+      <Matrix id="Xin" name="X_input" rows={Xin} role="input" reveal />
+    </div>
+  </Stepper>
+</div>
+
+<figure class="tx-visual columns" data-columns>
+  <figcaption>
+    <p>
+      A real PE has many more columns. Pick one and follow it across the
+      positions: it is a wave. The first columns are fast waves; later ones slow
+      down, until a column barely changes across 100 positions. Each dot is one
+      number in that column, its value at one position; the curve just joins
+      them.
+    </p>
+    <label class="slider">
+      <span>Column</span>
+      <input type="range" min="0" max="63" step="1" value="0" data-col />
+    </label>
+    <p class="formula" aria-live="polite" data-formula></p>
+  </figcaption>
+  <svg class="wave-plot" viewBox="0 0 600 140" data-plot aria-hidden="true">
+    <line class="zero" x1="10" x2="590" y1="52" y2="52"></line>
+    <path class="wave" data-wave d=""></path>
+    <g data-dots></g>
+    <text class="axis" x="590" y="137">
+      position →
+    </text>
+    {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99].map((p) => (
+      <text class="tick" x={10 + (580 * p) / 99} y="118">
+        {p}
+      </text>
+    ))}
+  </svg>
+</figure>
+
+<script>
+  import { mountPeWave } from '@/scripts/transformers/pe-wave';
+  document.querySelectorAll<HTMLElement>('[data-columns]').forEach(mountPeWave);
+</script>
+
+<style>
+  .sum {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    color: var(--color-role-mix);
+  }
+  .op.eq {
+    color: var(--color-text-3);
+  }
+  .columns {
+    margin: 24px 0 0;
+  }
+  .wave-plot {
+    margin-top: 8px;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .wave-plot .zero {
+    stroke: var(--color-border);
+  }
+  .wave-plot .wave {
+    fill: none;
+    stroke: var(--color-role-input);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .wave-plot.cos .wave {
+    stroke-dasharray: 5 4;
+  }
+  .wave-plot :global(.dot) {
+    fill: var(--color-role-input);
+  }
+  .wave-plot.cos :global(.dot) {
+    fill: var(--color-surface);
+    stroke: var(--color-role-input);
+    stroke-width: 1.2;
+  }
+  .wave-plot .axis {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--color-text-2);
+    text-anchor: end;
+  }
+  .wave-plot .tick {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--color-text-2);
+    text-anchor: middle;
+  }
+  figcaption {
+    color: var(--color-text-2);
+    font-size: 15px;
+  }
+  figcaption p {
+    margin: 0 0 10px;
+  }
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .slider input {
+    accent-color: var(--color-accent);
+    width: 200px;
+  }
+  .formula {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-text);
+  }
+</style>

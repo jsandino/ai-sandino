@@ -1,0 +1,123 @@
+---
+// §6: attention without a position signal treats its input as a set, so
+// "dog bites man" and "man bites dog" look the same to it. A toggle swaps
+// the sentence; the set attention sees stays put.
+import '@/styles/transformers/explainer.css';
+
+const sentences = [
+  ['dog', 'bites', 'man'],
+  ['man', 'bites', 'dog'],
+];
+const set = [...sentences[0]].sort();
+---
+
+<div class="tx-visual order" data-order>
+  <div class="tx-toggle" role="group" aria-label="Sentence">
+    {sentences.map((s, i) => (
+      <button
+        type="button"
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        data-i={i}
+      >
+        {s.join(' ')}
+      </button>
+    ))}
+  </div>
+  <div class="rows">
+    <span class="row-label">The sentence</span>
+    {sentences.map((s, i) => (
+      <p class="sentence" data-sentence={i} hidden={i !== 0}>
+        {s.map((w) => (
+          <span class="chip">{w}</span>
+        ))}
+      </p>
+    ))}
+    <span class="row-label">What attention sees, without position</span>
+    <p class="set" aria-live="polite">
+      <span class="brace" aria-hidden="true">
+        {'{'}
+      </span>
+      {set.map((w) => (
+        <span class="chip">{w}</span>
+      ))}
+      <span class="brace" aria-hidden="true">
+        {'}'}
+      </span>
+      <span class="same" data-same>
+        the same set
+      </span>
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-order]').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-sentence]')];
+    const same = root.querySelector<HTMLElement>('[data-same]')!;
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        rows.forEach((r) => (r.hidden = r.dataset.sentence !== b.dataset.i));
+        // Re-announce, and flash, that nothing changed.
+        same.textContent = '';
+        same.classList.remove('flash');
+        requestAnimationFrame(() => {
+          same.textContent = 'the same set';
+          same.classList.add('flash');
+        });
+      }),
+    );
+  });
+</script>
+
+<style>
+  .rows {
+    display: grid;
+    gap: 10px;
+  }
+  .row-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+  .sentence,
+  .set {
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sentence[hidden] {
+    display: none;
+  }
+  .brace {
+    color: var(--color-text-3);
+    font-size: 22px;
+  }
+  .same {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-role-input);
+  }
+  .flash {
+    animation: flash 0.8s ease-out;
+  }
+  @keyframes flash {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flash {
+      animation: none;
+    }
+  }
+</style>

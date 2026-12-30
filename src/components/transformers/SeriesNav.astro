@@ -1,0 +1,175 @@
+---
+// Top of a Transformers explainer: the link back to the hub, then the
+// series strip (src/lib/transformers/series.ts). Reference:
+// docs/design/transformers/series-nav.html.
+import { strip } from '@/lib/transformers/series';
+
+interface Props {
+  current: string;
+}
+const steps = strip(Astro.props.current);
+---
+
+<a
+  href="/transformers"
+  class="text-accent-text mb-6 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+>
+  ← Transformers
+</a>
+<nav aria-label="Transformers series">
+  <ol class="strip">
+    {steps.map((s) => {
+      const cls = `step ${s.complete ? 'complete' : 'soon'} ${s.current ? 'current' : ''}`;
+      const inner = (
+        <>
+          <span class="node" aria-hidden="true" />
+          <span class="num" aria-hidden="true">
+            {s.num}
+          </span>
+        </>
+      );
+      return (
+        <li>
+          {s.href ? (
+            <a class={cls} href={s.href} aria-label={s.label} data-tip={s.tip}>
+              {inner}
+            </a>
+          ) : (
+            <span
+              class={cls}
+              role="img"
+              aria-label={s.label}
+              aria-current={s.current ? 'page' : undefined}
+              data-tip={s.tip}
+              tabindex={s.current ? undefined : 0}
+            >
+              {inner}
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<style>
+  .strip {
+    list-style: none;
+    margin: 0 0 40px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    max-width: 320px;
+    position: relative;
+  }
+  .strip::before {
+    /* The line joining the nodes, centre of the first to the last. */
+    content: '';
+    position: absolute;
+    top: 11px;
+    left: 10%;
+    right: 10%;
+    height: 1.5px;
+    background: var(--color-border-strong);
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+    outline: none;
+  }
+  .node {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition: transform 0.25s;
+    /* Coming soon: the landing graph's unfinished node. */
+    background: var(--color-surface);
+    border: 1.5px dashed var(--color-text-3);
+  }
+  .step.complete .node {
+    background:
+      linear-gradient(var(--color-accent-tint), var(--color-accent-tint)),
+      var(--color-bg);
+    border: 2px solid var(--color-accent-strong);
+  }
+  .step.complete .node::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent-strong);
+  }
+  .step.current .node {
+    transform: scale(1.15);
+    box-shadow: 0 0 10px var(--color-accent);
+  }
+  a.step:hover .node,
+  a.step:focus-visible .node {
+    transform: scale(1.15);
+  }
+  .step:focus-visible .node {
+    border-width: 3px;
+    border-style: solid;
+    border-color: var(--color-accent-strong);
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--color-text-3);
+  }
+  .step.complete .num {
+    color: var(--color-accent-text);
+  }
+  .step.current .num {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  /* Tooltip: a page's title, under its node, on hover or focus only. */
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 1;
+  }
+  /* The end tooltips align to their own edge, so a long title never runs
+     past the screen (even hidden, it would widen the page). */
+  li:first-child [data-tip]::after {
+    left: 0;
+    transform: none;
+  }
+  li:last-child [data-tip]::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    [data-tip]::after {
+      transition: none;
+    }
+  }
+</style>

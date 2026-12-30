@@ -1,0 +1,103 @@
+---
+// §5: each token ID picks a row of the embedding matrix E; stacked, the
+// rows form X. The guide's numbers: V = 6, d_model = 4, IDs [2, 4, 1].
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { E, X, ids } from '@/lib/transformers/text-to-vectors';
+
+const pick = (r: number) => ({
+  lit: [
+    `[data-m="E"] tr[data-row="${ids[r]}"]`,
+    `[data-m="X"] tr[data-row="${r}"]`,
+    `.tx-id[data-r="${r}"]`,
+  ],
+  show: [`[data-m="X"] tr[data-row="${r}"]`],
+});
+const steps = [
+  {
+    caption:
+      'E holds one learned row for every token in the vocabulary: here 6 tokens, 4 numbers each.',
+  },
+  {
+    ...pick(0),
+    caption: 'ID 2 picks row 2 of E: that row is the token’s embedding.',
+  },
+  { ...pick(1), caption: 'ID 4 picks row 4.' },
+  {
+    ...pick(2),
+    caption:
+      'ID 1 picks row 1. Stacked, the rows form X: one row per token, n × d_model. This shape flows through every block.',
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Looking up embeddings for IDs 2, 4 and 1" steps={steps}>
+    <div class="lookup">
+      <Matrix
+        id="E"
+        name="E"
+        rows={E}
+        role="input"
+        rowLabels={E.map((_, i) => String(i))}
+      />
+      <span class="to" aria-hidden="true">
+        →
+      </span>
+      <div class="out">
+        <p class="ids">
+          <span class="ids-label">IDs</span>
+          {ids.map((t, r) => (
+            <span class="tx-id" data-r={r}>
+              {t}
+            </span>
+          ))}
+        </p>
+        <Matrix
+          id="X"
+          name="X"
+          rows={X}
+          role="input"
+          rowLabels={ids.map(String)}
+          reveal
+        />
+      </div>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .lookup {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .to {
+    color: var(--color-text-3);
+    font-family: var(--font-mono);
+    font-size: 20px;
+  }
+  .out {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ids {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ids-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--color-text-2);
+  }
+  @media (max-width: 639.98px) {
+    .to {
+      transform: rotate(90deg);
+    }
+  }
+</style>

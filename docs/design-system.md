@@ -78,8 +78,8 @@ page and into the PDF.
 | `role-mix` | Scores, weights, mixing (S, A, concat, the residual add) | `#f59e0b` (amber) | `#d97706` |
 | `role-output` | Output (O, W_O, Y) | `#10b981` (emerald) | `#059669` |
 
-Sky, violet and emerald reuse the harness primitives' values. The tokens go
-into `global.css` with the first page that uses them.
+Sky, violet and emerald reuse the harness primitives' values. The tokens are
+in `global.css` as `--color-role-*`.
 
 Two of these hues match the UI accent (emerald on dark, amber on light),
 so the rule is where colour goes: **role colours mark data inside a
@@ -145,6 +145,21 @@ Sizes: hero title `clamp(48px, 8vw, 84px)`; section title
   (a complete page is live and a link; a coming-soon page is a dashed
   ring), and the card under it works like the landing card. Source:
   `src/components/transformers/PipelineGraph.astro`.
+- **Transformers explainer sections:** each section is a mono label
+  (`01 · Tokenization`), a title, two or three sentences, and one visual
+  in a `surface` panel. Shared parts, in `src/components/transformers/`:
+  - **Matrix:** a table captioned with its name and shape (`X 3 × 4`),
+    values to two decimals, optional row and column labels, bracket sides
+    in its role colour (neutral matrices use `text-2`). A lit row or cell
+    gets a 22% tint of the role colour.
+  - **Stepper:** wraps a visual with ‹ n / N › controls and a caption in a
+    polite live region. Each step lights some elements (this step only)
+    and reveals others (from then on). Without JavaScript the visual shows
+    its final state.
+  - **Toggle:** a segmented control of two or three `aria-pressed`
+    buttons, the pressed one filled with the accent.
+  Readable text inside a panel uses `text-2` or stronger: `text-3` fails
+  contrast on `surface`.
 - **Pixel field:** twinkling accent squares at the foot of the page.
 
 ### Transformers series navigation

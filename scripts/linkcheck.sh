@@ -42,7 +42,21 @@ status=0
 #                      every page and passes on 0 links.
 pages="$(find dist -name '*.html' | wc -l | tr -d ' ')"
 echo "Checking links and anchors in dist/ ($pages pages) ..."
-if out="$("$BIN/linkinator" "**/*.html" --server-root dist \
+
+# A page with sub-pages is built as <slug>.html beside a <slug>/ folder
+# (/transformers and /transformers/<page>, ADR 0030). Cloudflare Pages
+# serves the file at /<slug>; linkinator's server picks the folder and
+# 404s. So check a copy of dist/ where each such page is also the folder's
+# index.html: /<slug> then resolves to the same page, as in production.
+site="$(mktemp -d)"
+trap 'rm -rf "$site"' EXIT
+cp -R dist/. "$site"
+find "$site" -name '*.html' | while read -r page; do
+  dir="${page%.html}"
+  if [[ -d "$dir" && ! -e "$dir/index.html" ]]; then cp "$page" "$dir/index.html"; fi
+done
+
+if out="$("$BIN/linkinator" "**/*.html" --server-root "$site" \
   --clean-urls --check-fragments --skip '^(?!http://127\.0\.0\.1)' \
   --verbosity error 2>&1)"; then
   linkinator_ok=1

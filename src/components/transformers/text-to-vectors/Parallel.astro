@@ -1,0 +1,177 @@
+---
+// §1: a recurrent network reads tokens one after another; a transformer
+// relates every token to every other at once. Play lights the tokens: one
+// per tick for the RNN, all together for the transformer. It plays once
+// when scrolled into view (src/scripts/transformers/parallel.ts).
+import '@/styles/transformers/explainer.css';
+
+// The guide's running example sentence (Part I, §3's bird's-eye view).
+const words = ['The', 'cat', 'sat', 'on', 'the', 'mat'];
+const x = (i: number) => 36 + i * 74;
+const RNN_Y = 64;
+const TF_Y = 214;
+const pairs = words.flatMap((_, i) =>
+  words.slice(i + 1).map((__, j) => [i, i + 1 + j] as const),
+);
+const arc = (i: number, j: number) => {
+  const mid = (x(i) + x(j)) / 2;
+  const lift = 12 + (j - i) * 9;
+  return `M${x(i)} ${TF_Y - 16} Q${mid} ${TF_Y - 16 - lift * 2} ${x(j)} ${TF_Y - 16}`;
+};
+---
+
+<div class="tx-visual parallel" data-parallel>
+  <svg
+    class="diagram"
+    viewBox="0 0 440 270"
+    role="img"
+    aria-label="Six tokens, 'The cat sat on the mat'. A recurrent network links each token only to the next and reads them in six steps; a transformer links every token to every other and reads them in one step."
+  >
+    <text class="row-label" x="8" y="20">
+      Recurrent: one token at a time
+    </text>
+    {words.slice(1).map((_, i) => (
+      <line
+        class="chain"
+        x1={x(i) + 16}
+        y1={RNN_Y}
+        x2={x(i + 1) - 20}
+        y2={RNN_Y}
+        marker-end="url(#par-arrow)"
+      />
+    ))}
+    {words.map((w, i) => (
+      <g class="tok rnn" data-i={i} transform={`translate(${x(i)} ${RNN_Y})`}>
+        <circle r="14" />
+        <text y="34">{w}</text>
+      </g>
+    ))}
+    <text class="steps-label rnn-steps" x="436" y="20" text-anchor="end">
+      6 steps
+    </text>
+
+    <text class="row-label" x="8" y="126">
+      Transformer: all at once
+    </text>
+    {pairs.map(([i, j]) => (
+      <path class="link" d={arc(i, j)} />
+    ))}
+    {words.map((w, i) => (
+      <g class="tok tf" data-i={i} transform={`translate(${x(i)} ${TF_Y})`}>
+        <circle r="14" />
+        <text y="34">{w}</text>
+      </g>
+    ))}
+    <text class="steps-label tf-steps" x="436" y="126" text-anchor="end">
+      1 step
+    </text>
+    <defs>
+      <marker
+        id="par-arrow"
+        viewBox="0 0 8 8"
+        refX="7"
+        refY="4"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 L8 4 L0 8 z" class="arrowhead"></path>
+      </marker>
+    </defs>
+  </svg>
+  <div class="tx-steps">
+    <button type="button" class="play" data-play aria-label="Play">
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M7 5v14l12-7z"></path>
+      </svg>
+    </button>
+    <span class="tx-count">Play</span>
+  </div>
+</div>
+
+<script>
+  import { mountParallel } from '@/scripts/transformers/parallel';
+  document
+    .querySelectorAll<HTMLElement>('[data-parallel]')
+    .forEach(mountParallel);
+</script>
+
+<style>
+  .diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .row-label,
+  .steps-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    fill: var(--color-text-2);
+  }
+  .steps-label {
+    fill: var(--color-role-input);
+    transition: opacity 0.4s;
+  }
+  .chain {
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+  .arrowhead {
+    fill: var(--color-border-strong);
+  }
+  .link {
+    fill: none;
+    stroke: var(--color-role-input);
+    stroke-width: 1;
+    opacity: 0.35;
+    transition: opacity 0.4s;
+  }
+  .tok circle {
+    fill: var(--color-bg);
+    stroke: var(--color-text-3);
+    stroke-width: 1.5;
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
+  .tok text {
+    font-size: 13px;
+    fill: var(--color-text-2);
+    text-anchor: middle;
+  }
+  .tok.lit circle {
+    fill: color-mix(
+      in srgb,
+      var(--color-role-input) 30%,
+      var(--color-transparent)
+    );
+    stroke: var(--color-role-input);
+  }
+  /* While playing, the result appears only at the end. */
+  .playing .link,
+  .playing .steps-label {
+    opacity: 0;
+  }
+  .playing .link.lit,
+  .playing .steps-label.lit {
+    opacity: 0.35;
+  }
+  .playing .steps-label.lit {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tok circle,
+    .link,
+    .steps-label {
+      transition: none;
+    }
+  }
+</style>

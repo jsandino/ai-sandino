@@ -1,0 +1,237 @@
+/* Shared by the Transformers explainers: the matrix, the stepper and the
+   section layout (docs/design-system.md, Transformers explainers). Role
+   colours come from the role tokens; a matrix sets --role. */
+
+/* A section: mono label, title, two or three sentences, one visual. */
+.tx-section {
+  padding: 56px 0;
+}
+.tx-section .tx-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-accent-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tx-section h2 {
+  margin-bottom: 14px;
+  font-size: clamp(28px, 4vw, 36px);
+}
+.tx-section .tx-text {
+  max-width: 640px;
+  margin-bottom: 28px;
+  color: var(--color-text-2);
+}
+.tx-section .tx-text + .tx-text {
+  margin-top: -16px;
+}
+.tx-visual {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  padding: 24px;
+  overflow-x: auto;
+}
+@media (max-width: 639.98px) {
+  .tx-visual {
+    padding: 16px;
+  }
+}
+.tx-note {
+  margin-top: 16px;
+  color: var(--color-text-2);
+  font-size: 14px;
+}
+.tx-note strong {
+  color: var(--color-text);
+}
+
+/* Matrix: a table with bracket sides in its role colour. */
+.tx-matrix {
+  --role: var(--color-text-2);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+.tx-matrix.role-input {
+  --role: var(--color-role-input);
+}
+.tx-matrix.role-transform {
+  --role: var(--color-role-transform);
+}
+.tx-matrix.role-mix {
+  --role: var(--color-role-mix);
+}
+.tx-matrix.role-output {
+  --role: var(--color-role-output);
+}
+.tx-matrix caption {
+  caption-side: top;
+  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.tx-matrix caption b {
+  color: var(--role);
+  font-size: 15px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.tx-matrix table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-left: 2px solid var(--role);
+  border-right: 2px solid var(--role);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tx-matrix th {
+  padding: 0 8px 0 0;
+  font-weight: 400;
+  color: var(--color-text-2);
+  font-size: 11px;
+  text-align: right;
+}
+.tx-matrix thead th {
+  padding: 0 9px 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+.tx-matrix td {
+  padding: 3px 9px;
+  text-align: right;
+  color: var(--color-text-2);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    opacity 0.3s;
+}
+.tx-matrix tr.lit td,
+.tx-matrix td.lit {
+  background: color-mix(in srgb, var(--role) 22%, var(--color-transparent));
+  color: var(--color-text);
+}
+
+/* Stepper-driven states, shared by every visual: "lit" marks what the
+   current step is about; "pending" hides what a later step reveals. */
+.tx-stepper .pending {
+  opacity: 0;
+}
+.tx-stepper .reveal {
+  transition: opacity 0.35s;
+}
+.chip.lit,
+.tx-id.lit {
+  border-color: var(--color-role-input);
+  color: var(--color-text);
+}
+
+/* Stepper controls: ‹ n / N › and the caption. */
+.tx-steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+.tx-steps button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-2);
+  background: var(--color-transparent);
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.tx-steps button:hover:not(:disabled),
+.tx-steps button:focus-visible {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent-line);
+}
+.tx-steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tx-steps .tx-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--color-text-2);
+  min-width: 3.5em;
+  text-align: center;
+}
+.tx-caption {
+  margin-top: 12px;
+  min-height: 3.2em;
+  color: var(--color-text-2);
+  font-size: 15px;
+}
+
+/* Segmented toggle (two or three options). */
+.tx-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.tx-toggle button {
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-2);
+  background: var(--color-transparent);
+  border: 0;
+  cursor: pointer;
+}
+.tx-toggle button + button {
+  border-left: 1px solid var(--color-border-strong);
+}
+.tx-toggle button[aria-pressed='true'] {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+}
+.tx-toggle button:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: -2px;
+}
+
+/* Token chips (text pieces and IDs). */
+.chip,
+.tx-id {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-text-2);
+  white-space: pre;
+  transition:
+    border-color 0.3s,
+    color 0.3s,
+    opacity 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-matrix td,
+  .tx-stepper .reveal,
+  .tx-steps button,
+  .chip,
+  .tx-id {
+    transition: none;
+  }
+}

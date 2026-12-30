@@ -1,0 +1,273 @@
+---
+// §9: RoPE turns the query and key by an angle per position; the score sees
+// only their distance. The guide's example: q = (2, 1), k = (1, 2), 90° per
+// position, at positions 1 & 2 and at positions 2 & 3. Two panels side by
+// side start from the same unturned q and k; one Rotate button turns both
+// pairs at once, each vector by its own position's angle. The pairs land in
+// different places, yet at every moment both are the same angle apart and
+// have the same score (src/scripts/transformers/rope.ts, geometry in
+// src/lib/transformers/rope-view.ts).
+import '@/styles/transformers/explainer.css';
+import { C, START, originals, ropeFrame } from '@/lib/transformers/rope-view';
+import { THETA, k, q, ropePairs } from '@/lib/transformers/text-to-vectors';
+
+const f = ropeFrame(0, 0);
+const fmt = (n: number) => (n < 0 ? `−${-n}` : String(n));
+const vec = (p: number[]) => `(${p.map(fmt).join(', ')})`;
+const deg = (d: number) => `${Math.round(d)}°`;
+const panels = ropePairs.map((p) => ({
+  m: p.m,
+  n: p.n,
+  q: vec(p.q),
+  k: vec(p.k),
+}));
+---
+
+<div
+  class="tx-visual rope"
+  data-rope
+  data-theta={THETA}
+  data-start={deg(START)}
+  data-given={JSON.stringify({ q: vec(q), k: vec(k) })}
+>
+  <div class="panels">
+    {panels.map((p) => (
+      <div class="panel" data-panel={JSON.stringify(p)}>
+        <h3>
+          positions {p.m} &amp; {p.n}
+        </h3>
+        <svg
+          viewBox="0 0 300 300"
+          role="img"
+          aria-label={`The query at position ${p.m} and the key at position ${p.n}: each is turned ${THETA} degrees per position.`}
+        >
+          <circle class="orbit" cx={C} cy={C} r={f.r} />
+          <line class="axis" x1="10" y1={C} x2="290" y2={C} />
+          <line class="axis" x1={C} y1="10" x2={C} y2="290" />
+          {originals.map((o) => (
+            <line class="orig" x1={C} y1={C} x2={o.tip.x} y2={o.tip.y} />
+          ))}
+          <path class="gap" d={f.arc} data-arc></path>
+          <text
+            class="gap-label"
+            x={f.arcLabel.x}
+            y={f.arcLabel.y + 4}
+            data-arc-label
+          >
+            {deg(f.gap)}
+          </text>
+          {(['q', 'k'] as const).map((name) => (
+            <g class={`vec ${name}`} data-vec={name}>
+              <line
+                x1={C}
+                y1={C}
+                x2={f[name].tip.x}
+                y2={f[name].tip.y}
+                marker-end="url(#rope-head)"
+              />
+              <text x={f[name].label.x} y={f[name].label.y}>
+                {name}
+              </text>
+            </g>
+          ))}
+        </svg>
+        <dl>
+          <dt data-qname>q</dt>
+          <dd>
+            <span data-qv>{vec(q)}</span>
+            <span class="note" data-qt></span>
+          </dd>
+          <dt data-kname>k</dt>
+          <dd>
+            <span data-kv>{vec(k)}</span>
+            <span class="note" data-kt></span>
+          </dd>
+          <dt class="quiet">apart</dt>
+          <dd>
+            <span data-gap>{deg(f.gap)}</span>
+            <span class="note" data-gap-sum></span>
+          </dd>
+          <dt class="quiet">score</dt>
+          <dd class="score" data-score>
+            {fmt(f.score)}
+          </dd>
+        </dl>
+      </div>
+    ))}
+  </div>
+  <svg class="defs" aria-hidden="true">
+    <defs>
+      <marker
+        id="rope-head"
+        viewBox="0 0 8 8"
+        refX="7"
+        refY="4"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L8 4 L0 8 z" fill="context-stroke"></path>
+      </marker>
+    </defs>
+  </svg>
+  <div class="tx-steps">
+    <button type="button" data-rotate aria-label="Rotate">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M20 12a8 8 0 1 1-2.34-5.66"></path>
+        <path d="M20 4v4h-4"></path>
+      </svg>
+    </button>
+    <span class="tx-count" data-rotate-label aria-hidden="true">
+      Rotate
+    </span>
+  </div>
+  <p class="tx-caption" aria-live="polite" data-rope-caption>
+    Both pairs start as the same q and k, {deg(START)} apart. Rotate turns every
+    vector by {THETA}° for each step of its position.
+  </p>
+</div>
+
+<script>
+  import { mountRope } from '@/scripts/transformers/rope';
+  document.querySelectorAll<HTMLElement>('[data-rope]').forEach(mountRope);
+</script>
+
+<style>
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .panel h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+    text-align: center;
+  }
+  .panel svg {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .orbit {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-dasharray: 3 4;
+  }
+  .axis {
+    stroke: var(--color-border);
+  }
+  .orig {
+    stroke: var(--color-text-3);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+  .gap {
+    fill: color-mix(
+      in srgb,
+      var(--color-role-mix) 18%,
+      var(--color-transparent)
+    );
+    stroke: var(--color-role-mix);
+    stroke-width: 1.5;
+  }
+  .gap-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-role-mix);
+    text-anchor: middle;
+  }
+  .vec line {
+    stroke: var(--color-role-transform);
+    stroke-width: 2.5;
+  }
+  .vec.k line {
+    opacity: 0.75;
+  }
+  .vec text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  dl {
+    margin: 12px auto 0;
+    width: fit-content;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: 4px 14px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  dt {
+    color: var(--color-role-transform);
+  }
+  dt.quiet {
+    color: var(--color-text-2);
+  }
+  dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .score {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-role-mix);
+  }
+  .note {
+    margin-left: 6px;
+    color: var(--color-text-2);
+    font-size: 12px;
+  }
+  .note:empty {
+    display: none;
+  }
+  /* On a phone the panels stay side by side, so both rotations stay in
+     view: the drawing's text grows to stay legible at half width, the
+     "turned" notes wrap under their vector, and the sum is left out. */
+  @media (max-width: 639.98px) {
+    .panels {
+      gap: 12px;
+    }
+    .panel svg text {
+      font-size: 22px;
+    }
+    dl {
+      font-size: 12px;
+      gap: 2px 8px;
+    }
+    .note {
+      display: block;
+      margin-left: 0;
+      font-size: 11px;
+    }
+    [data-gap-sum] {
+      display: none;
+    }
+    .score {
+      font-size: 20px;
+    }
+  }
+</style>

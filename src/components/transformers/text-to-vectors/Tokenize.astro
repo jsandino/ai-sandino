@@ -1,0 +1,74 @@
+---
+// §4: text → subword pieces → token IDs, the guide's "The cat sat" example.
+import Stepper from '@/components/transformers/Stepper.astro';
+import { tokens } from '@/lib/transformers/text-to-vectors';
+
+// A leading space is part of the token; show it as a middle dot.
+const shown = (t: string) => t.replace(/^ /, '·');
+const steps = [
+  {
+    caption:
+      'A sentence arrives as text. The network computes with numbers, not text.',
+    lit: ['.text'],
+  },
+  {
+    caption:
+      'The tokenizer splits it into subword pieces. The leading space belongs to the piece (shown as ·).',
+    show: ['.pieces'],
+    lit: ['.pieces .chip'],
+  },
+  {
+    caption:
+      'Each piece becomes its ID, an index into a fixed vocabulary. The tokenizer sits outside the network, which only ever sees these IDs.',
+    show: ['.ids'],
+    lit: ['.ids .tx-id'],
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Tokenizing “The cat sat”" steps={steps}>
+    <div class="flow">
+      <p class="text chip">“The cat sat”</p>
+      <span class="down" aria-hidden="true">
+        ↓
+      </span>
+      <p class="pieces reveal">
+        {tokens.map((t) => (
+          <span class="chip">{shown(t.text)}</span>
+        ))}
+      </p>
+      <span class="down" aria-hidden="true">
+        ↓
+      </span>
+      <p class="ids reveal">
+        {tokens.map((t) => (
+          <span class="tx-id">{t.id}</span>
+        ))}
+      </p>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .flow p {
+    margin: 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .text {
+    font-size: 16px;
+  }
+  .down {
+    color: var(--color-text-3);
+    font-family: var(--font-mono);
+    padding-left: 14px;
+  }
+</style>
