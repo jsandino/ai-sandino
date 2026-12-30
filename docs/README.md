@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [005 — Transformer pages](roadmap/phase-005.md)
-- **Next step:** step 4, the checkpoint: write the pattern note and set the mode of steps 5–8 (gated)
+- **Next step:** step 5, Attention: its brief, then the page (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:
@@ -93,7 +93,8 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
     in a `## Human review` section after the acceptance criteria, never in
     a criterion: the loop's checklist is copied from the criteria, and an
     agent can't tick off a human's review. Javier reviews it on the PR.
-  - Write it just in time, as its own step and PR (not inside a build PR).
+  - Write it just in time: as the first commit of a gated build's PR, or
+    as its own PR before a loop run (`make loop` reads it from `main`).
   - A topic with several briefs keeps them in a folder named after the
     topic (`briefs/transformers/`), as source code does
     ([ADR 0027](decisions/0027-per-topic-source-folders.md)).
@@ -106,8 +107,8 @@ companion guide for topic 1 is in `src/content/harness-guide/`.
     into it: the number doesn't exist until the PR is opened. `git log`
     finds the PR, and a phase's closing PR can list them (as `phase-001.md`
     does).
-  - **A phase step that builds a page links a Ready brief before it
-    starts.** If none exists, writing it comes first, as its own step.
+  - **A phase step that builds a page starts from its brief:** Ready for a
+    loop run; with no open questions for a gated build.
 - **`content/`** holds site copy that pages draw from (topic teasers and blurbs),
   so briefs can cite it rather than restate it.
 - **`design/`** holds visual references: the frozen `style-sample.html` mood
