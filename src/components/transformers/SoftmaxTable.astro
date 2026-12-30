@@ -1,0 +1,247 @@
+---
+// Softmax worked through for one query (docs/design-system.md, Transformers
+// explainers): a table of its keys (score → e^score → weight, and the sum),
+// with row k0 highlighted, then row k0 step by step underneath. An optional
+// first column shows the score before scaling. Cells and lines carry
+// classes (c-raw, c-score, c-exp, c-weight; l-score, l-exp, l-sum,
+// l-weight) so a stepper can reveal one stage at a time.
+import '@/styles/transformers/explainer.css';
+
+interface Row {
+  raw?: string;
+  score: string;
+  exp: string;
+  weight: number;
+  weightText: string;
+}
+interface Props {
+  rows: Row[];
+  sum: string;
+  /** What the weights add up to, as printed (1, or 1.000). */
+  weightSum: string;
+  /** Header of the optional first column, e.g. QKᵀ. */
+  rawLabel?: string;
+  /** Header of the score column. */
+  scoreLabel?: string;
+  /** Row k0's score line, e.g. "4.00 ÷ 8 = 0.50". */
+  scoreLine: string;
+}
+
+const {
+  rows,
+  sum,
+  weightSum,
+  rawLabel,
+  scoreLabel = 'score',
+  scoreLine,
+} = Astro.props;
+const k0 = rows[0];
+---
+
+<div class="tx-softmax">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">key</th>
+        {rawLabel && (
+          <th scope="col" class="c-raw">
+            {rawLabel}
+          </th>
+        )}
+        <th scope="col" class="c-score">
+          {scoreLabel}
+        </th>
+        <th scope="col" class="c-exp">
+          e<sup>score</sup>
+        </th>
+        <th scope="col" class="c-weight">
+          weight
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r, i) => (
+        <tr class={i === 0 ? 'worked' : undefined}>
+          <th scope="row">k{i}</th>
+          {rawLabel && <td class="c-raw">{r.raw}</td>}
+          <td class="c-score">{r.score}</td>
+          <td class="c-exp">{r.exp}</td>
+          <td class="c-weight">
+            <span class="w">
+              <span class="track" aria-hidden="true">
+                <span
+                  class="fill"
+                  style={`width: ${(r.weight * 100).toFixed(1)}%`}
+                />
+              </span>
+              <span class="value">{r.weightText}</span>
+            </span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">sum</th>
+        {rawLabel && <td />}
+        <td />
+        <td class="c-exp">{sum}</td>
+        <td class="c-weight">
+          <span class="value">{weightSum}</span>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="steps-title">Row k0, step by step</p>
+  <dl class="steps">
+    <div class="l-score">
+      <dt>score</dt>
+      <dd>{scoreLine}</dd>
+    </div>
+    <div class="l-exp">
+      <dt>
+        e<sup>score</sup>
+      </dt>
+      <dd>
+        e<sup>{k0.score}</sup> = {k0.exp}
+      </dd>
+    </div>
+    <div class="l-sum">
+      <dt>sum</dt>
+      <dd>
+        {rows.map((r) => r.exp).join(' + ')} = {sum}
+      </dd>
+    </div>
+    <div class="l-weight">
+      <dt>weight</dt>
+      <dd>
+        {k0.exp} ÷ {sum} = <b>{k0.weightText}</b>
+      </dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: right;
+    white-space: nowrap;
+    transition: opacity 0.35s;
+  }
+  thead th {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-text-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  tbody th,
+  tfoot th {
+    font-weight: 400;
+    text-align: left;
+    color: var(--color-text-2);
+  }
+  td {
+    color: var(--color-text);
+  }
+  tfoot th,
+  tfoot td {
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-2);
+  }
+  .w {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .track {
+    width: 80px;
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 12%,
+      var(--color-transparent)
+    );
+    overflow: hidden;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--color-role-mix);
+  }
+  .value {
+    display: inline-block;
+    min-width: 5.2em;
+  }
+  /* Row k0, worked through in the lines under the table. */
+  tr.worked th,
+  tr.worked td {
+    color: var(--color-text);
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+  }
+  .steps-title {
+    margin: 18px 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+  .steps {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps div {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: 16px;
+    transition: opacity 0.35s;
+  }
+  .steps dt {
+    color: var(--color-text-2);
+  }
+  .steps dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .steps b {
+    color: var(--color-role-mix);
+  }
+  /* A phone fits five columns with tighter cells and shorter bars. */
+  @media (max-width: 639.98px) {
+    th,
+    td {
+      padding: 6px 4px;
+    }
+    .track {
+      width: 28px;
+    }
+    .value {
+      min-width: 3.6em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    th,
+    td,
+    .steps div {
+      transition: none;
+    }
+  }
+</style>

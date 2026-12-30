@@ -1,105 +1,51 @@
 ---
-// §14: softmax on row 0 of the scaled scores, in three steps: the scores,
-// their exponentials and sum, then each divided by the sum.
+// §14: softmax on query 0, worked through with the guide's numbers. The
+// table runs QKᵀ (section 03) → ÷ √3 (section 04) → e^score → weight, with
+// row k0 spelled out underneath; the stepper reveals one stage at a time.
+import SoftmaxTable from '@/components/transformers/SoftmaxTable.astro';
 import Stepper from '@/components/transformers/Stepper.astro';
-import WeightBars from '@/components/transformers/WeightBars.astro';
-import { A, EXP0, EXP0_SUM, SCALED } from '@/lib/transformers/attention';
+import { A, EXP0, EXP0_SUM, S, SCALED } from '@/lib/transformers/attention';
 
-const fmt = (v: number) => v.toFixed(3);
-const keys = ['key 0', 'key 1', 'key 2'];
+const f3 = (v: number) => v.toFixed(3);
+const rows = S[0].map((raw, i) => ({
+  raw: raw.toFixed(2),
+  score: f3(SCALED[0][i]),
+  exp: f3(EXP0[i]),
+  weight: A[0][i],
+  weightText: f3(A[0][i]),
+}));
+const scoreLine = `${rows[0].raw} ÷ √3 = ${rows[0].score}`;
+const expStage = ['.c-exp', '.l-exp', '.l-sum'];
+const weightStage = ['.c-weight', '.l-weight'];
 const steps = [
   {
-    caption: 'Row 0’s scaled scores: 0.225, 0.306, 0.242.',
-    lit: ['.r-scores'],
+    caption: 'Row 0 of QKᵀ, divided by √3: 0.225, 0.306, 0.242.',
+    lit: ['.c-score', '.l-score'],
   },
   {
-    caption: 'Their exponentials: 1.253, 1.358, 1.274, which sum to 3.885.',
-    lit: ['.r-exp'],
-    show: ['.r-exp'],
+    caption:
+      'Each score’s exponential: 1.253, 1.358, 1.274, which sum to 3.885.',
+    lit: expStage,
+    show: expStage,
   },
   {
-    caption: 'Each divided by the sum: 0.322, 0.350, 0.328.',
-    lit: ['.r-w'],
-    show: ['.r-w'],
+    caption:
+      'Each exponential divided by the sum: 0.322, 0.350, 0.328. These are query 0’s attention weights, row 0 of A; they add up to 1.',
+    lit: weightStage,
+    show: weightStage,
   },
 ];
 ---
 
 <div class="tx-visual">
-  <Stepper label="Softmax on row 0" steps={steps}>
-    <div class="rows">
-      <p class="r r-scores">
-        <span class="name">scores</span>
-        {SCALED[0].map((v) => (
-          <span class="v">{fmt(v)}</span>
-        ))}
-      </p>
-      <p class="r r-exp reveal">
-        <span class="name">exp</span>
-        {EXP0.map((v) => (
-          <span class="v">{fmt(v)}</span>
-        ))}
-        <span class="sum">sum {fmt(EXP0_SUM)}</span>
-      </p>
-      <div class="r-w reveal">
-        <WeightBars values={A[0]} labels={keys} />
-      </div>
-    </div>
+  <Stepper label="Softmax on query 0" steps={steps}>
+    <SoftmaxTable
+      rows={rows}
+      sum={f3(EXP0_SUM)}
+      weightSum="1.000"
+      rawLabel="QKᵀ"
+      scoreLabel="÷ √3"
+      scoreLine={scoreLine}
+    />
   </Stepper>
 </div>
-
-<style>
-  .rows {
-    display: grid;
-    gap: 14px;
-  }
-  .r {
-    justify-self: start;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 14px;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-    transition: background-color 0.3s;
-  }
-  .r.lit {
-    background: color-mix(
-      in srgb,
-      var(--color-role-mix) 18%,
-      var(--color-transparent)
-    );
-  }
-  /* Inside the tint, text-2 drops below 4.5:1. */
-  .r.lit .name,
-  .r.lit .sum {
-    color: var(--color-text);
-  }
-  .name {
-    width: 4.5em;
-    font-size: 12px;
-    color: var(--color-text-2);
-  }
-  .v {
-    min-width: 3.5em;
-    text-align: right;
-    color: var(--color-text);
-  }
-  .sum {
-    margin-left: 8px;
-    color: var(--color-text-2);
-    font-size: 12px;
-  }
-  .r-w {
-    padding: 4px 8px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .r {
-      transition: none;
-    }
-  }
-</style>

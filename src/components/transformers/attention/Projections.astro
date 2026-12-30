@@ -60,8 +60,14 @@ const steps = [
   }
   .kv {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     margin-left: 20px;
+  }
+  @media (max-width: 639.98px) {
+    .kv {
+      margin-left: 0;
+    }
   }
   .op {
     font-family: var(--font-mono);

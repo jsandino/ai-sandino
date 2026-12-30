@@ -71,8 +71,45 @@ export const A = roundM(a, 3);
 /** A · V (§15): with one-hot V, the same as A. */
 export const AV = roundM(matmul(a, V), 3);
 
-/** §13, illustrative (approved): scaled scores, and unscaled at d_k = 64. */
-export const ILLUSTRATIVE = [0.5, 1.5, -0.8];
-export const UNSCALED_FACTOR = 8; // √64, the guide's spread at d_k = 64
-export const illustrativeWeights = (factor: number) =>
-  softmax(ILLUSTRATIVE.map((v) => v * factor)).map(round(2));
+/** §13, illustrative (approved): one query's raw dot products with three
+ *  keys at d_k = 64, where scores spread about √64 = 8. */
+export const RAW_SCORES = [4, 12, -6.4];
+export const SQRT_DK = 8; // √64
+/** Softmax weights of the raw scores divided by `divisor`, to 2 decimals. */
+export const illustrativeWeights = (divisor: number) =>
+  softmax(RAW_SCORES.map((v) => v / divisor)).map(round(2));
+
+/** A number as the scaling table prints it: big ones with separators,
+ *  tiny ones to one significant digit, the rest to two decimals. */
+export function fmtExp(v: number): string {
+  if (v >= 1000) return Math.round(v).toLocaleString('en');
+  if (v < 0.01) return v.toPrecision(2);
+  return v.toFixed(2);
+}
+/** A weight: two decimals, or enough digits to show it isn't 0 or 1. */
+export function fmtWeight(v: number): string {
+  if (v < 0.0001) return '< 0.0001';
+  if (v < 0.01) return v.toPrecision(1);
+  if (v > 0.99) return v.toFixed(4);
+  return v.toFixed(2);
+}
+export const sign = (v: number) =>
+  v < 0 ? `−${(-v).toFixed(2)}` : v.toFixed(2);
+
+/** §13's comparison, one table per case: the raw scores divided by
+ *  `divisor` (1 = not divided), then each key's e^score and weight
+ *  (e^score ÷ the sum), and the sum. */
+export function scalingTable(divisor: number) {
+  const scores = RAW_SCORES.map((v) => v / divisor);
+  const exps = scores.map(Math.exp);
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return {
+    rows: scores.map((sc, i) => ({
+      score: sign(sc),
+      exp: fmtExp(exps[i]),
+      weight: exps[i] / sum,
+      weightText: fmtWeight(exps[i] / sum),
+    })),
+    sum: fmtExp(sum),
+  };
+}
