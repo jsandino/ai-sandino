@@ -27,7 +27,7 @@ export const explainers: Explainer[] = [
     parts: 'Parts III–V',
     summary:
       'Every token looks at the earlier tokens and pulls in what is relevant, by comparing queries with keys and taking a weighted sum of values.',
-    status: 'coming-soon',
+    status: 'complete',
   },
   {
     slug: 'residual-and-norm',

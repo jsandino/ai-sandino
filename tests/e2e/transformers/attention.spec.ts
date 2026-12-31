@@ -1,6 +1,6 @@
 // "Attention" (docs/briefs/transformers/attention.md), checked against the
 // built site: the sections, the steppers, the scaling toggle, the page's
-// coming-soon state and accessibility. PR A covers sections 01–06.
+// links to it and accessibility.
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -35,7 +35,7 @@ test('the hero has the strip with 02 current, the title and the PDF', async ({
   ).toHaveAttribute('href', '/transformers.pdf');
 });
 
-test('sections 01–06 appear in order', async ({ page }) => {
+test('the eight sections appear in order', async ({ page }) => {
   const ids = await page
     .locator('main > section')
     .evaluateAll((s) => s.map((e) => e.id));
@@ -47,6 +47,8 @@ test('sections 01–06 appear in order', async ({ page }) => {
     'scaling',
     'softmax',
     'weighted-sum',
+    'heads',
+    'mask',
   ]);
 });
 
@@ -126,13 +128,46 @@ test('the output equals A, whose row 0 is section 05’s result', async ({
   );
 });
 
-test('while coming soon, the hub and page 01 do not link it', async ({
+test('the heads stepper splits Q, then shows the outputs’ shapes', async ({
+  page,
+}) => {
+  const section = page.locator('#heads');
+  await expect(section.locator('.split')).toHaveClass(/pending/);
+  await stepToEnd(page, 'heads');
+  await expect(section.locator('.pending')).toHaveCount(0);
+  await expect(section.locator('[data-m="Q2"] tbody tr').nth(1)).toContainText(
+    '0.70',
+  );
+  await expect(section.locator('.shapes')).toContainText('concat');
+});
+
+test('the mask stepper ends on the masked weights', async ({ page }) => {
+  const section = await stepToEnd(page, 'mask');
+  await expect(section.locator('[data-count]')).toHaveText('4 / 4');
+  await expect(section.locator('.pending')).toHaveCount(0);
+  await expect(
+    section.locator('[data-m="MS"] tbody tr').first().locator('td').nth(1),
+  ).toHaveText('−∞');
+  const row1 = section.locator('[data-m="AM"] tbody tr').nth(1);
+  await expect(row1.locator('td')).toHaveText(['0.481', '0.519', '0.000']);
+  await expect(section.locator('.l-weight dd')).toHaveText(
+    '1.481 ÷ 3.077 = 0.481',
+  );
+});
+
+test('the page is complete: the hub, the strip and page 01 link it', async ({
   page,
 }) => {
   await page.goto('/transformers');
-  await expect(page.locator(`a[href="${URL}"]`)).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: '02 Attention' }).first(),
+  ).toHaveAttribute('href', URL);
   await page.goto('/transformers/text-to-vectors');
-  await expect(page.locator(`a[href="${URL}"]`)).toHaveCount(0);
+  const strip = page.getByRole('navigation', { name: 'Transformers series' });
+  await expect(
+    strip.getByRole('link', { name: '02 Attention' }),
+  ).toHaveAttribute('href', URL);
+  await expect(page.locator('.pager a')).toHaveAttribute('href', URL);
 });
 
 test('at 360px the page does not scroll sideways', async ({ page }) => {

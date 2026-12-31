@@ -35,7 +35,8 @@ const {
   litRows = [],
 } = Astro.props;
 const shape = `${rows.length} × ${rows[0].length}`;
-const fmt = (v: number) => (Object.is(v, -0) ? 0 : v).toFixed(decimals);
+const fmt = (v: number) =>
+  v === -Infinity ? '−∞' : (Object.is(v, -0) ? 0 : v).toFixed(decimals);
 ---
 
 <div class={`tx-matrix role-${role}`} data-m={id}>

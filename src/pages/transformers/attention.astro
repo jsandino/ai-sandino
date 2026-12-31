@@ -1,11 +1,13 @@
 ---
 // Explainer 02, "Attention" (docs/briefs/transformers/attention.md): the
 // guide's Parts III–V. Sections 01–06 follow one attention head from X to
-// its output; 07–08 (many heads, the causal mask) come in a second PR. The
-// series navigation sits at the top and the end.
+// its output; 07–08 add many heads and the causal mask. The series
+// navigation sits at the top and the end.
 import Backdrop from '@/components/Backdrop.astro';
 import Pager from '@/components/transformers/Pager.astro';
 import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Heads from '@/components/transformers/attention/Heads.astro';
+import Mask from '@/components/transformers/attention/Mask.astro';
 import Projections from '@/components/transformers/attention/Projections.astro';
 import Qkv from '@/components/transformers/attention/Qkv.astro';
 import Scaling from '@/components/transformers/attention/Scaling.astro';
@@ -128,6 +130,41 @@ const lead =
       weights. This is where information moves between tokens.
     </p>
     <WeightedSum />
+  </section>
+
+  <section id="heads" class="tx-section" aria-labelledby="heads-title">
+    <span class="tx-label">07 · Multi-head attention</span>
+    <h2 id="heads-title">Several patterns at once</h2>
+    <p class="tx-text">
+      One head gives each token one way of attending. Several heads run side by
+      side, each with its own projections, so one can follow the previous word
+      while another tracks the subject. Their outputs are joined and mixed by
+      W_O.
+    </p>
+    <Heads />
+    <p class="tx-note">
+      Studies of trained models find heads that attend to the previous token,
+      and induction heads that complete repeated patterns.
+    </p>
+    <p class="tx-note">
+      Each layer’s attention has 4 · d_model² weights: W_Q, W_K, W_V and W_O.
+    </p>
+    <p class="tx-note">
+      Many recent models share keys and values across groups of heads
+      (grouped-query attention). It shrinks the memory kept for each token while
+      generating: for Llama 2 70B at 4,096 tokens, 1.25 GiB instead of 10 GiB.
+    </p>
+  </section>
+
+  <section id="mask" class="tx-section" aria-labelledby="mask-title">
+    <span class="tx-label">08 · Causal mask</span>
+    <h2 id="mask-title">No peeking ahead</h2>
+    <p class="tx-text">
+      A model that predicts the next token must not see it. The causal mask lets
+      each token attend only to itself and earlier tokens: future scores are set
+      to −∞ before softmax, so their weights become 0.
+    </p>
+    <Mask />
   </section>
 
   <Pager current={page.slug} />

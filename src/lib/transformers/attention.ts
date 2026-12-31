@@ -113,3 +113,37 @@ export function scalingTable(divisor: number) {
     sum: fmtExp(sum),
   };
 }
+
+/** §18: the guide's 2-head example, n = 3, d_model = 4, d_k = 2. The guide
+ *  supposes this Q rather than projecting it. Columns 0–1 are head 1's
+ *  queries, columns 2–3 head 2's. */
+export const Q_HEADS: M = [
+  [0.5, 0.4, 0.3, 0.1],
+  [0.9, 0.2, 0.6, 0.7],
+  [0.8, 0.1, 0.5, 0.2],
+];
+export const Q_HEAD1 = Q_HEADS.map((r) => r.slice(0, 2));
+export const Q_HEAD2 = Q_HEADS.map((r) => r.slice(2, 4));
+
+/** §23: the causal mask, 0 on and below the diagonal, −∞ above it. */
+export const MASK: M = [0, 1, 2].map((i) =>
+  [0, 1, 2].map((j) => (j <= i ? 0 : -Infinity)),
+);
+const maskedScaled = scaled.map((row, i) => row.map((v, j) => v + MASK[i][j]));
+/** The scaled scores with the mask added, to three decimals (−∞ stays). */
+export const MASKED = maskedScaled.map((row) =>
+  row.map((v) => (Number.isFinite(v) ? round(3)(v) : v)),
+);
+/** §23: softmax over the masked scores, to three decimals. */
+export const A_MASKED = roundM(maskedScaled.map(softmax), 3);
+/** Row 1's masked exponentials, their sum and weights, unrounded. */
+export const MASKED_ROW1 = (() => {
+  const exps = maskedScaled[1].map(Math.exp);
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return {
+    scores: maskedScaled[1],
+    exps,
+    sum,
+    weights: exps.map((e) => e / sum),
+  };
+})();
