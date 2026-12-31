@@ -1,0 +1,181 @@
+---
+// §29's one-number toy: the gradient left after 1, 10, 50 and 100 layers
+// that each scale it by 0.01, without shortcuts (0.01ᴸ) and with them
+// (1.01ᴸ). The stepper adds one depth per step; the 10-layer row is worked
+// in full underneath, as in the softmax tables.
+import Stepper from '@/components/transformers/Stepper.astro';
+import { GRADIENT, fmt } from '@/lib/transformers/residual-norm';
+
+const steps = [
+  {
+    caption:
+      'One layer scales the gradient by 0.01. Without a shortcut 0.01 gets through; with one, 1 + 0.01 = 1.01.',
+  },
+  { caption: '10 layers: 0.01¹⁰ = 10⁻²⁰, against 1.01¹⁰ ≈ 1.105.' },
+  { caption: '50 layers: 10⁻¹⁰⁰, against ≈ 1.645.' },
+  {
+    caption:
+      '100 layers: 10⁻²⁰⁰, so nothing reaches the first layers; with shortcuts ≈ 2.7, and the signal arrives.',
+  },
+].map((s, i) => ({
+  ...s,
+  lit: [`.d${i}`],
+  show: i > 0 ? [`.d${i}`] : undefined,
+}));
+// The worked row (10 layers) appears with its row, at step 2.
+steps[1].show = ['.d1', '.worked'];
+---
+
+<div class="tx-visual gradient">
+  <p class="label">A one-number toy: real layers are matrices.</p>
+  <p class="how">
+    Each number is how much of the gradient is left after L layers, when every
+    layer multiplies it by 0.01. With a shortcut, the layer adds its 0.01 to the
+    1 that the shortcut passes through unchanged: 1 + 0.01 = 1.01.
+  </p>
+  <Stepper label="The gradient through 1 to 100 layers" steps={steps}>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">layers (L)</th>
+          <th scope="col">
+            without: 0.01<sup>L</sup>
+          </th>
+          <th scope="col">
+            with: 1.01<sup>L</sup>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {GRADIENT.map((g, i) => (
+          <tr class={`d${i}${i > 0 ? ' reveal' : ''}`}>
+            <th scope="row">{g.layers}</th>
+            <td class="without">
+              {g.layers === 1 ? (
+                '0.01'
+              ) : (
+                <>
+                  10<sup>{`−${-g.withoutExp}`}</sup>
+                </>
+              )}
+            </td>
+            <td class="with">{fmt(g.with, 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="worked reveal">
+      <p class="steps-title">10 layers, step by step</p>
+      <dl class="steps">
+        <div>
+          <dt>without</dt>
+          <dd>
+            0.01 × 0.01 × … × 0.01 (10 times) = 0.01<sup>10</sup> ={' '}
+            <span class="nowrap">
+              10<sup>−20</sup>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>with</dt>
+          <dd>
+            1.01 × 1.01 × … × 1.01 (10 times) = 1.01<sup>10</sup> ≈{' '}
+            <b>{fmt(GRADIENT[1].with, 3)}</b>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .label {
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+  .how {
+    max-width: 640px;
+    margin: 0 0 16px;
+    color: var(--color-text-2);
+    font-size: 14px;
+  }
+  table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 14px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  thead th {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-text-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  tbody th {
+    font-weight: 400;
+    color: var(--color-text-2);
+  }
+  td {
+    color: var(--color-text);
+  }
+  tr.lit th,
+  tr.lit td {
+    color: var(--color-text);
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+  }
+  .steps-title {
+    margin: 18px 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+  .steps {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps div {
+    display: grid;
+    grid-template-columns: 6em 1fr;
+    gap: 16px;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .steps dt {
+    color: var(--color-text-2);
+  }
+  .steps dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  @media (max-width: 639.98px) {
+    th,
+    td {
+      padding: 6px 8px;
+    }
+    .steps div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

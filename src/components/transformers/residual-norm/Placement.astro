@@ -1,0 +1,190 @@
+---
+// §32: where the norm goes. Post-norm (the original) normalizes after the
+// addition; pre-norm (most recent models) normalizes the sub-layer's input,
+// so the shortcut carries x untouched. Two small flows side by side,
+// stacked on narrow screens. Role colours as in the guide's figure.
+type Node = { label: string; role: string };
+const flows: { id: string; title: string; nodes: Node[] }[] = [
+  {
+    id: 'post',
+    title: 'Post-norm (original)',
+    nodes: [
+      { label: 'x', role: 'input' },
+      { label: 'sub-layer F', role: 'transform' },
+      { label: '+', role: 'mix' },
+      { label: 'norm', role: 'output' },
+      { label: 'y', role: 'input' },
+    ],
+  },
+  {
+    id: 'pre',
+    title: 'Pre-norm (modern)',
+    nodes: [
+      { label: 'x', role: 'input' },
+      { label: 'norm', role: 'output' },
+      { label: 'sub-layer F', role: 'transform' },
+      { label: '+', role: 'mix' },
+      { label: 'y', role: 'input' },
+    ],
+  },
+];
+const CX = 70;
+const W = 100;
+const H = 30;
+const GAP = 56;
+const top = (i: number) => 8 + i * GAP;
+const plusAt = (nodes: Node[]) => nodes.findIndex((n) => n.label === '+');
+const describe = (nodes: Node[]) =>
+  nodes.map((n) => (n.label === '+' ? 'add' : n.label)).join(', then ') +
+  '; x also goes straight to the add.';
+---
+
+<div class="tx-visual placement">
+  {flows.map((f) => {
+    const p = plusAt(f.nodes);
+    const py = top(p) + H / 2;
+    return (
+      <figure data-flow={f.id}>
+        <figcaption>{f.title}</figcaption>
+        <svg
+          viewBox="0 0 160 270"
+          role="img"
+          aria-label={`${f.title}: ${describe(f.nodes)}`}
+        >
+          <defs>
+            <marker
+              id={`pl-head-${f.id}`}
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto"
+            >
+              <path d="M0 0 L8 4 L0 8 z" class="arrowhead" />
+            </marker>
+          </defs>
+          {f.nodes.slice(1).map((_, i) => (
+            <path
+              class="arrow"
+              d={`M${CX} ${top(i) + H + 2} L${CX} ${top(i + 1) - 4}`}
+              marker-end={`url(#pl-head-${f.id})`}
+            />
+          ))}
+          <path
+            class="arrow shortcut"
+            d={`M${CX + W / 2 + 2} ${top(0) + H / 2} C${CX + W / 2 + 34} ${top(0) + H / 2} ${CX + W / 2 + 34} ${py} ${CX + 19} ${py}`}
+            marker-end={`url(#pl-head-${f.id})`}
+          />
+          {f.nodes.map((n, i) =>
+            n.label === '+' ? (
+              <g class={`node r-${n.role}`}>
+                <circle cx={CX} cy={top(i) + H / 2} r="15" />
+                <text x={CX} y={top(i) + H / 2 + 5} class="plus">
+                  +
+                </text>
+              </g>
+            ) : (
+              <g class={`node r-${n.role}`}>
+                <rect x={CX - W / 2} y={top(i)} width={W} height={H} rx="6" />
+                <text x={CX} y={top(i) + H / 2 + 4}>
+                  {n.label}
+                </text>
+              </g>
+            ),
+          )}
+        </svg>
+      </figure>
+    );
+  })}
+  <p class="tx-caption">
+    Pre-norm trains well without the slow learning-rate warm-up that post-norm
+    needs.
+  </p>
+</div>
+
+<style>
+  .placement {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 48px;
+  }
+  figure {
+    margin: 0;
+    width: 180px;
+  }
+  figcaption {
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text);
+    text-align: center;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tx-caption {
+    flex-basis: 100%;
+    margin-bottom: 0;
+  }
+  .arrow {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+  .shortcut {
+    stroke-dasharray: 5 4;
+  }
+  .arrowhead {
+    fill: var(--color-border-strong);
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  text.plus {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .node rect,
+  .node circle {
+    stroke-width: 1.5;
+  }
+  .r-input :is(rect, circle) {
+    stroke: var(--color-role-input);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-input) 14%,
+      var(--color-transparent)
+    );
+  }
+  .r-transform :is(rect, circle) {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-transparent)
+    );
+  }
+  .r-mix :is(rect, circle) {
+    stroke: var(--color-role-mix);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+  }
+  .r-output :is(rect, circle) {
+    stroke: var(--color-role-output);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-output) 14%,
+      var(--color-transparent)
+    );
+  }
+</style>

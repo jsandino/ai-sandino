@@ -11,7 +11,8 @@ import {
   wide,
 } from '@/lib/transformers/pipeline';
 
-const soon = explainers[2];
+// Fixtures with a fixed status, so they don't change as pages go live.
+const soon: Explainer = { ...explainers[2], status: 'coming-soon' };
 const done: Explainer = { ...soon, status: 'complete' };
 
 test('every explainer has a place in both layouts, in reading order', () => {

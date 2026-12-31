@@ -1,0 +1,149 @@
+---
+// §30: LayerNorm on the guide's vector (2, −1, 0, 5), worked in full: one
+// row per entry (x, x − μ, ÷ √σ²), with the arithmetic underneath. The
+// stepper recenters, then rescales. γ = 1 and β = 0, so they are left out.
+import Stepper from '@/components/transformers/Stepper.astro';
+import { LN, X, fmt } from '@/lib/transformers/residual-norm';
+
+const sq = (v: number) => `${fmt(Math.abs(v), 1)}²`;
+const centre = ['.c-c', '.l-mu'];
+const scale = ['.c-n', '.l-var', '.l-sd', '.l-out'];
+const steps = [
+  { caption: 'One token’s vector: 2, −1, 0, 5.', lit: ['.c-x'] },
+  {
+    caption:
+      'Recenter: the mean is 1.5; subtracting it gives 0.5, −2.5, −1.5, 3.5.',
+    lit: centre,
+    show: centre,
+  },
+  {
+    caption:
+      'Rescale: dividing by √5.25 ≈ 2.291 gives 0.218, −1.091, −0.655, 1.528, with mean 0 and variance about 1. Whatever the scale of x, the result is the same: multiply it by 100 and nothing changes.',
+    lit: scale,
+    show: scale,
+  },
+];
+---
+
+<div class="tx-visual norm">
+  <Stepper label="LayerNorm on one token's vector" steps={steps}>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" class="c-x">
+            x
+          </th>
+          <th scope="col" class="c-c reveal">
+            x − μ
+          </th>
+          <th scope="col" class="c-n reveal">
+            ÷ √σ²
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {X.map((x, i) => (
+          <tr>
+            <td class="c-x">{fmt(x, 0)}</td>
+            <td class="c-c reveal">{fmt(LN.centred[i], 1)}</td>
+            <td class="c-n reveal">{fmt(LN.out[i], 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <dl class="steps">
+      <div class="l-mu reveal">
+        <dt>μ</dt>
+        <dd>(2 − 1 + 0 + 5) ÷ 4 = {fmt(LN.mu, 1)}</dd>
+      </div>
+      <div class="l-var reveal">
+        <dt>σ²</dt>
+        <dd>
+          ({LN.centred.map(sq).join(' + ')}) ÷ 4 = {fmt(LN.variance, 2)}
+        </dd>
+      </div>
+      <div class="l-sd reveal">
+        <dt>√σ²</dt>
+        <dd>√5.25 ≈ {fmt(LN.sd, 3)}</dd>
+      </div>
+      <div class="l-out reveal">
+        <dt>first entry</dt>
+        <dd>
+          {fmt(LN.centred[0], 1)} ÷ {fmt(LN.sd, 3)} = <b>{fmt(LN.out[0], 3)}</b>
+        </dd>
+      </div>
+    </dl>
+  </Stepper>
+</div>
+
+<style>
+  table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 16px;
+    text-align: right;
+    white-space: nowrap;
+    transition:
+      opacity 0.35s,
+      background-color 0.3s;
+  }
+  thead th {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-text-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  td {
+    color: var(--color-text);
+  }
+  th.lit {
+    color: var(--color-text);
+  }
+  td.lit {
+    background: color-mix(
+      in srgb,
+      var(--color-role-output) 16%,
+      var(--color-transparent)
+    );
+  }
+  .steps {
+    margin: 20px 0 0;
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps div {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    gap: 16px;
+  }
+  .steps dt {
+    color: var(--color-text-2);
+  }
+  .steps dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .steps b {
+    color: var(--color-text);
+  }
+  @media (max-width: 639.98px) {
+    .steps div {
+      grid-template-columns: 5.5em 1fr;
+      gap: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    th,
+    td {
+      transition: none;
+    }
+  }
+</style>

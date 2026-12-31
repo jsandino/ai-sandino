@@ -54,7 +54,7 @@ build and a pass or two on the running page, ending in one PR.
 | 3 | From text to vectors, with the shared matrix/stepper component and the series navigation | — | gated | Done |
 | 4 | Checkpoint: write the pattern note from what steps 2–3 shipped, and set the mode of steps 5–8 | — | gated | Done |
 | 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; two PRs) | [attention](../briefs/transformers/attention.md) | gated | Done |
-| 6 | Residual & norm | [residual-and-norm](../briefs/transformers/residual-and-norm.md) | gated | Todo |
+| 6 | Residual & norm | [residual-and-norm](../briefs/transformers/residual-and-norm.md) | gated | Done |
 | 7 | Feed-forward | `transformers/feed-forward.md`, first commit | gated | Todo |
 | 8 | Prediction and model families | `transformers/prediction.md`, first commit | gated | Todo |
 
