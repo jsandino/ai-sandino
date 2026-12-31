@@ -1,0 +1,520 @@
+---
+// §26's toy, as two panels side by side: the same network (W₁ = [1, −1],
+// W₂ = [1, 1]) without ReLU and with it. Each panel has its plot on top and
+// its table underneath, with the row x = −1 worked in full. One stepper
+// drives both: targets, hidden values, ReLU (or none), outputs. Above them,
+// a small diagram of the network shows what W₁ and W₂ do. Without
+// ReLU the hidden values cancel (a flat line); with it the output is |x|.
+import Sides from '@/components/transformers/feed-forward/Sides.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import {
+  LINEAR_ROWS,
+  ROWS,
+  SLOPE,
+  W1,
+  W2,
+  num,
+  pair,
+} from '@/lib/transformers/feed-forward';
+
+const k = 1; // the worked row: x = −1
+const lin = LINEAR_ROWS[k];
+const rel = ROWS[k];
+
+// Plot space: x from −2.5 to 2.5, y from −0.6 to 2.6.
+const px = (x: number) => 100 + x * 34;
+const py = (y: number) => 120 - y * 38;
+const points = ROWS.map((r) => ({ cx: px(r.x), cy: py(Math.abs(r.x)) }));
+const linePath = `M${px(-2.5)} ${py(-2.5 * SLOPE)} L${px(2.5)} ${py(2.5 * SLOPE)}`;
+const vPath = `M${px(-2.5)} ${py(2.5)} L${px(0)} ${py(0)} L${px(2.5)} ${py(2.5)}`;
+
+// Each worked line's sides, kept whole so a line breaks only at an "=".
+type Row = { x: number; hidden: number[]; active?: number[] };
+const hiddenSides = (r: Row) => [
+  '(h₁, h₂)',
+  `(${num(r.x)} × ${num(W1[0])}, ${num(r.x)} × ${num(W1[1])})`,
+  pair(r.hidden),
+];
+const reluSides = (r: Row) => [
+  `(max(0, ${num(r.hidden[0])}), max(0, ${num(r.hidden[1])}))`,
+  pair(r.active ?? []),
+];
+const outSides = (h: number[]) => [
+  `h₁ × ${W2[0]} + h₂ × ${W2[1]}`,
+  `${num(h[0])} × ${W2[0]} + ${num(h[1])} × ${W2[1]}`,
+];
+
+// The network itself: x → h₁, h₂ (W₁) → output (W₂), weights on the links.
+const NX = { x: 40, h: 180, o: 320 };
+const net = {
+  nodes: [
+    { x: NX.x, y: 62, label: 'x', role: 'input' },
+    { x: NX.h, y: 28, label: 'h₁', role: 'transform' },
+    { x: NX.h, y: 96, label: 'h₂', role: 'transform' },
+    { x: NX.o, y: 62, label: 'out', role: 'output' },
+  ],
+  edges: [
+    {
+      x1: 55,
+      y1: 58,
+      x2: 165,
+      y2: 31,
+      lx: 104,
+      ly: 30,
+      label: `× ${num(W1[0])}`,
+    },
+    {
+      x1: 55,
+      y1: 66,
+      x2: 165,
+      y2: 93,
+      lx: 104,
+      ly: 106,
+      label: `× ${num(W1[1])}`,
+    },
+    {
+      x1: 195,
+      y1: 31,
+      x2: 305,
+      y2: 58,
+      lx: 256,
+      ly: 30,
+      label: `× ${num(W2[0])}`,
+    },
+    {
+      x1: 195,
+      y1: 93,
+      x2: 305,
+      y2: 66,
+      lx: 256,
+      ly: 106,
+      label: `× ${num(W2[1])}`,
+    },
+  ],
+  columns: [
+    { x: NX.x, label: 'input' },
+    { x: (NX.x + NX.h) / 2, label: 'W₁' },
+    { x: NX.h, label: 'hidden' },
+    { x: (NX.h + NX.o) / 2, label: 'W₂' },
+    { x: NX.o, label: 'output' },
+  ],
+};
+
+const hiddenStage = ['.c-h', '.l-title', '.l-h'];
+const reluStage = ['.c-r', '.l-r'];
+const outStage = ['.c-o', '.l-o', '.model'];
+const steps = [
+  {
+    caption:
+      'The same network on both sides, W₁ = [1, −1] and W₂ = [1, 1]. The points are the outputs we want, |x|.',
+    lit: ['.c-x', '.c-t'],
+  },
+  {
+    caption:
+      'Each hidden unit multiplies x by its weight in W₁: one gets x, the other −x.',
+    lit: hiddenStage,
+    show: hiddenStage,
+  },
+  {
+    caption:
+      'With ReLU, the negative unit is set to 0, so exactly one stays on. Without it, both pass through unchanged.',
+    lit: reluStage,
+    show: reluStage,
+  },
+  {
+    caption:
+      'W₂ adds the hidden values. Without ReLU they cancel, x − x = 0, for every x: a flat line. With ReLU the output is |x|, a V through every point.',
+    lit: [...outStage, '.c-t'],
+    show: outStage,
+  },
+];
+---
+
+<div class="tx-visual activation">
+  <div class="net">
+    <svg
+      viewBox="0 0 360 150"
+      role="img"
+      aria-label="The network: x feeds two hidden units, h1 with weight 1 and h2 with weight minus 1 (W1); both feed the output with weight 1 (W2)."
+    >
+      {net.edges.map((e) => (
+        <line class="edge" x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />
+      ))}
+      {net.edges.map((e) => (
+        <text class="weight" x={e.lx} y={e.ly}>
+          {e.label}
+        </text>
+      ))}
+      {net.nodes.map((n) => (
+        <g class={`node r-${n.role}`}>
+          <circle cx={n.x} cy={n.y} r="15" />
+          <text x={n.x} y={n.y + 4}>
+            {n.label}
+          </text>
+        </g>
+      ))}
+      {net.columns.map((c) => (
+        <text class="col" x={c.x} y="144">
+          {c.label}
+        </text>
+      ))}
+    </svg>
+    <p class="how">
+      W₁ holds the weights from x to the two hidden units, 1 and −1, so{' '}
+      <span class="nowrap">h₁ = x × 1</span> and{' '}
+      <span class="nowrap">h₂ = x × −1.</span> W₂ holds the weights from the
+      hidden units to the output, 1 and 1, so{' '}
+      <span class="nowrap">output = h₁ × 1 + h₂ × 1.</span> The right-hand panel
+      applies ReLU to h₁ and h₂ before W₂; the left-hand one doesn’t.
+    </p>
+  </div>
+  <Stepper label="The same network without and with ReLU" steps={steps}>
+    <div class="panels">
+      <section class="panel" data-panel="linear" aria-label="Without ReLU">
+        <p class="title">without ReLU</p>
+        <svg
+          viewBox="0 0 200 150"
+          role="img"
+          aria-label="Without ReLU: the four target points form a V; the network's output is a flat line at 0, missing all of them."
+        >
+          <line class="axis" x1={px(-2.5)} x2={px(2.5)} y1={py(0)} y2={py(0)} />
+          <line class="axis" x1={px(0)} x2={px(0)} y1={py(-0.6)} y2={py(2.6)} />
+          {[-2, -1, 1, 2].map((t) => (
+            <text class="tick" x={px(t)} y={py(0) + 14}>
+              {num(t)}
+            </text>
+          ))}
+          <path class="model reveal" d={linePath} />
+          {points.map((c) => (
+            <circle class="target" {...c} r="4" />
+          ))}
+        </svg>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="c-x">
+                x
+              </th>
+              <th scope="col" class="c-h reveal">
+                h₁, h₂
+              </th>
+              <th scope="col" class="c-o reveal">
+                output
+              </th>
+              <th scope="col" class="c-t">
+                |x|
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {LINEAR_ROWS.map((r, i) => (
+              <tr class={i === k ? 'worked' : undefined}>
+                <td class="c-x">{num(r.x)}</td>
+                <td class="c-h reveal">{pair(r.hidden)}</td>
+                <td class="c-o reveal">{num(r.output)}</td>
+                <td class="c-t">{num(Math.abs(r.x))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="steps-title l-title reveal">x = {num(lin.x)}, step by step</p>
+        <dl class="steps">
+          <div class="l-h reveal">
+            <dt>hidden</dt>
+            <dd>
+              <Sides parts={hiddenSides(lin)} />
+            </dd>
+          </div>
+          <div class="l-r reveal">
+            <dt>no ReLU</dt>
+            <dd>
+              {pair(lin.hidden)} stays {pair(lin.hidden)}
+            </dd>
+          </div>
+          <div class="l-o reveal">
+            <dt>output</dt>
+            <dd>
+              <Sides parts={outSides(lin.hidden)} /> = <b>{num(lin.output)}</b>
+            </dd>
+          </div>
+          <div class="l-o reveal">
+            <dt>any x</dt>
+            <dd>x − x = 0: a flat line</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel" data-panel="relu" aria-label="With ReLU">
+        <p class="title">with ReLU</p>
+        <svg
+          viewBox="0 0 200 150"
+          role="img"
+          aria-label="With ReLU: the network's output bends at 0 into a V that passes through all four target points."
+        >
+          <line class="axis" x1={px(-2.5)} x2={px(2.5)} y1={py(0)} y2={py(0)} />
+          <line class="axis" x1={px(0)} x2={px(0)} y1={py(-0.6)} y2={py(2.6)} />
+          {[-2, -1, 1, 2].map((t) => (
+            <text class="tick" x={px(t)} y={py(0) + 14}>
+              {num(t)}
+            </text>
+          ))}
+          <path class="model reveal" d={vPath} />
+          {points.map((c) => (
+            <circle class="target" {...c} r="4" />
+          ))}
+        </svg>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="c-x">
+                x
+              </th>
+              <th scope="col" class="c-h reveal">
+                h₁, h₂
+              </th>
+              <th scope="col" class="c-r reveal">
+                after ReLU
+              </th>
+              <th scope="col" class="c-o reveal">
+                output
+              </th>
+              <th scope="col" class="c-t">
+                |x|
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((r, i) => (
+              <tr class={i === k ? 'worked' : undefined}>
+                <td class="c-x">{num(r.x)}</td>
+                <td class="c-h reveal">{pair(r.hidden)}</td>
+                <td class="c-r reveal">{pair(r.active)}</td>
+                <td class="c-o reveal">{num(r.output)}</td>
+                <td class="c-t">{num(Math.abs(r.x))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="steps-title l-title reveal">x = {num(rel.x)}, step by step</p>
+        <dl class="steps">
+          <div class="l-h reveal">
+            <dt>hidden</dt>
+            <dd>
+              <Sides parts={hiddenSides(rel)} />
+            </dd>
+          </div>
+          <div class="l-r reveal">
+            <dt>ReLU</dt>
+            <dd>
+              <Sides parts={reluSides(rel)} />
+            </dd>
+          </div>
+          <div class="l-o reveal">
+            <dt>output</dt>
+            <dd>
+              <Sides parts={outSides(rel.active)} /> = <b>{num(rel.output)}</b>
+            </dd>
+          </div>
+          <div class="l-o reveal">
+            <dt>any x</dt>
+            <dd>one unit on, the other 0: |x|</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .nowrap {
+    white-space: nowrap;
+  }
+  .net {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .net svg {
+    max-width: 380px;
+  }
+  .edge {
+    stroke: var(--color-text-3);
+    stroke-width: 1.5;
+  }
+  .weight,
+  .col,
+  .node text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-anchor: middle;
+  }
+  .weight,
+  .node text {
+    fill: var(--color-text);
+  }
+  .col {
+    fill: var(--color-text-2);
+    font-size: 11px;
+  }
+  .node circle {
+    stroke-width: 1.5;
+  }
+  .r-input circle {
+    stroke: var(--color-role-input);
+    fill: color-mix(in srgb, var(--color-role-input) 14%, var(--color-surface));
+  }
+  .r-transform circle {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-surface)
+    );
+  }
+  .r-output circle {
+    stroke: var(--color-role-output);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-output) 14%,
+      var(--color-surface)
+    );
+  }
+  .how {
+    max-width: 640px;
+    margin: 12px 0 0;
+    color: var(--color-text-2);
+    font-size: 14px;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .panel + .panel {
+    border-left: 1px solid var(--color-border);
+    padding-left: 32px;
+  }
+  @media (max-width: 899.98px) {
+    .panels {
+      grid-template-columns: 1fr;
+    }
+    .panel + .panel {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--color-border);
+      padding-top: 24px;
+    }
+  }
+  .title {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  .axis {
+    stroke: var(--color-text-3);
+    stroke-width: 1;
+  }
+  .tick {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--color-text-2);
+    text-anchor: middle;
+  }
+  .model {
+    fill: none;
+    stroke: var(--color-role-transform);
+    stroke-width: 2;
+  }
+  .target {
+    fill: var(--color-surface);
+    stroke: var(--color-role-input);
+    stroke-width: 2;
+  }
+  table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 6px 10px;
+    text-align: right;
+    white-space: nowrap;
+    transition: opacity 0.35s;
+  }
+  thead th {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-text-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  td {
+    color: var(--color-text);
+  }
+  th.lit {
+    color: var(--color-text);
+  }
+  /* The worked row, x = −1. */
+  tr.worked td {
+    background: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-transparent)
+    );
+  }
+  td.lit {
+    font-weight: 700;
+  }
+  .steps-title {
+    margin: 18px 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+  .steps {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps div {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    gap: 12px;
+    transition: opacity 0.35s;
+  }
+  .steps dt {
+    color: var(--color-text-2);
+  }
+  .steps dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  @media (max-width: 639.98px) {
+    th,
+    td {
+      padding: 6px 5px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    th,
+    td,
+    .steps div {
+      transition: none;
+    }
+  }
+</style>

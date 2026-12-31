@@ -9,7 +9,7 @@ about what the project *is* lives here.
 ## Current status
 
 - **Phase:** [005 — Transformer pages](roadmap/phase-005.md)
-- **Next step:** step 7, Feed-forward: its brief, then the page (gated)
+- **Next step:** step 8, Prediction and model families: its brief, then the page (gated)
 
 Every PR updates this block to describe the state **after it merges** (not
 while it is open), so `main` is never stale. Two fields, one line each:

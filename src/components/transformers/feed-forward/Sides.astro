@@ -1,0 +1,21 @@
+---
+// The sides of a worked equation, joined by " = ", each kept on one line,
+// so a long line breaks only at an "=".
+interface Props {
+  parts: string[];
+}
+const { parts } = Astro.props;
+---
+
+{parts.map((p, i) => (
+  <>
+    {i > 0 && ' = '}
+    <span class="side">{p}</span>
+  </>
+))}
+
+<style>
+  .side {
+    white-space: nowrap;
+  }
+</style>

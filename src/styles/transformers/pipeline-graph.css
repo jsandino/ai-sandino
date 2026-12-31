@@ -33,11 +33,12 @@
   stroke: var(--color-border-strong);
   stroke-width: 1.5;
 }
+/* The block: a solid outline round a light tint, so it reads as a region
+   (dashes mean "coming soon" on the nodes). */
 .pipeline-graph .frame-box {
-  fill: none;
+  fill: color-mix(in srgb, var(--color-text) 2.5%, var(--color-transparent));
   stroke: var(--color-border-strong);
-  stroke-width: 1;
-  stroke-dasharray: 5 5;
+  stroke-width: 1.5;
 }
 .pipeline-graph .mono-label {
   font-family: var(--font-mono);

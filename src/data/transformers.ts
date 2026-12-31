@@ -43,7 +43,7 @@ export const explainers: Explainer[] = [
     parts: 'Parts VI and VIII',
     summary:
       "A small network expands each token's vector, applies a nonlinearity and compresses it back; with that, the block is complete, and the model stacks it L times.",
-    status: 'coming-soon',
+    status: 'complete',
   },
   {
     slug: 'prediction',

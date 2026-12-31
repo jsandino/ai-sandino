@@ -1,0 +1,89 @@
+---
+// Explainer 04, "Feed-forward" (docs/briefs/transformers/feed-forward.md):
+// the guide's Parts VI and VIII. The FFN for one token, why it needs its
+// activation, and the whole block it completes. The series navigation sits
+// at the top and the end.
+import Backdrop from '@/components/Backdrop.astro';
+import Pager from '@/components/transformers/Pager.astro';
+import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Activation from '@/components/transformers/feed-forward/Activation.astro';
+import Block from '@/components/transformers/feed-forward/Block.astro';
+import Network from '@/components/transformers/feed-forward/Network.astro';
+import { explainers } from '@/data/transformers';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+import '@/styles/transformers/explainer.css';
+
+const page = explainers.find((e) => e.slug === 'feed-forward')!;
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const lead =
+  'A small network expands each token’s vector, bends it and compresses it back; with it the block is complete, and the model stacks the block L times.';
+---
+
+<Base title={`${page.title} · Transformers`} description={lead}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-6" aria-labelledby="hero-title">
+    <SeriesNav current={page.slug} />
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {page.title}
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">{lead}</p>
+    <a
+      href={topic.pdf}
+      download
+      class="text-accent-text mt-5 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+    >
+      {page.parts} in the guide (PDF)
+    </a>
+  </section>
+
+  <section id="ffn" class="tx-section" aria-labelledby="ffn-title">
+    <span class="tx-label">01 · Feed-forward network</span>
+    <h2 id="ffn-title">Expand, activate, compress</h2>
+    <p class="tx-text">
+      Attention mixes: each token’s output is a blend of the others’ vectors.
+      The feed-forward network (FFN) then transforms each token on its own, with
+      the same weights for every token: it widens the vector, applies a
+      non-linear activation, and narrows it back.
+    </p>
+    <Network />
+    <p class="tx-note">
+      Llama and PaLM use SwiGLU: a second projection of the same input gates the
+      first, deciding how much of each hidden number to keep.
+    </p>
+  </section>
+
+  <section
+    id="activation"
+    class="tx-section"
+    aria-labelledby="activation-title"
+  >
+    <span class="tx-label">02 · Activation</span>
+    <h2 id="activation-title">Why the bend matters</h2>
+    <p class="tx-text">
+      Without an activation, a network can only draw straight lines: two linear
+      layers collapse into one, since W₁ times W₂ is a single matrix. Real
+      patterns bend. The simplest shape that bends is |x|, a V, and learning it
+      takes an activation.
+    </p>
+    <Activation />
+  </section>
+
+  <section id="block" class="tx-section" aria-labelledby="block-title">
+    <span class="tx-label">03 · The block</span>
+    <h2 id="block-title">The whole block</h2>
+    <p class="tx-text">
+      With the FFN, the block is complete: attention, then the FFN, each with a
+      norm before it and a shortcut around it. The model is this block repeated
+      L times (32 in Llama 2 7B), each with its own weights, and the shape stays
+      n × d_model from block to block.
+    </p>
+    <Block />
+    <p class="tx-note">
+      The FFN holds about two-thirds of each block’s weights: in Llama 2 7B,
+      135.3M of 202.4M, against 67.1M for attention.
+    </p>
+  </section>
+
+  <Pager current={page.slug} />
+</Base>
