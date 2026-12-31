@@ -13,8 +13,6 @@ import {
   MASK,
   MASKED,
   Q,
-  Q_HEAD1,
-  Q_HEAD2,
   S,
   SCALED,
   SQRT_DK,
@@ -87,19 +85,6 @@ test('§13 tables: score → e^score → e^score ÷ sum, in both cases', () => {
     ['−0.80', '0.45', '0.07'],
   ]);
   expect(divided.sum).toBe('6.58');
-});
-
-test('§18: the 2-head Q splits into column pairs', () => {
-  expect(Q_HEAD1).toEqual([
-    [0.5, 0.4],
-    [0.9, 0.2],
-    [0.8, 0.1],
-  ]);
-  expect(Q_HEAD2).toEqual([
-    [0.3, 0.1],
-    [0.6, 0.7],
-    [0.5, 0.2],
-  ]);
 });
 
 test('§23: the mask hides the future, and the weights match the guide', () => {

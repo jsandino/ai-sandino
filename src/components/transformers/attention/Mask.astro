@@ -1,6 +1,6 @@
 ---
 // §23: the causal mask on the guide's example. The stepper goes from the
-// scaled scores, to the scores with the mask added (−∞ above the diagonal),
+// scaled scores, plus the mask M (0 on and below the diagonal, −∞ above),
 // to the weights; then query 1's softmax is worked through in full, as in
 // sections 04 and 05.
 import Matrix from '@/components/transformers/Matrix.astro';
@@ -8,6 +8,7 @@ import SoftmaxTable from '@/components/transformers/SoftmaxTable.astro';
 import Stepper from '@/components/transformers/Stepper.astro';
 import {
   A_MASKED,
+  MASK,
   MASKED,
   MASKED_ROW1,
   SCALED,
@@ -21,7 +22,7 @@ const future = [
   [0, 1],
   [0, 2],
   [1, 2],
-].map(([r, c]) => cell('MS', r, c));
+].flatMap(([r, c]) => [cell('M', r, c), cell('MS', r, c)]);
 const row = (m: string, r: number) => `[data-m="${m}"] tr[data-row="${r}"]`;
 
 const f3 = (v: number) =>
@@ -40,13 +41,14 @@ const steps = [
     lit: ['[data-m="SC"] tr'],
   },
   {
-    caption: 'The mask sets every score above the diagonal to −∞.',
+    caption:
+      'The mask M is added: 0 where a key is the query’s own position or earlier, so the score stays; −∞ where it is in the future, so the score becomes −∞.',
     lit: future,
     show: ['.to-masked'],
   },
   {
     caption:
-      'Softmax again: row 1 goes from 0.334, 0.361, 0.305 to 0.481, 0.519, 0. Its weight on the future is shared over the rest, in the same proportions.',
+      'Softmax on the masked scores: every future key gets weight 0, and its share goes to the allowed keys, in the same proportions as before. Each row still adds up to 1.',
     lit: [row('AM', 1)],
     show: ['.to-weights', '.q1'],
   },
@@ -72,7 +74,18 @@ const steps = [
       />
       <span class="to-masked reveal step">
         <span class="op" aria-hidden="true">
-          + mask →
+          +
+        </span>
+        <Matrix
+          id="M"
+          name="M"
+          rows={MASK}
+          rowLabels={qs}
+          colLabels={ks}
+          decimals={0}
+        />
+        <span class="op" aria-hidden="true">
+          =
         </span>
         <Matrix
           id="MS"
@@ -106,7 +119,10 @@ const steps = [
         sum={f3(q1.sum)}
         weightSum="1.000"
         scoreLabel="masked"
-        scoreLine={`${rows[0].score} + 0 = ${rows[0].score}`}
+        stepsTitle="q1, step by step"
+        scoreTerm="score (k0)"
+        scoreLine={`${rows[0].score} + 0 (mask: allowed) = ${rows[0].score}`}
+        masked={{ key: 'k2', score: f3(SCALED[1][2]) }}
       />
     </div>
   </Stepper>
@@ -121,6 +137,7 @@ const steps = [
   }
   .step {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
   }

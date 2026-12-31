@@ -1,8 +1,9 @@
 ---
 // Softmax worked through for one query (docs/design-system.md, Transformers
 // explainers): a table of its keys (score → e^score → weight, and the sum),
-// with row k0 highlighted, then row k0 step by step underneath. An optional
-// first column shows the score before scaling. Cells and lines carry
+// with row k0 highlighted, then row k0 step by step underneath (and, for a
+// masked row, a masked key too). An optional first column shows the score
+// before scaling. Cells and lines carry
 // classes (c-raw, c-score, c-exp, c-weight; l-score, l-exp, l-sum,
 // l-weight) so a stepper can reveal one stage at a time.
 import '@/styles/transformers/explainer.css';
@@ -25,6 +26,12 @@ interface Props {
   scoreLabel?: string;
   /** Row k0's score line, e.g. "4.00 ÷ 8 = 0.50". */
   scoreLine: string;
+  /** The worked block's heading. */
+  stepsTitle?: string;
+  /** The score line's term, e.g. "score (k0)" when another key follows. */
+  scoreTerm?: string;
+  /** A masked key, worked too: its score plus −∞ makes e^score 0. */
+  masked?: { key: string; score: string };
 }
 
 const {
@@ -34,6 +41,9 @@ const {
   rawLabel,
   scoreLabel = 'score',
   scoreLine,
+  stepsTitle = 'Row k0, step by step',
+  scoreTerm = 'score',
+  masked,
 } = Astro.props;
 const k0 = rows[0];
 ---
@@ -92,12 +102,20 @@ const k0 = rows[0];
       </tr>
     </tfoot>
   </table>
-  <p class="steps-title">Row k0, step by step</p>
+  <p class="steps-title">{stepsTitle}</p>
   <dl class="steps">
     <div class="l-score">
-      <dt>score</dt>
+      <dt>{scoreTerm}</dt>
       <dd>{scoreLine}</dd>
     </div>
+    {masked && (
+      <div class="l-score">
+        <dt>score ({masked.key})</dt>
+        <dd>
+          {masked.score} + −∞ (mask: future) = −∞, so e<sup>−∞</sup> = 0
+        </dd>
+      </div>
+    )}
     <div class="l-exp">
       <dt>
         e<sup>score</sup>
@@ -210,7 +228,7 @@ const k0 = rows[0];
   }
   .steps div {
     display: grid;
-    grid-template-columns: 5em 1fr;
+    grid-template-columns: 7.5em 1fr;
     gap: 16px;
     transition: opacity 0.35s;
   }

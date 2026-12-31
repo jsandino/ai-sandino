@@ -128,17 +128,20 @@ test('the output equals A, whose row 0 is section 05’s result', async ({
   );
 });
 
-test('the heads stepper splits Q, then shows the outputs’ shapes', async ({
+test('the heads flow runs from X through two heads to the output', async ({
   page,
 }) => {
   const section = page.locator('#heads');
-  await expect(section.locator('.split')).toHaveClass(/pending/);
+  const flow = section.locator('svg.flow:visible');
+  await expect(flow.locator('.s2').first()).toHaveClass(/pending/);
   await stepToEnd(page, 'heads');
+  await expect(section.locator('[data-count]')).toHaveText('5 / 5');
   await expect(section.locator('.pending')).toHaveCount(0);
-  await expect(section.locator('[data-m="Q2"] tbody tr').nth(1)).toContainText(
-    '0.70',
-  );
-  await expect(section.locator('.shapes')).toContainText('concat');
+  await expect(flow.locator('.box text')).toHaveText([
+    'head 1: attention',
+    'head 2: attention',
+  ]);
+  await expect(flow.locator('.label').last()).toHaveText('output 3 × 4');
 });
 
 test('the mask stepper ends on the masked weights', async ({ page }) => {

@@ -114,17 +114,6 @@ export function scalingTable(divisor: number) {
   };
 }
 
-/** §18: the guide's 2-head example, n = 3, d_model = 4, d_k = 2. The guide
- *  supposes this Q rather than projecting it. Columns 0–1 are head 1's
- *  queries, columns 2–3 head 2's. */
-export const Q_HEADS: M = [
-  [0.5, 0.4, 0.3, 0.1],
-  [0.9, 0.2, 0.6, 0.7],
-  [0.8, 0.1, 0.5, 0.2],
-];
-export const Q_HEAD1 = Q_HEADS.map((r) => r.slice(0, 2));
-export const Q_HEAD2 = Q_HEADS.map((r) => r.slice(2, 4));
-
 /** §23: the causal mask, 0 on and below the diagonal, −∞ above it. */
 export const MASK: M = [0, 1, 2].map((i) =>
   [0, 1, 2].map((j) => (j <= i ? 0 : -Infinity)),

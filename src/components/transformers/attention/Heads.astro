@@ -1,134 +1,205 @@
 ---
-// §18–19: many heads, with the guide's 2-head example (n = 3, d_model = 4,
-// d_k = 2). One projection makes every head's queries; the columns split
-// into heads; each head's output is 3 × 2, and side by side they make the
-// 3 × 4 concatenation that W_O mixes. The guide gives no numbers for the
-// heads' outputs, so step 3 shows their shapes only.
-import Matrix from '@/components/transformers/Matrix.astro';
+// §17–19: multi-head attention as a flow of matrices drawn to scale
+// (src/lib/transformers/heads-flow.ts): X funnels into two heads, each
+// projecting all of X through its own W_Q, W_K and W_V and running
+// attention; the heads' outputs are joined and projected by W_O. The
+// stepper reveals the flow a stage at a time. Shapes only: the guide gives
+// no weights for its two-head example.
 import Stepper from '@/components/transformers/Stepper.astro';
-import { Q_HEAD1, Q_HEAD2, Q_HEADS } from '@/lib/transformers/attention';
+import {
+  CELL,
+  phone,
+  wide,
+  type Block,
+  type Layout,
+} from '@/lib/transformers/heads-flow';
 
 const steps = [
   {
-    caption:
-      'One projection makes the queries of every head at once: here 4 columns for 2 heads.',
-    lit: ['[data-m="QH"] tr'],
+    caption: 'X: 3 tokens, 4 numbers each. Both heads read all of it.',
+    lit: ['.s1'],
   },
   {
     caption:
-      'Columns 1–2 are head 1’s queries, columns 3–4 head 2’s. Each head scores only its own columns.',
-    show: ['.split'],
+      'Each head projects X through its own W_Q, W_K and W_V (4 × 2 each): every token’s whole embedding goes in, and 2 numbers per vector come out.',
+    lit: ['.s2'],
+    show: ['.s2'],
   },
   {
     caption:
-      'Each head outputs 3 × 2; side by side they make 3 × 4, which W_O mixes into one result.',
-    show: ['.shapes'],
+      'Each head runs attention on its own Q, K and V, as in sections 03–06, and outputs 3 × 2.',
+    lit: ['.s3'],
+    show: ['.s3'],
+  },
+  {
+    caption: 'The two outputs side by side make a 3 × 4 concatenation.',
+    lit: ['.s4'],
+    show: ['.s4'],
+  },
+  {
+    caption:
+      'W_O (4 × 4) mixes the heads into the output: 3 × 4, the same shape as X.',
+    lit: ['.s5'],
+    show: ['.s5'],
   },
 ];
+const layouts: [string, Layout][] = [
+  ['wide', wide],
+  ['phone', phone],
+];
+const cells = (b: Block) =>
+  Array.from({ length: b.rows * b.cols }, (_, k) => ({
+    x: b.x + (k % b.cols) * CELL,
+    y: b.y + Math.floor(k / b.cols) * CELL,
+  }));
+const stage = (step: number) => `s${step}${step > 1 ? ' reveal' : ''}`;
 ---
 
 <div class="tx-visual heads">
-  <Stepper label="Splitting the queries into two heads" steps={steps}>
-    <div class="rows">
-      <Matrix
-        id="QH"
-        name="Q"
-        rows={Q_HEADS}
-        role="transform"
-        colLabels={['h1', 'h1', 'h2', 'h2']}
-      />
-      <div class="split reveal">
-        <Matrix id="Q1" name="Q⁽¹⁾ head 1" rows={Q_HEAD1} role="transform" />
-        <Matrix id="Q2" name="Q⁽²⁾ head 2" rows={Q_HEAD2} role="transform" />
-      </div>
-      <div class="shapes reveal">
-        <span class="blk head">
-          <span>head 1 output</span>
-          <b>3 × 2</b>
-        </span>
-        <span class="blk head">
-          <span>head 2 output</span>
-          <b>3 × 2</b>
-        </span>
-        <span class="op" aria-hidden="true">
-          →
-        </span>
-        <span class="blk concat">
-          <span>concat</span>
-          <b>3 × 4</b>
-        </span>
-        <span class="op">· W_O →</span>
-        <span class="blk out">
-          <span>output</span>
-          <b>3 × 4</b>
-        </span>
-      </div>
-    </div>
+  <Stepper label="Multi-head attention, from X to the output" steps={steps}>
+    {layouts.map(([name, l]) => (
+      <svg
+        class={`flow ${name}`}
+        viewBox={`0 ${l.top} ${l.width} ${l.height}`}
+        role="img"
+        aria-label="X, 3 by 4, feeds two attention heads. Each head projects all of X through its own W_Q, W_K and W_V, 4 by 2 each, into Q, K and V, 3 by 2 each, runs attention and outputs 3 by 2. The two outputs are concatenated into 3 by 4, and W_O, 4 by 4, projects them into the output, 3 by 4."
+      >
+        <defs>
+          <marker
+            id={`heads-head-${name}`}
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0 0 L8 4 L0 8 z" class="arrowhead" />
+          </marker>
+        </defs>
+        {l.arrows.map((a) => (
+          <path
+            class={`arrow ${stage(a.step)}`}
+            d={a.d}
+            marker-end={`url(#heads-head-${name})`}
+          />
+        ))}
+        {l.boxes.map((b) => (
+          <g class={`box ${stage(b.step)}`}>
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" />
+            <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 4}>
+              {b.label}
+            </text>
+          </g>
+        ))}
+        {l.blocks.map((b) => (
+          <g class={`blk r-${b.role} ${stage(b.step)}`}>
+            {cells(b).map((c) => (
+              <rect x={c.x} y={c.y} width={CELL} height={CELL} />
+            ))}
+            {b.split && (
+              <line
+                class="split"
+                x1={b.x + b.split * CELL}
+                x2={b.x + b.split * CELL}
+                y1={b.y - 2}
+                y2={b.y + b.rows * CELL + 2}
+              />
+            )}
+            <text class="label" x={b.x + (b.cols * CELL) / 2} y={b.y - 6}>
+              {b.label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    ))}
   </Stepper>
 </div>
 
 <style>
-  .rows {
-    display: grid;
-    gap: 24px;
-    justify-items: start;
+  .flow {
+    display: block;
+    width: 100%;
+    height: auto;
   }
-  /* The line between the two heads' columns. */
-  .heads :global([data-m='QH'] td[data-col='2']),
-  .heads :global([data-m='QH'] th[scope='col']:nth-child(3)) {
-    border-left: 1px dashed var(--color-role-transform);
+  .flow.phone {
+    display: none;
+    max-width: 340px;
+    margin: 0 auto;
   }
-  .split {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
+  @media (max-width: 639.98px) {
+    .flow.wide {
+      display: none;
+    }
+    .flow.phone {
+      display: block;
+    }
   }
-  .shapes {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 12px;
+  .arrow {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
   }
-  .blk {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    border: 1px solid;
-    color: var(--color-text);
+  .arrowhead {
+    fill: var(--color-border-strong);
   }
-  .blk b {
-    font-size: 14px;
+  .blk rect {
+    stroke-width: 1;
   }
-  .head {
-    border-color: var(--color-role-transform);
-    background: color-mix(
+  .r-input rect {
+    stroke: var(--color-role-input);
+    fill: color-mix(
       in srgb,
-      var(--color-role-transform) 14%,
+      var(--color-role-input) 22%,
       var(--color-transparent)
     );
   }
-  .concat {
-    border-color: var(--color-role-mix);
-    background: color-mix(
+  .r-transform rect {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 22%,
+      var(--color-transparent)
+    );
+  }
+  .r-mix rect {
+    stroke: var(--color-role-mix);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-mix) 22%,
+      var(--color-transparent)
+    );
+  }
+  .r-output rect {
+    stroke: var(--color-role-output);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-output) 22%,
+      var(--color-transparent)
+    );
+  }
+  .split {
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+  .label,
+  .box text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  .box rect {
+    fill: color-mix(
       in srgb,
       var(--color-role-mix) 14%,
       var(--color-transparent)
     );
+    stroke: var(--color-role-mix);
+    stroke-width: 1.5;
   }
-  .out {
-    border-color: var(--color-role-output);
-    background: color-mix(
-      in srgb,
-      var(--color-role-output) 14%,
-      var(--color-transparent)
-    );
-  }
-  .op {
-    color: var(--color-text-2);
+  /* The stage the current step is about. */
+  .lit rect {
+    stroke-width: 2;
   }
 </style>
