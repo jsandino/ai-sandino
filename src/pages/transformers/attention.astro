@@ -141,13 +141,27 @@ const lead =
       while another tracks the subject. Their outputs are joined and mixed by
       W_O.
     </p>
+    <p class="tx-text">
+      Every head reads all of X; what is smaller is each head’s vectors (d_k =
+      d_model / h), so all heads together cost about what one full-size head
+      would.
+    </p>
     <Heads />
+    <p class="tx-note">
+      In practice the heads’ W_Q matrices sit side by side as one d_model ×
+      d_model matrix, so a single X · W_Q makes every head’s queries, and their
+      columns are split by head. The same arithmetic, in one multiplication.
+    </p>
     <p class="tx-note">
       Studies of trained models find heads that attend to the previous token,
       and induction heads that complete repeated patterns.
     </p>
     <p class="tx-note">
-      Each layer’s attention has 4 · d_model² weights: W_Q, W_K, W_V and W_O.
+      Weights, in this example: each head’s W_Q, W_K and W_V are 4 × 2, so 24
+      per head and 48 for both; W_O adds 4 × 4 = 16. That makes 64 = 4 ×
+      d_model²: side by side, the heads’ matrices form three d_model × d_model
+      matrices, plus W_O. In Llama 2 7B (d_model = 4,096) that is about 67
+      million per layer.
     </p>
     <p class="tx-note">
       Many recent models share keys and values across groups of heads
