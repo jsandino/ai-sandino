@@ -32,6 +32,14 @@ interface Props {
   scoreTerm?: string;
   /** A masked key, worked too: its score plus −∞ makes e^score 0. */
   masked?: { key: string; score: string };
+  /** Header of the first column (default "key"). */
+  keyLabel?: string;
+  /** Each row's name (default k0, k1, …). */
+  rowLabels?: string[];
+  /** What is exponentiated, in e^… (default "score"). */
+  expTerm?: string;
+  /** Header and term for the result (default "weight"). */
+  weightLabel?: string;
 }
 
 const {
@@ -44,7 +52,12 @@ const {
   stepsTitle = 'Row k0, step by step',
   scoreTerm = 'score',
   masked,
+  keyLabel = 'key',
+  rowLabels,
+  expTerm = 'score',
+  weightLabel = 'weight',
 } = Astro.props;
+const label = (i: number) => rowLabels?.[i] ?? `k${i}`;
 const k0 = rows[0];
 ---
 
@@ -52,7 +65,7 @@ const k0 = rows[0];
   <table>
     <thead>
       <tr>
-        <th scope="col">key</th>
+        <th scope="col">{keyLabel}</th>
         {rawLabel && (
           <th scope="col" class="c-raw">
             {rawLabel}
@@ -62,17 +75,17 @@ const k0 = rows[0];
           {scoreLabel}
         </th>
         <th scope="col" class="c-exp">
-          e<sup>score</sup>
+          e<sup>{expTerm}</sup>
         </th>
         <th scope="col" class="c-weight">
-          weight
+          {weightLabel}
         </th>
       </tr>
     </thead>
     <tbody>
       {rows.map((r, i) => (
         <tr class={i === 0 ? 'worked' : undefined}>
-          <th scope="row">k{i}</th>
+          <th scope="row">{label(i)}</th>
           {rawLabel && <td class="c-raw">{r.raw}</td>}
           <td class="c-score">{r.score}</td>
           <td class="c-exp">{r.exp}</td>
@@ -118,7 +131,7 @@ const k0 = rows[0];
     )}
     <div class="l-exp">
       <dt>
-        e<sup>score</sup>
+        e<sup>{expTerm}</sup>
       </dt>
       <dd>
         e<sup>{k0.score}</sup> = {k0.exp}
@@ -131,7 +144,7 @@ const k0 = rows[0];
       </dd>
     </div>
     <div class="l-weight">
-      <dt>weight</dt>
+      <dt>{weightLabel}</dt>
       <dd>
         {k0.exp} ÷ {sum} = <b>{k0.weightText}</b>
       </dd>

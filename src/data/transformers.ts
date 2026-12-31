@@ -51,7 +51,7 @@ export const explainers: Explainer[] = [
     parts: 'Parts IX–X',
     summary:
       'The output head turns the last vector into a probability for every possible next token; encoders and decoders use the same blocks differently.',
-    status: 'coming-soon',
+    status: 'complete',
   },
 ];
 

@@ -1,0 +1,91 @@
+---
+// Explainer 05, "Prediction and model families"
+// (docs/briefs/transformers/prediction.md): the guide's Parts IX–X. The last
+// vector scored against the vocabulary, softmax to the next token, and the
+// three families told apart by what each position may see. The series
+// navigation sits at the top and the end.
+import Backdrop from '@/components/Backdrop.astro';
+import Pager from '@/components/transformers/Pager.astro';
+import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Families from '@/components/transformers/prediction/Families.astro';
+import Logits from '@/components/transformers/prediction/Logits.astro';
+import NextToken from '@/components/transformers/prediction/NextToken.astro';
+import { explainers } from '@/data/transformers';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+import '@/styles/transformers/explainer.css';
+
+const page = explainers.find((e) => e.slug === 'prediction')!;
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const lead =
+  'The last vector becomes a probability for every possible next token; and the same blocks, wired differently, make the three transformer families.';
+---
+
+<Base title={`${page.title} · Transformers`} description={lead}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-6" aria-labelledby="hero-title">
+    <SeriesNav current={page.slug} />
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {page.title}
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">{lead}</p>
+    <a
+      href={topic.pdf}
+      download
+      class="text-accent-text mt-5 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+    >
+      {page.parts} in the guide (PDF)
+    </a>
+  </section>
+
+  <section id="logits" class="tx-section" aria-labelledby="logits-title">
+    <span class="tx-label">01 · Logits</span>
+    <h2 id="logits-title">From vector to scores</h2>
+    <p class="tx-text">
+      After the last block, each position is a vector of d_model numbers. One
+      last norm steadies its scale, and the unembedding matrix U scores the
+      vector against every token in the vocabulary: one dot product per token,
+      called its logit. Here U is page 01’s embedding matrix, transposed.
+    </p>
+    <Logits />
+  </section>
+
+  <section
+    id="next-token"
+    class="tx-section"
+    aria-labelledby="next-token-title"
+  >
+    <span class="tx-label">02 · Next token</span>
+    <h2 id="next-token-title">From scores to the next token</h2>
+    <p class="tx-text">
+      Softmax turns the scores into probabilities that add up to 1, as in
+      attention but over the whole vocabulary (32,000 tokens in Llama 2). The
+      model picks a next token, appends it, and runs again.
+    </p>
+    <NextToken />
+    <p class="tx-note">
+      Training compares these with the real next token: the loss is −ln p of the
+      right one, 0.50 if it is “mat” and 3.5 if it is “moon”. Every position
+      trains at once, since the mask keeps each from seeing its answer.
+    </p>
+  </section>
+
+  <section id="families" class="tx-section" aria-labelledby="families-title">
+    <span class="tx-label">03 · Model families</span>
+    <h2 id="families-title">Same blocks, three families</h2>
+    <p class="tx-text">
+      The original transformer had two stacks, for translation: an encoder that
+      reads the whole input and a decoder that writes the output. Today’s models
+      use the same blocks in one of three ways, and differ mainly in what each
+      position may see.
+    </p>
+    <Families />
+    <p class="tx-note">
+      The blocks don’t know what language is: image patches (ViT), audio
+      (Whisper) and proteins (ESM-2) pass through the same blocks. Only the ends
+      change: how the input becomes vectors, and what the output predicts.
+    </p>
+  </section>
+
+  <Pager current={page.slug} />
+</Base>

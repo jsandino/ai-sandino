@@ -1,0 +1,169 @@
+---
+// §39–41: the three families, told apart by what each position may see.
+// Each card has a small attention-pattern grid (rows: queries, columns:
+// keys; a filled cell may be attended to): full for encoder-only, a lower
+// triangle for decoder-only, and a rectangular target × source grid for
+// the encoder–decoder's cross-attention. Shapes only.
+type Family = {
+  id: string;
+  name: string;
+  rows: number;
+  cols: number;
+  allowed: (r: number, c: number) => boolean;
+  sees: string;
+  use: string;
+  models: string;
+};
+const families: Family[] = [
+  {
+    id: 'encoder',
+    name: 'Encoder-only',
+    rows: 4,
+    cols: 4,
+    allowed: () => true,
+    sees: 'Every token sees every other.',
+    use: 'Reads a whole input: classification, embeddings.',
+    models: 'BERT',
+  },
+  {
+    id: 'decoder',
+    name: 'Decoder-only',
+    rows: 4,
+    cols: 4,
+    allowed: (r, c) => c <= r,
+    sees: 'Each token sees itself and earlier ones.',
+    use: 'Generates text, a token at a time.',
+    models: 'GPT, Llama',
+  },
+  {
+    id: 'encoder-decoder',
+    name: 'Encoder–decoder',
+    rows: 3,
+    cols: 4,
+    allowed: () => true,
+    sees: 'Through cross-attention, every output token sees the whole input.',
+    use: 'Turns one sequence into another: translation, speech to text.',
+    models: 'T5, Whisper',
+  },
+];
+const CELL = 18;
+const GAP = 3;
+const cells = (f: Family) =>
+  Array.from({ length: f.rows * f.cols }, (_, k) => {
+    const r = Math.floor(k / f.cols);
+    const c = k % f.cols;
+    return {
+      x: c * (CELL + GAP),
+      y: r * (CELL + GAP),
+      on: f.allowed(r, c),
+    };
+  });
+const size = (n: number) => n * CELL + (n - 1) * GAP;
+---
+
+<div class="tx-visual families">
+  <div class="cards">
+    {families.map((f) => (
+      <article class="card" data-family={f.id}>
+        <h3>{f.name}</h3>
+        <svg
+          viewBox={`-1 -1 ${size(f.cols) + 2} ${size(f.rows) + 2}`}
+          width={size(f.cols) + 2}
+          role="img"
+          aria-label={`${f.name}: ${f.sees}`}
+        >
+          {cells(f).map((c) => (
+            <rect
+              class={c.on ? 'on' : 'off'}
+              x={c.x}
+              y={c.y}
+              width={CELL}
+              height={CELL}
+              rx="3"
+            />
+          ))}
+        </svg>
+        {f.id === 'encoder-decoder' && (
+          <p class="axes">rows: output · columns: input</p>
+        )}
+        <p class="sees">{f.sees}</p>
+        <p class="use">{f.use}</p>
+        <p class="models">{f.models}</p>
+      </article>
+    ))}
+  </div>
+  <p class="legend">rows: queries · columns: keys · filled: may attend</p>
+  <p class="tx-caption">
+    Decoder-only models became the usual choice for general-purpose language
+    models: one large model, given a prompt, can do many tasks.
+  </p>
+</div>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 767.98px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  h3 {
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  svg {
+    display: block;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  rect.on {
+    fill: color-mix(in srgb, var(--color-role-mix) 40%, var(--color-surface));
+    stroke: var(--color-role-mix);
+  }
+  rect.off {
+    fill: none;
+    stroke: var(--color-text-3);
+  }
+  .axes {
+    margin: -6px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-2);
+  }
+  .sees {
+    margin: 0 0 6px;
+    color: var(--color-text);
+    font-size: 14px;
+  }
+  .use {
+    margin: 0 0 6px;
+    color: var(--color-text-2);
+    font-size: 14px;
+  }
+  .models {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-2);
+  }
+  .legend {
+    margin: 14px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-2);
+  }
+  .tx-caption {
+    margin-bottom: 0;
+  }
+</style>

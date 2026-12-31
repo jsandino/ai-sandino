@@ -1,0 +1,78 @@
+---
+// §36: the last position's vector z times the unembedding U gives one
+// logit per vocabulary token. The stepper shows z, works column 0 in full,
+// then fills the other scores. Only the last row: the one that predicts
+// the next token.
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { LOGITS, U, Z_LAST, fmt } from '@/lib/transformers/prediction';
+
+const tokens = U[0].map((_, v) => `t${v}`);
+const lg = (c: number) => `[data-m="LG"] td[data-col="${c}"]`;
+const rest = [1, 2, 3, 4, 5].map(lg);
+const work = Z_LAST.map((z, d) => `${fmt(z, 2)} × ${fmt(U[d][0], 2)}`).join(
+  ' + ',
+);
+const steps = [
+  {
+    caption:
+      'z: the last position’s vector after the final norm (page 01’s row 2, as if the blocks had left it unchanged).',
+    lit: ['[data-m="Z"] tr'],
+  },
+  {
+    caption: `z times column 0 of U: ${work} = ${fmt(LOGITS[0], 2)}.`,
+    lit: ['[data-m="Z"] tr', '[data-m="U"] td[data-col="0"]', lg(0)],
+    show: [lg(0)],
+  },
+  {
+    caption:
+      'The other columns are computed the same way, giving one score per token. Tokens 1 and 4 score highest, 1.25.',
+    lit: [lg(1), lg(4)],
+    show: rest,
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Scoring every token: z times U" steps={steps}>
+    <div class="eq">
+      <Matrix id="Z" name="z" rows={[Z_LAST]} role="input" />
+      <span class="op" aria-hidden="true">
+        ·
+      </span>
+      <Matrix id="U" name="U" rows={U} role="output" colLabels={tokens} />
+      <span class="op" aria-hidden="true">
+        =
+      </span>
+      <Matrix
+        id="LG"
+        name="logits"
+        rows={[LOGITS.map((v) => Math.round(v * 100) / 100)]}
+        role="output"
+        colLabels={tokens}
+      />
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--color-text-2);
+  }
+  /* U has six columns: tighter cells keep it inside a narrow phone. */
+  @media (max-width: 399.98px) {
+    .eq :global(.tx-matrix td),
+    .eq :global(.tx-matrix thead th) {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+  }
+</style>

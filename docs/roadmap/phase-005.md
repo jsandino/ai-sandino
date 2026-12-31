@@ -1,7 +1,7 @@
 # Phase 005 — Transformer pages
 
-- **Status:** Current
-- **Dates:** 2026-12-24 →
+- **Status:** Done
+- **Dates:** 2026-12-24 → 2026-12-31
 
 ---
 
@@ -56,7 +56,7 @@ build and a pass or two on the running page, ending in one PR.
 | 5 | Attention (the largest page: Q, K, V, many heads, the causal mask; two PRs) | [attention](../briefs/transformers/attention.md) | gated | Done |
 | 6 | Residual & norm | [residual-and-norm](../briefs/transformers/residual-and-norm.md) | gated | Done |
 | 7 | Feed-forward | [feed-forward](../briefs/transformers/feed-forward.md) | gated | Done |
-| 8 | Prediction and model families | [prediction](../briefs/transformers/prediction.md) | gated | Todo |
+| 8 | Prediction and model families | [prediction](../briefs/transformers/prediction.md) | gated | Done |
 
 Steps 5–8 are gated (decided at step 4): in step 3 the content held up,
 while nearly all review went into how the visuals explain, which a loop

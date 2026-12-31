@@ -1,0 +1,74 @@
+---
+// §37: softmax over four candidate next tokens after "the cat sat on the",
+// in the softmax table of the Attention page, with "mat" worked in full.
+// The stepper reveals logits, then exponentials and their sum, then the
+// probabilities.
+import SoftmaxTable from '@/components/transformers/SoftmaxTable.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import {
+  CANDIDATES,
+  EXP_SUM,
+  EXPS,
+  PROBS,
+  fmt,
+} from '@/lib/transformers/prediction';
+
+const rows = CANDIDATES.map((c, i) => ({
+  score: fmt(c.logit, 1),
+  exp: fmt(EXPS[i], 2),
+  weight: PROBS[i],
+  weightText: fmt(PROBS[i], 2),
+}));
+const expStage = ['.c-exp', '.l-exp', '.l-sum'];
+const probStage = ['.c-weight', '.l-weight'];
+const steps = [
+  {
+    caption: 'Four candidate next tokens and their logits.',
+    lit: ['.c-score', '.l-score'],
+  },
+  {
+    caption:
+      'Each logit’s exponential: 7.39, 2.72, 1.65, 0.37, which sum to 12.12.',
+    lit: expStage,
+    show: expStage,
+  },
+  {
+    caption:
+      'Each exponential divided by the sum: 0.61, 0.22, 0.14, 0.03. The highest logit, “mat”, is the likeliest next token.',
+    lit: probStage,
+    show: probStage,
+  },
+];
+---
+
+<div class="tx-visual">
+  <p class="label">
+    After “the cat sat on the”: four candidates from a toy vocabulary.
+  </p>
+  <Stepper label="Softmax over the next token" steps={steps}>
+    <SoftmaxTable
+      rows={rows}
+      sum={fmt(EXP_SUM, 2)}
+      weightSum="1.00"
+      keyLabel="token"
+      rowLabels={CANDIDATES.map((c) => c.token)}
+      scoreLabel="logit"
+      scoreTerm="logit"
+      scoreLine={rows[0].score}
+      expTerm="logit"
+      weightLabel="probability"
+      stepsTitle="mat, step by step"
+    />
+  </Stepper>
+</div>
+
+<style>
+  .label {
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+  }
+</style>
