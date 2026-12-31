@@ -1,6 +1,6 @@
 # Brief — Feed-forward explainer (`/transformers/feed-forward`)
 
-- **Status:** Ready
+- **Status:** Done
 - **Roadmap:** [phase 005](../../roadmap/phase-005.md), step 7 (gated)
 - **Source:** the guide's Parts VI and VIII
   (`src/content/transformers/07-part-6-feed-forward-network.md`,
@@ -22,7 +22,7 @@ One PR: this brief (first commit), then the page, which is marked
 | # | id | Section | Visual: its claim | Numbers | Guide |
 |---|---|---|---|---|---|
 | 01 | `ffn` | Feed-forward network | One token's 4 numbers widen to 8, pass the activation and narrow back to 4: the guide's network figure, every unit connected. | shapes | §25 |
-| 02 | `activation` | Activation | A stepper learns \|x\| with ReLU and two hidden units, one row worked in full. | guide's toy | §26 |
+| 02 | `activation` | Activation | The same network without and with ReLU, side by side: each panel a plot over its table, one row worked in full; one stepper drives both. | guide's toy | §26 |
 | 03 | `block` | The block | The whole block as a flow: norm and attention, add; norm and FFN, add; the same shape throughout, × L. | shapes | §33–34 |
 
 Left out: GELU and Swish, dying ReLU, the key–value memory idea, rank
@@ -35,7 +35,7 @@ From the guide (checked against it by a unit test):
 
 - 02: W₁ = [1, −1], W₂ = [1, 1]ᵀ. For x = −2, −1, 1, 2: hidden
   (−2, 2), (−1, 1), (1, −1), (2, −2); after ReLU (0, 2), (0, 1),
-  (1, 0), (2, 0); output 2, 1, 1, 2, equal to |x|.
+  (1, 0), (2, 0); output 2, 1, 1, 2, equal to |x|. Without ReLU the same weights give a slope W₁ · W₂ = 0, so every output is 0.
 - 03 note: Llama 2 7B, per block: FFN 135.3M, attention 67.1M, block
   202.4M.
 
@@ -53,12 +53,12 @@ All user-facing text. Captions are stepper steps in order.
 | 01 figure | One token: 4 inputs, 8 hidden units, 4 outputs; every input linked to every hidden unit, every hidden unit to every output. Marked: W₁ (4 × 8), activation, W₂ (8 × 4). | §25 figure |
 | 01 caption | Here 4 → 8 → 4; real models widen about 4×, from 512 to 2,048 in the original transformer. The output has the token’s original size, so it can be added back to it. | §25 |
 | 01 note | Llama and PaLM use SwiGLU: a second projection of the same input gates the first, deciding how much of each hidden number to keep. | §27 |
-| 02 text | Without an activation, two linear layers collapse into one: W₁ times W₂ is a single matrix. The activation is what lets the hidden units bend the function. The smallest example: learn \|x\|. | §26 |
-| 02 how | Without an activation the output is a · x for some number a, so x = −1 and x = 1 give opposite outputs and can’t both be 1. With ReLU, max(0, x), and two hidden units, W₁ = [1, −1] and W₂ = [1, 1]: | §26 |
-| 02 table | Columns: x · hidden · after ReLU · output · \|x\|. Under it, “x = −1, step by step”: hidden −1 × [1, −1] = (−1, 1); after ReLU (max(0, −1), max(0, 1)) = (0, 1); output 0 × 1 + 1 × 1 = 1. | §26 |
-| 02 captions | 1. Four inputs and the outputs we want, \|x\|. 2. Each hidden unit multiplies x by its weight in W₁: one gets x, the other −x. 3. ReLU zeroes the negative one, so exactly one unit stays on. 4. W₂ adds the two: the output is \|x\| on every row. Each hidden unit adds one bend; more units, more bends. | §26 |
+| 02 text | Without an activation, a network can only draw straight lines: two linear layers collapse into one, since W₁ times W₂ is a single matrix. Real patterns bend. The simplest shape that bends is \|x\|, a V, and learning it takes an activation. | §26 |
+| 02 network | Above the panels, a small diagram: x → h₁ (× 1) and h₂ (× −1) → output (× 1 each); columns labelled input · W₁ · hidden · W₂ · output. Then: “W₁ holds the weights from x to the two hidden units, 1 and −1, so h₁ = x × 1 and h₂ = x × −1. W₂ holds the weights from the hidden units to the output, 1 and 1, so output = h₁ × 1 + h₂ × 1. The right-hand panel applies ReLU to h₁ and h₂ before W₂; the left-hand one doesn’t.” | §26 |
+| 02 panels | Two panels side by side (stacked on narrow screens), “without ReLU” and “with ReLU”: the same network, W₁ = [1, −1] and W₂ = [1, 1]. Each has a plot on top (the four target points (−2, 2), (−1, 1), (1, 1), (2, 2) and the output: a flat line at 0 without ReLU, a V through all four with it), then its table (x · h₁, h₂ · [after ReLU] · output · \|x\|), then “x = −1, step by step”. Without: hidden (h₁, h₂) = (−1 × 1, −1 × −1) = (−1, 1); no ReLU (−1, 1) stays (−1, 1); output h₁ × 1 + h₂ × 1 = −1 × 1 + 1 × 1 = 0; any x: x − x = 0: a flat line. With: hidden (h₁, h₂) = (−1 × 1, −1 × −1) = (−1, 1); ReLU (max(0, −1), max(0, 1)) = (0, 1); output h₁ × 1 + h₂ × 1 = 0 × 1 + 1 × 1 = 1; any x: one unit on, the other 0: \|x\|. | §26, computed |
+| 02 captions | 1. The same network on both sides, W₁ = [1, −1] and W₂ = [1, 1]. The points are the outputs we want, \|x\|. 2. Each hidden unit multiplies x by its weight in W₁: one gets x, the other −x. 3. With ReLU, the negative unit is set to 0, so exactly one stays on. Without it, both pass through unchanged. 4. W₂ adds the hidden values. Without ReLU they cancel, x − x = 0, for every x: a flat line. With ReLU the output is \|x\|, a V through every point. | §26 |
 | 03 text | With the FFN, the block is complete: attention, then the FFN, each with a norm before it and a shortcut around it. The model is this block repeated L times (32 in Llama 2 7B), each with its own weights, and the shape stays n × d_model from block to block. | §33–34 |
-| 03 diagram | X → norm, attention → + → H → norm, FFN → + → X′, with shortcuts from X and from H to their +; “× L” around the block; “n × d_model” at every arrow. Role colours as in the guide’s block figure. | §33 |
+| 03 diagram | X → norm, attention → + → H → norm, FFN → + → X′, with shortcuts from X and from H to their +; a dashed frame labelled “block, × L”; one label, “every arrow: n × d_model”. Role colours as in the guide’s block figure. | §33 |
 | 03 caption | H = X + attention(norm(X)), then X′ = H + FFN(norm(H)). X′ is the next block’s input. | §33 |
 | 03 note | The FFN holds about two-thirds of each block’s weights: in Llama 2 7B, 135.3M of 202.4M, against 67.1M for attention. | §28, §35 |
 

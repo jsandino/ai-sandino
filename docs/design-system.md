@@ -85,7 +85,9 @@ Two of these hues match the UI accent (emerald on dark, amber on light),
 so the rule is where colour goes: **role colours mark data inside a
 diagram** (matrices, vectors, sub-layer boxes); **anything clickable** (hub
 nodes, the series strip, arrows, buttons) uses the accent. The FFN is
-always `role-transform`, as a sub-layer. (The guide departs from this in
+always `role-transform`, as a sub-layer. Arrows, links and axes inside a diagram are
+`text-3`: at least 3:1 against the panel in both themes, but quieter than
+the labels. (The guide departs from this in
 two figures: Part I's overview colours the FFN amber, and Part X colours
 the encoder emerald. The web follows this table.)
 
@@ -140,7 +142,8 @@ Sizes: hero title `clamp(48px, 8vw, 84px)`; section title
   `docs/design/graph-layouts.html` (panel A) and `docs/design/graph-edges.html`.
 - **Pipeline graph (Transformers hub):** the five explainers as nodes on
   one line from "text" to "next token", numbered 01–05, with the
-  transformer block (02–04) in a dashed frame; left to right on wide
+  transformer block (02–04) in a frame (a solid outline round a light
+  tint; dashes are kept for coming soon); left to right on wide
   screens, top to bottom below 1024px. Nodes use the topic graph's marks
   (a complete page is live and a link; a coming-soon page is a dashed
   ring), and the card under it works like the landing card. Source:

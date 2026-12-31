@@ -1,0 +1,253 @@
+---
+// §33: the whole block. X goes through norm and attention, and is added
+// back (H); H goes through norm and the FFN, and is added back (X′). The
+// framed region is the block, repeated L times. A wide layout runs left to
+// right; a phone layout runs top to bottom. Shapes only; role colours as
+// in the guide's block figure.
+type Node = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  role: string;
+};
+type Layout = {
+  name: string;
+  w: number;
+  h: number;
+  nodes: Node[];
+  plus: { x: number; y: number }[];
+  arrows: string[];
+  shortcuts: string[];
+  frame: { x: number; y: number; w: number; h: number };
+  frameLabel: { x: number; y: number; end?: boolean };
+  shape: { x: number; y: number };
+};
+
+const H = 34;
+const wide: Layout = {
+  name: 'wide',
+  w: 650,
+  h: 170,
+  nodes: [
+    { x: 10, y: 70, w: 50, h: H, label: 'X', role: 'input' },
+    { x: 90, y: 70, w: 130, h: H, label: 'norm, attention', role: 'transform' },
+    { x: 306, y: 70, w: 40, h: H, label: 'H', role: 'mix' },
+    { x: 376, y: 70, w: 110, h: H, label: 'norm, FFN', role: 'transform' },
+    { x: 590, y: 70, w: 50, h: H, label: 'X′', role: 'input' },
+  ],
+  plus: [
+    { x: 270, y: 87 },
+    { x: 538, y: 87 },
+  ],
+  arrows: [
+    'M60 87 L86 87',
+    'M220 87 L252 87',
+    'M284 87 L302 87',
+    'M346 87 L372 87',
+    'M486 87 L520 87',
+    'M552 87 L586 87',
+  ],
+  shortcuts: ['M35 70 C35 34 270 34 270 69', 'M326 70 C326 34 538 34 538 69'],
+  frame: { x: 76, y: 24, w: 490, h: 106 },
+  frameLabel: { x: 76, y: 16 },
+  shape: { x: 325, y: 156 },
+};
+
+const CX = 110;
+const phone: Layout = {
+  name: 'phone',
+  w: 240,
+  h: 470,
+  nodes: [
+    { x: CX - 30, y: 10, w: 60, h: H, label: 'X', role: 'input' },
+    {
+      x: CX - 75,
+      y: 74,
+      w: 150,
+      h: H,
+      label: 'norm, attention',
+      role: 'transform',
+    },
+    { x: CX - 30, y: 194, w: 60, h: H, label: 'H', role: 'mix' },
+    { x: CX - 75, y: 256, w: 150, h: H, label: 'norm, FFN', role: 'transform' },
+    { x: CX - 30, y: 392, w: 60, h: H, label: 'X′', role: 'input' },
+  ],
+  plus: [
+    { x: CX, y: 154 },
+    { x: CX, y: 336 },
+  ],
+  arrows: [
+    `M${CX} 44 L${CX} 70`,
+    `M${CX} 108 L${CX} 136`,
+    `M${CX} 168 L${CX} 190`,
+    `M${CX} 228 L${CX} 252`,
+    `M${CX} 290 L${CX} 318`,
+    `M${CX} 350 L${CX} 388`,
+  ],
+  shortcuts: [
+    `M${CX + 30} 27 C${CX + 110} 27 ${CX + 110} 154 ${CX + 18} 154`,
+    `M${CX + 30} 211 C${CX + 110} 211 ${CX + 110} 336 ${CX + 18} 336`,
+  ],
+  frame: { x: 22, y: 60, w: 206, h: 304 },
+  frameLabel: { x: 220, y: 356, end: true },
+  shape: { x: 120, y: 456 },
+};
+---
+
+<div class="tx-visual block">
+  {[wide, phone].map((l) => (
+    <svg
+      class={`flow ${l.name}`}
+      viewBox={`0 0 ${l.w} ${l.h}`}
+      role="img"
+      aria-label="X goes through norm and attention and is added back to itself, giving H; H goes through norm and the FFN and is added back to itself, giving X′. The block is repeated L times, and every arrow carries an n by d_model matrix."
+    >
+      <defs>
+        <marker
+          id={`blk-head-${l.name}`}
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M0 0 L8 4 L0 8 z" class="arrowhead" />
+        </marker>
+      </defs>
+      <rect
+        class="frame"
+        x={l.frame.x}
+        y={l.frame.y}
+        width={l.frame.w}
+        height={l.frame.h}
+        rx="10"
+      />
+      <text
+        class:list={['frame-label', l.frameLabel.end ? 'end' : 'start']}
+        x={l.frameLabel.x}
+        y={l.frameLabel.y}
+      >
+        block, × L
+      </text>
+      {l.arrows.map((d) => (
+        <path class="arrow" d={d} marker-end={`url(#blk-head-${l.name})`} />
+      ))}
+      {l.shortcuts.map((d) => (
+        <path
+          class="arrow shortcut"
+          d={d}
+          marker-end={`url(#blk-head-${l.name})`}
+        />
+      ))}
+      {l.nodes.map((n) => (
+        <g class={`node r-${n.role}`}>
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" />
+          <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 4}>
+            {n.label}
+          </text>
+        </g>
+      ))}
+      {l.plus.map((p) => (
+        <g class="node r-mix">
+          <circle cx={p.x} cy={p.y} r="14" />
+          <text x={p.x} y={p.y + 5} class="plus">
+            +
+          </text>
+        </g>
+      ))}
+      <text class="shape" x={l.shape.x} y={l.shape.y}>
+        every arrow: n × d_model
+      </text>
+    </svg>
+  ))}
+  <p class="tx-caption">
+    H = X + attention(norm(X)), then X′ = H + FFN(norm(H)). X′ is the next
+    block’s input.
+  </p>
+</div>
+
+<style>
+  .flow {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+  }
+  .flow.phone {
+    display: none;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  @media (max-width: 639.98px) {
+    .flow.wide {
+      display: none;
+    }
+    .flow.phone {
+      display: block;
+    }
+  }
+  /* The block: a solid outline round a light tint, as on the hub. */
+  .frame {
+    fill: color-mix(in srgb, var(--color-text) 2.5%, var(--color-transparent));
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+  .arrow {
+    fill: none;
+    stroke: var(--color-text-3);
+    stroke-width: 1.5;
+  }
+  .shortcut {
+    stroke-dasharray: 5 4;
+  }
+  .arrowhead {
+    fill: var(--color-text-3);
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  text.start {
+    text-anchor: start;
+  }
+  text.end {
+    text-anchor: end;
+  }
+  text.plus {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .frame-label,
+  .shape {
+    fill: var(--color-text-2);
+    font-size: 11px;
+  }
+  .node rect,
+  .node circle {
+    stroke-width: 1.5;
+  }
+  .r-input :is(rect, circle) {
+    stroke: var(--color-role-input);
+    fill: color-mix(in srgb, var(--color-role-input) 14%, var(--color-surface));
+  }
+  .r-transform :is(rect, circle) {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-surface)
+    );
+  }
+  .r-mix :is(rect, circle) {
+    stroke: var(--color-role-mix);
+    fill: color-mix(in srgb, var(--color-role-mix) 14%, var(--color-surface));
+  }
+  .tx-caption {
+    margin-bottom: 0;
+  }
+</style>

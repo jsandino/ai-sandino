@@ -1,0 +1,120 @@
+---
+// §25's figure: the FFN for one token. 4 inputs, 8 hidden units and 4
+// outputs, every input linked to every hidden unit (W₁, 4 × 8) and every
+// hidden unit to every output (W₂, 8 × 4); the activation acts on each
+// hidden unit. Shapes only.
+const IN_X = 40;
+const HID_X = 170;
+const OUT_X = 300;
+const R = 10;
+const col = (n: number, gap: number, mid: number) =>
+  Array.from({ length: n }, (_, i) => mid + (i - (n - 1) / 2) * gap);
+const MID = 132;
+const ins = col(4, 48, MID);
+const hid = col(8, 28, MID);
+const outs = col(4, 48, MID);
+const links = (xa: number, ya: number[], xb: number, yb: number[]) =>
+  ya.flatMap((a) => yb.map((b) => ({ x1: xa + R, y1: a, x2: xb - R, y2: b })));
+const w1 = links(IN_X, ins, HID_X, hid);
+const w2 = links(HID_X, hid, OUT_X, outs);
+---
+
+<div class="tx-visual network">
+  <svg
+    viewBox="0 0 340 290"
+    role="img"
+    aria-label="One token's 4 numbers each feed all 8 hidden units through W1, 4 by 8; the activation acts on each hidden unit; all 8 feed each of the 4 outputs through W2, 8 by 4."
+  >
+    <g class="links w1">
+      {w1.map((l) => (
+        <line {...l} />
+      ))}
+    </g>
+    <g class="links w2">
+      {w2.map((l) => (
+        <line {...l} />
+      ))}
+    </g>
+    {ins.map((y) => (
+      <circle class="r-input" cx={IN_X} cy={y} r={R} />
+    ))}
+    {hid.map((y) => (
+      <circle class="r-transform" cx={HID_X} cy={y} r={R} />
+    ))}
+    {outs.map((y) => (
+      <circle class="r-output" cx={OUT_X} cy={y} r={R} />
+    ))}
+    <text x={(IN_X + HID_X) / 2} y="14">
+      W₁ 4 × 8
+    </text>
+    <text x={(HID_X + OUT_X) / 2} y="14">
+      W₂ 8 × 4
+    </text>
+    <text x={IN_X} y="262">
+      in: 4
+    </text>
+    <text x={HID_X} y="262">
+      hidden: 8
+    </text>
+    <text x={HID_X} y="280" class="act">
+      then activation
+    </text>
+    <text x={OUT_X} y="262">
+      out: 4
+    </text>
+  </svg>
+  <p class="tx-caption">
+    Here 4 → 8 → 4; real models widen about 4×, from 512 to 2,048 in the
+    original transformer. The output has the token’s original size, so it can be
+    added back to it.
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+  }
+  .links line {
+    stroke: var(--color-text-3);
+    stroke-width: 0.75;
+    opacity: 0.7;
+  }
+  circle {
+    stroke-width: 1.5;
+  }
+  .r-input {
+    stroke: var(--color-role-input);
+    fill: color-mix(in srgb, var(--color-role-input) 22%, var(--color-surface));
+  }
+  .r-transform {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 22%,
+      var(--color-surface)
+    );
+  }
+  .r-output {
+    stroke: var(--color-role-output);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-output) 22%,
+      var(--color-surface)
+    );
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  text.act {
+    fill: var(--color-text-2);
+  }
+  .tx-caption {
+    margin-bottom: 0;
+  }
+</style>

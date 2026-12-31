@@ -38,7 +38,9 @@ test('the pipeline shows the five explainers in order, linking only complete one
     explainers.filter((e) => e.status === 'complete').length,
   );
   await expect(
-    page.getByRole('button', { name: '04 Feed-forward, coming soon' }),
+    page.getByRole('button', {
+      name: '05 Prediction and model families, coming soon',
+    }),
   ).toBeVisible();
 });
 
@@ -50,9 +52,9 @@ test('focusing a stage fills the card; leaving restores the prompt', async ({
   const card = page.locator('[data-card]');
   await expect(card).toHaveAttribute('aria-live', 'polite');
   await expect(card).toHaveText(PROMPT);
-  await page.getByRole('button', { name: /^04 Feed-forward/ }).focus();
-  await expect(card).toContainText('04 · Parts VI and VIII');
-  await expect(card).toContainText('Feed-forward');
+  await page.getByRole('button', { name: /^05 Prediction/ }).focus();
+  await expect(card).toContainText('05 · Parts IX–X');
+  await expect(card).toContainText('Prediction and model families');
   await expect(card).toContainText('Coming soon');
   await page.getByRole('link', { name: 'Download the guide (PDF)' }).focus();
   await expect(card).toHaveText(PROMPT);
