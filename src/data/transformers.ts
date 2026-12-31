@@ -35,7 +35,7 @@ export const explainers: Explainer[] = [
     parts: 'Part VII',
     summary:
       "Each sub-layer's output is added back to its input, and normalization keeps the values in a stable range as blocks stack up.",
-    status: 'coming-soon',
+    status: 'complete',
   },
   {
     slug: 'feed-forward',

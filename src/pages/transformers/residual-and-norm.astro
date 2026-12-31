@@ -1,0 +1,95 @@
+---
+// Explainer 03, "Residual & norm" (docs/briefs/transformers/residual-and-norm.md):
+// the guide's Part VII. The shortcut around every sub-layer and why a deep
+// stack needs it, then normalization and where it goes. The series
+// navigation sits at the top and the end.
+import Backdrop from '@/components/Backdrop.astro';
+import Pager from '@/components/transformers/Pager.astro';
+import SeriesNav from '@/components/transformers/SeriesNav.astro';
+import Gradient from '@/components/transformers/residual-norm/Gradient.astro';
+import Norm from '@/components/transformers/residual-norm/Norm.astro';
+import Placement from '@/components/transformers/residual-norm/Placement.astro';
+import Residual from '@/components/transformers/residual-norm/Residual.astro';
+import { explainers } from '@/data/transformers';
+import { topics } from '@/data/topics';
+import Base from '@/layouts/Base.astro';
+import '@/styles/transformers/explainer.css';
+
+const page = explainers.find((e) => e.slug === 'residual-and-norm')!;
+const topic = topics.find((t) => t.slug === 'transformers')!;
+const lead =
+  'Each sub-layer’s output is added back to its input, and normalization keeps every token’s numbers in a stable range, so dozens of blocks can be stacked and still train.';
+---
+
+<Base title={`${page.title} · Transformers`} description={lead}>
+  <Backdrop slot="backdrop" />
+  <section id="hero" class="pt-24 pb-6" aria-labelledby="hero-title">
+    <SeriesNav current={page.slug} />
+    <h1 id="hero-title" class="mb-[18px] text-[clamp(40px,7vw,72px)]">
+      {page.title}
+    </h1>
+    <p class="text-text-2 max-w-[640px] text-[clamp(17px,2vw,20px)]">{lead}</p>
+    <a
+      href={topic.pdf}
+      download
+      class="text-accent-text mt-5 inline-block font-mono text-xs tracking-[0.1em] uppercase underline-offset-4 hover:underline"
+    >
+      {page.parts} in the guide (PDF)
+    </a>
+  </section>
+
+  <section id="residual" class="tx-section" aria-labelledby="residual-title">
+    <span class="tx-label">01 · Residual connection</span>
+    <h2 id="residual-title">Add, don’t replace</h2>
+    <p class="tx-text">
+      Every sub-layer, attention or feed-forward, is wrapped in a shortcut: its
+      input is added to its output. Each layer adds to the vectors flowing
+      through the model instead of replacing them.
+    </p>
+    <Residual />
+  </section>
+
+  <section id="gradient" class="tx-section" aria-labelledby="gradient-title">
+    <span class="tx-label">02 · Why it helps</span>
+    <h2 id="gradient-title">A path for the learning signal</h2>
+    <p class="tx-text">
+      Training sends a learning signal, the gradient, back from the output
+      through every layer. If each layer shrinks it, the early layers of a deep
+      stack barely learn. The shortcut gives the signal a path around each
+      layer’s weights.
+    </p>
+    <Gradient />
+  </section>
+
+  <section id="norm" class="tx-section" aria-labelledby="norm-title">
+    <span class="tx-label">03 · Normalization</span>
+    <h2 id="norm-title">Keeping the scale steady</h2>
+    <p class="tx-text">
+      Each layer adds its output to the stream, so as blocks stack up the
+      numbers can drift, growing larger or smaller from layer to layer. Large
+      values make large attention scores, and softmax turns those into
+      all-or-nothing weights (Attention, section 04). Layer normalization fixes
+      the scale: it rescales each token’s vector on its own, subtracting its
+      mean and dividing by its standard deviation.
+    </p>
+    <Norm />
+    <p class="tx-note">
+      Llama and many recent models use RMSNorm, which skips the recentering and
+      divides by the root mean square: here √7.5 ≈ 2.739, giving 0.730, −0.365,
+      0, 1.826. It is cheaper, and the scale is still fixed.
+    </p>
+  </section>
+
+  <section id="placement" class="tx-section" aria-labelledby="placement-title">
+    <span class="tx-label">04 · Where the norm goes</span>
+    <h2 id="placement-title">Before the sub-layer, or after the add</h2>
+    <p class="tx-text">
+      The original transformer normalized after the addition (post-norm). Most
+      recent models normalize the sub-layer’s input instead (pre-norm), so the
+      shortcut carries x untouched.
+    </p>
+    <Placement />
+  </section>
+
+  <Pager current={page.slug} />
+</Base>

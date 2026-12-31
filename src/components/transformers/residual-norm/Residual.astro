@@ -1,0 +1,248 @@
+---
+// §29: the residual connection, y = x + F(x), as grids drawn to scale
+// (n = 3, d_model = 4): x goes through the sub-layer and around it, and the
+// two meet at the +. A wide layout runs left to right; a phone layout runs
+// top to bottom. Shapes only.
+const CELL = 12;
+type Grid = { x: number; y: number; role: string; label: string };
+type Layout = {
+  name: string;
+  w: number;
+  h: number;
+  grids: Grid[];
+  box: { x: number; y: number; w: number; h: number };
+  plus: { x: number; y: number };
+  arrows: string[];
+  shortcut: string;
+  note: { x: number; y: number; rotate?: number };
+  labelAt: (g: Grid) => { x: number; y: number; anchor: string };
+};
+const GW = 4 * CELL;
+const GH = 3 * CELL;
+
+const wide: Layout = {
+  name: 'wide',
+  w: 460,
+  h: 140,
+  grids: [
+    { x: 20, y: 70, role: 'input', label: 'x 3 × 4' },
+    { x: 248, y: 70, role: 'transform', label: 'F(x) 3 × 4' },
+    { x: 394, y: 70, role: 'output', label: 'y 3 × 4' },
+  ],
+  box: { x: 106, y: 70, w: 106, h: 36 },
+  plus: { x: 346, y: 88 },
+  arrows: [
+    'M72 88 L102 88',
+    'M216 88 L244 88',
+    'M300 88 L330 88',
+    'M362 88 L390 88',
+  ],
+  shortcut: 'M44 66 C44 22 346 22 346 72',
+  note: { x: 195, y: 24 },
+  labelAt: (g) => ({ x: g.x + GW / 2, y: g.y + GH + 16, anchor: 'middle' }),
+};
+
+const phone: Layout = {
+  name: 'phone',
+  w: 240,
+  h: 316,
+  grids: [
+    { x: 86, y: 20, role: 'input', label: 'x 3 × 4' },
+    { x: 86, y: 152, role: 'transform', label: 'F(x) 3 × 4' },
+    { x: 86, y: 276, role: 'output', label: 'y 3 × 4' },
+  ],
+  box: { x: 62, y: 88, w: 96, h: 32 },
+  plus: { x: 110, y: 230 },
+  arrows: [
+    'M110 60 L110 84',
+    'M110 124 L110 148',
+    'M110 192 L110 214',
+    'M110 246 L110 272',
+  ],
+  shortcut: 'M82 38 C30 38 30 230 94 230',
+  note: { x: 30, y: 134, rotate: -90 },
+  labelAt: (g) => ({ x: g.x + GW + 10, y: g.y + GH / 2 + 4, anchor: 'start' }),
+};
+
+const cells = (g: Grid) =>
+  Array.from({ length: 12 }, (_, k) => ({
+    x: g.x + (k % 4) * CELL,
+    y: g.y + Math.floor(k / 4) * CELL,
+  }));
+---
+
+<div class="tx-visual residual">
+  {[wide, phone].map((l) => (
+    <svg
+      class={`flow ${l.name}`}
+      viewBox={`0 0 ${l.w} ${l.h}`}
+      role="img"
+      aria-label="x, 3 by 4, goes through the sub-layer F to give F(x), 3 by 4, and also straight around it, unchanged. The two are added to give y, 3 by 4."
+    >
+      <defs>
+        <marker
+          id={`res-head-${l.name}`}
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M0 0 L8 4 L0 8 z" class="arrowhead" />
+        </marker>
+      </defs>
+      {l.arrows.map((d) => (
+        <path class="arrow" d={d} marker-end={`url(#res-head-${l.name})`} />
+      ))}
+      <path
+        class="arrow shortcut"
+        d={l.shortcut}
+        marker-end={`url(#res-head-${l.name})`}
+      />
+      <text
+        class="note"
+        x={l.note.x}
+        y={l.note.y}
+        transform={
+          l.note.rotate
+            ? `rotate(${l.note.rotate} ${l.note.x} ${l.note.y})`
+            : undefined
+        }
+      >
+        shortcut: x, unchanged
+      </text>
+      <g class="box">
+        <rect x={l.box.x} y={l.box.y} width={l.box.w} height={l.box.h} rx="6" />
+        <text x={l.box.x + l.box.w / 2} y={l.box.y + l.box.h / 2 + 4}>
+          sub-layer F
+        </text>
+      </g>
+      <g class="plus">
+        <circle cx={l.plus.x} cy={l.plus.y} r="14" />
+        <text x={l.plus.x} y={l.plus.y + 5}>
+          +
+        </text>
+      </g>
+      {l.grids.map((g) => {
+        const at = l.labelAt(g);
+        return (
+          <g class={`grid r-${g.role}`}>
+            {cells(g).map((c) => (
+              <rect x={c.x} y={c.y} width={CELL} height={CELL} />
+            ))}
+            <text
+              x={at.x}
+              y={at.y}
+              class:list={['label', at.anchor === 'start' && 'start']}
+            >
+              {g.label}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  ))}
+  <p class="tx-caption">
+    y = x + F(x). The addition needs x and F(x) to have the same shape, which is
+    why every layer keeps d_model numbers per token.
+  </p>
+</div>
+
+<style>
+  .flow {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+  }
+  .flow.phone {
+    display: none;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  @media (max-width: 639.98px) {
+    .flow.wide {
+      display: none;
+    }
+    .flow.phone {
+      display: block;
+    }
+  }
+  .arrow {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+  .shortcut {
+    stroke-dasharray: 5 4;
+  }
+  .arrowhead {
+    fill: var(--color-border-strong);
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+  .start {
+    text-anchor: start;
+  }
+  .note {
+    fill: var(--color-text-2);
+    font-size: 11px;
+  }
+  .grid rect {
+    stroke-width: 1;
+  }
+  .r-input rect {
+    stroke: var(--color-role-input);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-input) 22%,
+      var(--color-transparent)
+    );
+  }
+  .r-transform rect {
+    stroke: var(--color-role-transform);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 22%,
+      var(--color-transparent)
+    );
+  }
+  .r-output rect {
+    stroke: var(--color-role-output);
+    fill: color-mix(
+      in srgb,
+      var(--color-role-output) 22%,
+      var(--color-transparent)
+    );
+  }
+  .box rect {
+    fill: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-transparent)
+    );
+    stroke: var(--color-role-transform);
+    stroke-width: 1.5;
+  }
+  .plus circle {
+    fill: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+    stroke: var(--color-role-mix);
+    stroke-width: 1.5;
+  }
+  .plus text {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .tx-caption {
+    margin-bottom: 0;
+  }
+</style>
