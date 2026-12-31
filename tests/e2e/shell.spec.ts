@@ -70,6 +70,18 @@ for (const scheme of ['dark', 'light'] as const) {
   });
 }
 
+// Before any CSS loads, the color-scheme meta decides the colour of a
+// blank frame during a page change; without it Chrome can flash white.
+for (const scheme of ['dark', 'light'] as const) {
+  test(`the color-scheme meta is ${scheme} before CSS in ${scheme} mode`, async ({
+    page,
+  }) => {
+    await useTheme(page, scheme);
+    await page.goto('/');
+    expect(await meta(page, 'name', 'color-scheme')).toBe(scheme);
+  });
+}
+
 test('defaults to dark even when the system prefers light', async ({
   page,
 }) => {

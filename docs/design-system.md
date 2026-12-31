@@ -22,6 +22,12 @@ accent differs by theme: **emerald on dark, amber on light**. The favicon
 follows the site's theme (see Brand marks). Rationale:
 [ADR 0015](decisions/0015-dark-default-theme-toggle.md).
 
+The theme is set before first paint, so it never flashes. A
+`<meta name="color-scheme" content="dark">` in the head (switched to
+`light` for a saved light theme) also keeps the browser's blank frame
+dark during a page change, before any CSS has loaded; without it, Chrome
+sometimes showed one white frame as the page faded.
+
 ## Colour tokens
 
 | Token | Dark | Light | Use |

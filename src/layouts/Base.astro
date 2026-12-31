@@ -81,19 +81,29 @@ const imageUrl = new URL(image, origin).href;
     </style>
     <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!--
+      Dark before any CSS loads: during a page change Chrome can draw one
+      frame of the new page before its stylesheets apply, and without this
+      that frame is the browser's default white. The script below switches
+      it to light for a saved light theme; once CSS loads, color-scheme in
+      global.css takes over.
+    -->
+    <meta name="color-scheme" content="dark" />
     <script is:inline>
       // Mark the page as scripted before first paint, so a page that swaps
       // a plain fallback for an enhanced view (the Heuristics list for its
       // graph) can show the right one from the start, with no layout shift.
       document.documentElement.classList.add('js');
-      // Dark by default; restore a saved light choice, and its favicon,
-      // before first paint so it doesn't flash (docs/decisions/0015).
-      // Runs after the icon link so it can find it. Storage can be blocked.
+      // Dark by default; restore a saved light choice, its favicon and its
+      // color-scheme meta, before first paint so it doesn't flash
+      // (docs/decisions/0015). Runs after the icon link and the meta so it
+      // can find them. Storage can be blocked.
       try {
         if (localStorage.getItem('theme') === 'light') {
           document.documentElement.dataset.theme = 'light';
           document.querySelector('link[rel="icon"]').href =
             '/favicon-light.svg';
+          document.querySelector('meta[name="color-scheme"]').content = 'light';
         }
       } catch {
         // Blocked storage: stay dark.
