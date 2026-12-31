@@ -37,11 +37,10 @@ test('the pipeline shows the five explainers in order, linking only complete one
   await expect(page.locator('.pipeline:visible a.node')).toHaveCount(
     explainers.filter((e) => e.status === 'complete').length,
   );
-  await expect(
-    page.getByRole('button', {
-      name: '05 Prediction and model families, coming soon',
-    }),
-  ).toBeVisible();
+  // Every explainer is complete, so every stage is a link.
+  await expect(page.locator('.pipeline:visible a.node')).toHaveCount(
+    explainers.length,
+  );
 });
 
 test('focusing a stage fills the card; leaving restores the prompt', async ({
@@ -52,10 +51,13 @@ test('focusing a stage fills the card; leaving restores the prompt', async ({
   const card = page.locator('[data-card]');
   await expect(card).toHaveAttribute('aria-live', 'polite');
   await expect(card).toHaveText(PROMPT);
-  await page.getByRole('button', { name: /^05 Prediction/ }).focus();
+  await page
+    .locator('.pipeline:visible')
+    .getByRole('link', { name: /^05 Prediction/ })
+    .focus();
   await expect(card).toContainText('05 · Parts IX–X');
   await expect(card).toContainText('Prediction and model families');
-  await expect(card).toContainText('Coming soon');
+  await expect(card).toContainText('Live');
   await page.getByRole('link', { name: 'Download the guide (PDF)' }).focus();
   await expect(card).toHaveText(PROMPT);
 });

@@ -1,6 +1,6 @@
 # Brief — Prediction and model families explainer (`/transformers/prediction`)
 
-- **Status:** Ready
+- **Status:** Done
 - **Roadmap:** [phase 005](../../roadmap/phase-005.md), step 8 (gated)
 - **Source:** the guide's Parts IX–X
   (`src/content/transformers/10-part-9-output-processing.md`,
@@ -48,13 +48,13 @@ All user-facing text. Captions are stepper steps in order.
 
 | Where | Text | Source |
 |---|---|---|
-| Lead | The last vector becomes a probability for every possible next token; and the same blocks, wired differently, make the three families of transformer. | `transformers.ts` |
+| Lead | The last vector becomes a probability for every possible next token; and the same blocks, wired differently, make the three transformer families. | `transformers.ts` |
 | PDF link | Parts IX–X in the guide (PDF) | `transformers.ts` |
 | Section labels | 01 · Logits · 02 · Next token · 03 · Model families | placeholder OK |
 | Section titles | From vector to scores · From scores to the next token · Same blocks, three families | placeholder OK |
 | 01 text | After the last block, each position is a vector of d_model numbers. One last norm steadies its scale, and the unembedding matrix U scores the vector against every token in the vocabulary: one dot product per token, called its logit. Here U is page 01’s embedding matrix, transposed. | §36 |
 | 01 matrices | z (1 × 4) · U (4 × 6) = logits (1 × 6), columns labelled by token 0–5. | §36 |
-| 01 captions | 1. z: the last position’s vector after the final norm (page 01’s row 2, as if the blocks had left it unchanged). 2. z times column 0 of U: 1.60 × 0.10 + 0.32 × 0.20 + 0.64 × 0.30 + 0.96 × 0.40 = 0.80. 3. The other columns the same way: one score per token. Tokens 1 and 4 score highest, 1.25. | §36 |
+| 01 captions | 1. z: the last position’s vector after the final norm (page 01’s row 2, as if the blocks had left it unchanged). 2. z times column 0 of U: 1.60 × 0.10 + 0.32 × 0.20 + 0.64 × 0.30 + 0.96 × 0.40 = 0.80. 3. The other columns are computed the same way, giving one score per token. Tokens 1 and 4 score highest, 1.25. | §36 |
 | 02 text | Softmax turns the scores into probabilities that add up to 1, as in attention but over the whole vocabulary (32,000 tokens in Llama 2). The model picks a next token, appends it, and runs again. | §37–38 |
 | 02 table | Label: “After “the cat sat on the”: four candidates from a toy vocabulary.” The softmax table (token · logit · e^logit · probability, and the sum), “mat” highlighted, then “mat, step by step”: logit 2.0; e^2.0 = 7.39; sum 7.39 + 2.72 + 1.65 + 0.37 = 12.12; probability 7.39 ÷ 12.12 = 0.61. | §37 |
 | 02 captions | 1. Four candidate next tokens and their logits. 2. Each logit’s exponential: 7.39, 2.72, 1.65, 0.37, which sum to 12.12. 3. Each exponential divided by the sum: 0.61, 0.22, 0.14, 0.03. The highest logit, “mat”, is the likeliest next token. | §37 |
