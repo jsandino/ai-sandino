@@ -249,7 +249,7 @@ state with no movement.
 | Hub spark | jagged accent arc sweeping ~half a lap round the hub in 0.7s, every 2.5–5s, after the entrance | Topic graph hub and hub graphs' hub (loop) |
 | Pipeline entrance | nodes fade up (y 12→0px, 0.9s ease-out) left to right, 160ms stagger; then the line draws in (1.1s ease-in-out) and the block's frame fades in | Transformers hub |
 | Token pulse | a 4px accent dot with a glow runs the line from "text" to "next token" in 2.6s (ease-in-out), passing under each node, every 2.5–5s after the entrance | Transformers hub (loop) |
-| Page fade | the old page fades out in place (300ms ease-in), then the new one fades in (500ms ease-out, after a 150ms delay); no movement; the header stays put; cross-document View Transitions, so unsupported browsers (Firefox) just navigate | Every navigation |
+| Page fade | the old page fades out in place (300ms ease-in), then the new one fades in (500ms ease-out, after a 150ms delay); no movement; the header stays put; cross-document View Transitions, so unsupported browsers (Firefox) just navigate; the rules sit in an inline `<style>` in the head of `Base.astro`, because Chrome skips the fade when the opt-in is in a stylesheet that hasn't loaded when the new page can first render | Every navigation |
 | Sticky header | backdrop blur 10px with a gradient mask | Always |
 
 Entrances trigger once, when an element scrolls into view. Nothing loops
