@@ -293,6 +293,31 @@ test.describe('motion', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  // In an external stylesheet, the opt-in can arrive after Chrome checks
+  // the new page for it, and the fade is skipped. So every rule that turns
+  // it on must sit in an inline <style> in the head.
+  test('the page fade opt-in is inline in the head', async ({ page }) => {
+    await page.goto('/');
+    const sheets = await page.evaluate(() =>
+      [...document.styleSheets]
+        .filter((s) =>
+          [...s.cssRules].some(
+            (r) =>
+              r.constructor.name === 'CSSViewTransitionRule' ||
+              (r instanceof CSSMediaRule &&
+                [...r.cssRules].some(
+                  (m) => m.constructor.name === 'CSSViewTransitionRule',
+                )),
+          ),
+        )
+        .map((s) => ({
+          inline: s.href === null,
+          inHead: s.ownerNode?.parentNode === document.head,
+        })),
+    );
+    expect(sheets).toEqual([{ inline: true, inHead: true }]);
+  });
+
   test('pages do not fade under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

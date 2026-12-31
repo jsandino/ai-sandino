@@ -155,10 +155,9 @@ see [`development.md`](development.md#the-pdf-hook).
 - Cloudflare Pages builds and deploys every merge to `main`, and builds a
   preview for every PR.
 - `public/_headers` caches the hashed `/_astro/` files (CSS, fonts,
-  scripts) for a year as immutable. Pages' default (`max-age=0,
-  must-revalidate`) made every navigation revalidate them, and Chrome then
-  often skipped the page fade. HTML keeps the default, so deploys show at
-  once. `tests/unit/headers.test.ts` guards the rule.
+  scripts) for a year as immutable, so navigations don't revalidate them.
+  Pages' default is `max-age=0, must-revalidate`. HTML keeps the default,
+  so deploys show at once. `tests/unit/headers.test.ts` guards the rule.
 - CI runs on every PR (see [`development.md`](development.md#ci)).
 
 ## Repository layout
