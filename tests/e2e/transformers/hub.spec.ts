@@ -50,9 +50,9 @@ test('focusing a stage fills the card; leaving restores the prompt', async ({
   const card = page.locator('[data-card]');
   await expect(card).toHaveAttribute('aria-live', 'polite');
   await expect(card).toHaveText(PROMPT);
-  await page.getByRole('button', { name: /^02 Attention/ }).focus();
-  await expect(card).toContainText('02 · Parts III–V');
-  await expect(card).toContainText('Attention');
+  await page.getByRole('button', { name: /^03 Residual & norm/ }).focus();
+  await expect(card).toContainText('03 · Part VII');
+  await expect(card).toContainText('Residual & norm');
   await expect(card).toContainText('Coming soon');
   await page.getByRole('link', { name: 'Download the guide (PDF)' }).focus();
   await expect(card).toHaveText(PROMPT);

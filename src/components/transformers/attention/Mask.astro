@@ -1,0 +1,143 @@
+---
+// §23: the causal mask on the guide's example. The stepper goes from the
+// scaled scores, to the scores with the mask added (−∞ above the diagonal),
+// to the weights; then query 1's softmax is worked through in full, as in
+// sections 04 and 05.
+import Matrix from '@/components/transformers/Matrix.astro';
+import SoftmaxTable from '@/components/transformers/SoftmaxTable.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import {
+  A_MASKED,
+  MASKED,
+  MASKED_ROW1,
+  SCALED,
+} from '@/lib/transformers/attention';
+
+const qs = ['q0', 'q1', 'q2'];
+const ks = ['k0', 'k1', 'k2'];
+const cell = (m: string, r: number, c: number) =>
+  `[data-m="${m}"] tbody tr[data-row="${r}"] td[data-col="${c}"]`;
+const future = [
+  [0, 1],
+  [0, 2],
+  [1, 2],
+].map(([r, c]) => cell('MS', r, c));
+const row = (m: string, r: number) => `[data-m="${m}"] tr[data-row="${r}"]`;
+
+const f3 = (v: number) =>
+  v === -Infinity ? '−∞' : v.toFixed(3).replace('-', '−');
+const q1 = MASKED_ROW1;
+const rows = q1.scores.map((s, i) => ({
+  score: f3(s),
+  exp: f3(q1.exps[i]),
+  weight: q1.weights[i],
+  weightText: f3(q1.weights[i]),
+}));
+
+const steps = [
+  {
+    caption: 'The example’s scaled scores.',
+    lit: ['[data-m="SC"] tr'],
+  },
+  {
+    caption: 'The mask sets every score above the diagonal to −∞.',
+    lit: future,
+    show: ['.to-masked'],
+  },
+  {
+    caption:
+      'Softmax again: row 1 goes from 0.334, 0.361, 0.305 to 0.481, 0.519, 0. Its weight on the future is shared over the rest, in the same proportions.',
+    lit: [row('AM', 1)],
+    show: ['.to-weights', '.q1'],
+  },
+  {
+    caption:
+      'Row 0 sees only itself (1.000); row 2 sees everything, so it doesn’t change.',
+    lit: [row('AM', 0), row('AM', 2)],
+  },
+];
+---
+
+<div class="tx-visual">
+  <Stepper label="Applying the causal mask" steps={steps}>
+    <div class="eq">
+      <Matrix
+        id="SC"
+        name="scaled scores"
+        rows={SCALED}
+        role="mix"
+        rowLabels={qs}
+        colLabels={ks}
+        decimals={3}
+      />
+      <span class="to-masked reveal step">
+        <span class="op" aria-hidden="true">
+          + mask →
+        </span>
+        <Matrix
+          id="MS"
+          name="masked"
+          rows={MASKED}
+          role="mix"
+          rowLabels={qs}
+          colLabels={ks}
+          decimals={3}
+        />
+      </span>
+      <span class="to-weights reveal step">
+        <span class="op" aria-hidden="true">
+          softmax →
+        </span>
+        <Matrix
+          id="AM"
+          name="A"
+          rows={A_MASKED}
+          role="mix"
+          rowLabels={qs}
+          colLabels={ks}
+          decimals={3}
+        />
+      </span>
+    </div>
+    <div class="q1 reveal">
+      <p class="title">Query 1, after the mask</p>
+      <SoftmaxTable
+        rows={rows}
+        sum={f3(q1.sum)}
+        weightSum="1.000"
+        scoreLabel="masked"
+        scoreLine={`${rows[0].score} + 0 = ${rows[0].score}`}
+      />
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .op {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-text-2);
+    white-space: nowrap;
+  }
+  .q1 {
+    margin-top: 28px;
+  }
+  .title {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+</style>

@@ -111,11 +111,14 @@ test('RoPE: one Rotate turns both pairs, and both score −3', async ({
   await expect(scores).toHaveText(['4', '4']);
 });
 
-test('both pager arrows are dimmed while no other page is complete', async ({
+test('the pager leads on to Attention; there is no page before', async ({
   page,
 }) => {
-  await expect(page.locator('.pager a')).toHaveCount(0);
-  await expect(page.locator('.pager .arrow.off')).toHaveCount(2);
+  await expect(page.locator('.pager a')).toHaveAttribute(
+    'href',
+    '/transformers/attention',
+  );
+  await expect(page.locator('.pager .arrow.off')).toHaveCount(1);
 });
 
 test('the hub links this page from its pipeline', async ({ page }) => {

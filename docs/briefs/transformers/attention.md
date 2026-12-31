@@ -1,6 +1,6 @@
 # Brief — Attention explainer (`/transformers/attention`)
 
-- **Status:** Ready
+- **Status:** Done
 - **Roadmap:** [phase 005](../../roadmap/phase-005.md), step 5 (gated)
 - **Source:** the guide's Parts III–V
   (`src/content/transformers/04-part-3-scaled-dot-product-attention.md`,
@@ -98,8 +98,11 @@ All user-facing text. Captions are stepper steps in order.
 | 06 caption | V is one-hot, so each output row equals its row of weights: you can read off who attended to whom. In a real model V holds learned vectors, and the output mixes them. | §15 |
 | 07 text | One head gives each token one way of attending. Several heads run side by side, each with its own projections, so one can follow the previous word while another tracks the subject. Their outputs are joined and mixed by W_O. | §17, §19 |
 | 07 captions | 1. One projection makes the queries of every head at once: here 4 columns for 2 heads. 2. Columns 1–2 are head 1's queries, columns 3–4 head 2's. Each head scores only its own columns. 3. Each head outputs 3 × 2; side by side they make 3 × 4, which W_O mixes into one result. | §18–19 |
+| 07 shapes | head 1 output 3 × 2 · head 2 output 3 × 2 → concat 3 × 4 · W_O → output 3 × 4 (shapes only: the guide gives no numbers for the heads' outputs) | §18–19 |
 | 07 notes | Studies of trained models find heads that attend to the previous token, and induction heads that complete repeated patterns. · Each layer's attention has 4 · d_model² weights: W_Q, W_K, W_V and W_O. · Many recent models share keys and values across groups of heads (grouped-query attention). It shrinks the memory kept for each token while generating: for Llama 2 70B at 4,096 tokens, 1.25 GiB instead of 10 GiB. | §17, §20, §21 |
 | 08 text | A model that predicts the next token must not see it. The causal mask lets each token attend only to itself and earlier tokens: future scores are set to −∞ before softmax, so their weights become 0. | §22–23 |
+| 08 matrices | scaled scores → + mask → masked (−∞ above the diagonal) → softmax → A | §23 |
+| 08 table | "Query 1, after the mask": the softmax table (key · masked · e^score · weight, and the sum), then row k0 step by step: score 0.393 + 0 = 0.393; e^0.393 = 1.481; sum 1.481 + 1.596 + 0.000 = 3.077; weight 1.481 ÷ 3.077 = 0.481. | §23, computed |
 | 08 captions | 1. The example's scaled scores. 2. The mask sets every score above the diagonal to −∞. 3. Softmax again: row 1 goes from 0.334, 0.361, 0.305 to 0.481, 0.519, 0. Its weight on the future is shared over the rest, in the same proportions. 4. Row 0 sees only itself (1.000); row 2 sees everything, so it doesn't change. | §23 |
 
 Labels, aria-labels and matrix captions (`Q 3 × 3`) follow page 01's

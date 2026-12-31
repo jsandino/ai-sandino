@@ -1,0 +1,134 @@
+---
+// §18–19: many heads, with the guide's 2-head example (n = 3, d_model = 4,
+// d_k = 2). One projection makes every head's queries; the columns split
+// into heads; each head's output is 3 × 2, and side by side they make the
+// 3 × 4 concatenation that W_O mixes. The guide gives no numbers for the
+// heads' outputs, so step 3 shows their shapes only.
+import Matrix from '@/components/transformers/Matrix.astro';
+import Stepper from '@/components/transformers/Stepper.astro';
+import { Q_HEAD1, Q_HEAD2, Q_HEADS } from '@/lib/transformers/attention';
+
+const steps = [
+  {
+    caption:
+      'One projection makes the queries of every head at once: here 4 columns for 2 heads.',
+    lit: ['[data-m="QH"] tr'],
+  },
+  {
+    caption:
+      'Columns 1–2 are head 1’s queries, columns 3–4 head 2’s. Each head scores only its own columns.',
+    show: ['.split'],
+  },
+  {
+    caption:
+      'Each head outputs 3 × 2; side by side they make 3 × 4, which W_O mixes into one result.',
+    show: ['.shapes'],
+  },
+];
+---
+
+<div class="tx-visual heads">
+  <Stepper label="Splitting the queries into two heads" steps={steps}>
+    <div class="rows">
+      <Matrix
+        id="QH"
+        name="Q"
+        rows={Q_HEADS}
+        role="transform"
+        colLabels={['h1', 'h1', 'h2', 'h2']}
+      />
+      <div class="split reveal">
+        <Matrix id="Q1" name="Q⁽¹⁾ head 1" rows={Q_HEAD1} role="transform" />
+        <Matrix id="Q2" name="Q⁽²⁾ head 2" rows={Q_HEAD2} role="transform" />
+      </div>
+      <div class="shapes reveal">
+        <span class="blk head">
+          <span>head 1 output</span>
+          <b>3 × 2</b>
+        </span>
+        <span class="blk head">
+          <span>head 2 output</span>
+          <b>3 × 2</b>
+        </span>
+        <span class="op" aria-hidden="true">
+          →
+        </span>
+        <span class="blk concat">
+          <span>concat</span>
+          <b>3 × 4</b>
+        </span>
+        <span class="op">· W_O →</span>
+        <span class="blk out">
+          <span>output</span>
+          <b>3 × 4</b>
+        </span>
+      </div>
+    </div>
+  </Stepper>
+</div>
+
+<style>
+  .rows {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  /* The line between the two heads' columns. */
+  .heads :global([data-m='QH'] td[data-col='2']),
+  .heads :global([data-m='QH'] th[scope='col']:nth-child(3)) {
+    border-left: 1px dashed var(--color-role-transform);
+  }
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  .shapes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .blk {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid;
+    color: var(--color-text);
+  }
+  .blk b {
+    font-size: 14px;
+  }
+  .head {
+    border-color: var(--color-role-transform);
+    background: color-mix(
+      in srgb,
+      var(--color-role-transform) 14%,
+      var(--color-transparent)
+    );
+  }
+  .concat {
+    border-color: var(--color-role-mix);
+    background: color-mix(
+      in srgb,
+      var(--color-role-mix) 14%,
+      var(--color-transparent)
+    );
+  }
+  .out {
+    border-color: var(--color-role-output);
+    background: color-mix(
+      in srgb,
+      var(--color-role-output) 14%,
+      var(--color-transparent)
+    );
+  }
+  .op {
+    color: var(--color-text-2);
+  }
+</style>
